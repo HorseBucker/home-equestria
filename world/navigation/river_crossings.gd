@@ -5,6 +5,7 @@ extends RefCounted
 ## from a pony to her goal crosses water, route() gives the approach points of the cheapest
 ## bridge, 5 m off each end on dry bank, in walking order.
 ##
+## Bridges since the Ponyville overhaul (tools/town_planner/build/plan_scenery.py): the plan's bridges.
 ## Water: the town canal grid (world/water/ponyville_canals.json, 1 m cells, NaN = dry), the
 ## same data the water surface is built from. Bridges: the fitted deck ends of the four placed
 ## bridges in world/props/ponyville/rnl_scenery.json (tools/rnl_scenery/plan.py; the two stone
@@ -16,10 +17,17 @@ extends RefCounted
 ## south and north channels, which the Market road and East bridges reach from the other sides.
 const CANALS := "res://world/water/ponyville_canals.json"
 const BRIDGE_ENDS := {
-	"bridge_01": [Vector2(58.43, -56.46), Vector2(71.57, -29.54)],   # South bridge
-	"bridge_02": [Vector2(194.96, -76.94), Vector2(197.04, -47.06)], # Market road bridge
-	"bridge_03": [Vector2(245.47, -18.62), Vector2(274.53, -11.38)], # East bridge
-	"bridge_04": [Vector2(211.03, -37.23), Vector2(196.97, -10.77)], # Cottage bridge
+	"bridge_01": [Vector2(340.73, -355.53), Vector2(328.58, -354.48)],
+	"bridge_02": [Vector2(341.02, -326.73), Vector2(330.52, -326.73)],
+	"bridge_03": [Vector2(246.83, -217.83), Vector2(269.03, -215.88)],
+	"bridge_04": [Vector2(-129.82, -171.03), Vector2(-133.57, -159.78)],
+	"bridge_05": [Vector2(208.43, -155.43), Vector2(231.38, -152.88)],
+	"bridge_06": [Vector2(-111.82, -151.68), Vector2(-123.37, -148.23)],
+	"bridge_07": [Vector2(-110.62, -101.73), Vector2(-122.77, -101.73)],
+	"bridge_08": [Vector2(166.88, -99.63), Vector2(180.38, -82.98)],
+	"bridge_09": [Vector2(-38.77, -37.22), Vector2(-51.67, -33.62)],
+	"bridge_10": [Vector2(42.83, -26.28), Vector2(45.38, -8.58)],
+	"bridge_11": [Vector2(571.58, 70.47), Vector2(571.58, 81.12)],
 }
 ## Approach pairs walked end to end by a pony, used instead of the computed ones. The South
 ## bridge's old skewed placement put its computed south point beside the ramp rail

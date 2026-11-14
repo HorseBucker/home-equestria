@@ -123,6 +123,48 @@ python tools/town_planner/build/build_town.py . tools/town_planner/ponyville_pla
   as it was.
 - `capture_ground.gd -- --town ...` draws the pictures with the town scene loaded.
 
+Step 5, landmarks and bridges:
+
+```
+python tools/town_planner/build/plan_scenery.py . tools/town_planner/ponyville_planV3.json
+godot --headless --xr-mode off --path . --script res://tools/town_planner/build/apply_scenery.gd   # on rnl_scenery.scn from git
+```
+
+- `plan_scenery.py` puts each landmark exactly where the plan does (same node names, so the walk-in homes,
+  shops and events still find them) and moves its dressing with it; the second market goes by the plaza
+  and Twilight's balloon near the library. The plan's bridges replace the old four (the old bridge,
+  copied and stretched to each span). Everything else inside the edge is taken out. It updates
+  `rnl_scenery.json`, the bridge list in `world/navigation/river_crossings.gd`, `pad_lifts.json` (emptied:
+  the old pads are gone) and the town scene's own position pins in `rnl_scenery_defaults.tscn`, and
+  writes `build/out/scenery_moves.json`. To run again, restore those files from git first.
+- `apply_scenery.gd` edits the baked `rnl_scenery.scn` (its baker is not in the source release).
+
+Step 6, trees and props:
+
+```
+python tools/town_planner/build/plan_props.py . tools/town_planner/ponyville_planV3.json
+godot --headless --xr-mode off --path . --script res://tools/town_planner/build/apply_props.gd     # on the scenes from git
+```
+
+- `plan_props.py` writes the vegetation tiles for the town (meadow round the edge, Sweet Apple Acres'
+  orchard inside its fence, the Everfree's edge) and points `bundle.json` and `index.json` at them; it
+  places street trees, lamps along the streets, benches and tables by the plaza and lakes, flowerbeds and
+  daisies (`build/out/props.json`), the house kit (mailboxes, planters, steps) beside the real homes in
+  `world/props/ponyville_kit/placements.json`, and the farm's fences and orchard in `farm_layout.json`.
+- `apply_props.gd` rebuilds `town_trees.scn` and `outdoor_props.scn` from those spots.
+
+Step 7, pathing:
+
+```
+python tools/town_planner/build/plan_navigation.py . tools/town_planner/ponyville_planV3.json
+```
+
+- Adds the town scene, its background houses, `bundle.json` and the farm layout to the walk grid's
+  fingerprint (`navigation_revision` in `world/terrain/world_terrain.gd`), so every install rebuilds its
+  walk grids for the new town, and moves the river fishing dock to the town shore of Marigold Lake.
+
+Notes:
+
 - `capture_ground.gd` loads only the terrain and water under a plain sky and saves pictures to
   `build/out/captures`; it also checks the water against the ground.
 - `export_ground.gd -- --out res://tools/town_planner/build/out/check/` samples the terrain as the game

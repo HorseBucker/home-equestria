@@ -28,6 +28,9 @@ const VIEWS := [
 	["street_north", Vector3(195, 1.7, -330), Vector3(200, 1.5, -260)],
 	["plaza_hall", Vector3(110, 1.7, -175), Vector3(169, 3, -153)],
 	["town_air", Vector3(20, 60, -80), Vector3(120, 0, -230)],
+	["marigold_townhall", Vector3(305, 28, -55), Vector3(160, 4, -170)],
+	["marigold_low", Vector3(300, 12, -62), Vector3(165, 6, -160)],
+	["library_balloon", Vector3(-40, 14, -200), Vector3(-80, 3, -250)],
 ]
 
 var terrain: Node
