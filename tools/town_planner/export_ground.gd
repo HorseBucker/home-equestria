@@ -1,12 +1,14 @@
 extends SceneTree
 ## Town planner: writes the ground around Ponyville as the game builds it (generated terrain plus
 ## the published sculpt and paint overlays) for the planner page.
-##   godot --headless --xr-mode off --path <project> --script res://tools/town_planner/export_ground.gd
+##   godot --headless --xr-mode off --path <project> --script res://tools/town_planner/export_ground.gd [-- --out res://dir/]
 ## Output, in res://tools/town_planner/data/: ground.json (bounds, step, counts), heights.f32
 ## (float32 rows, north to south = -z first... row = z index, column = x index) and control.u32
 ## (Terrain3D control words, the same layout).
 
-const OUT := "res://tools/town_planner/data/"
+const DEFAULT_OUT := "res://tools/town_planner/data/"
+## `-- --out res://somewhere/` writes there instead (to check a build without touching the planner's data).
+var OUT := DEFAULT_OUT
 ## World metres: x from, x to, z from, z to, and the sample step.
 const BOUNDS := [-700.0, 1100.0, -900.0, 500.0]
 const STEP := 2.0
@@ -15,6 +17,9 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	var flag := args.find("--out")
+	if flag >= 0 and flag + 1 < args.size(): OUT = args[flag + 1].trim_suffix("/") + "/"
 	var holder := Node3D.new()
 	holder.name = "PlannerExport"
 	root.add_child(holder)

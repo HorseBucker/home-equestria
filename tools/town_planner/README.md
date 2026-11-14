@@ -67,3 +67,32 @@ python tools/town_planner/elevation.py plan.json --preview ground.png
 - `assign_residents.py` reads the game's residents and households and names their houses.
 - `elevation.py` shapes the ground (see the top of the file); it is deterministic, so the build runs it
   again at 1 m from the same plan. Rerun it after moving water, the town ground or buildings.
+
+## Building it into the game
+
+Each step writes game data from `ponyville_planV2.json`; run them from the project folder.
+
+Steps 1-2, ground and water:
+
+```
+python tools/town_planner/build/apply_ground.py . tools/town_planner/ponyville_planV2.json
+godot --headless --xr-mode off --path . --script res://tools/town_planner/build/apply_ground_half.gd
+godot --xr-mode off --path . --script res://tools/town_planner/build/capture_ground.gd [-- view names]
+```
+
+- `apply_ground.py` runs `elevation.py` at 1 m and writes a new published sculpt overlay
+  (`world/terrain/sculpt/<region>/ponyville_overhaul_20261113`) for each of the four regions under the
+  plan: the old overlay's heights elsewhere, the plan's ground over the edge's box; `index.json` points
+  at them (the old folders stay, to go back). It replaces `world/water/ponyville_canals.json` with one
+  water surface over every river and lake (level, except that a river leaving the map rises or falls to
+  meet the ground outside), and cuts the old river ribbons in `world/water/rivers.json` at the edge.
+  Run it again after changing the plan: it starts from the earlier overlays, so first restore
+  `world/terrain/sculpt/index.json` from git.
+- `apply_ground_half.gd` writes the same ground into the "Very Low" quality copy (`world/terrain/data_half`).
+- `capture_ground.gd` loads only the terrain and water under a plain sky and saves pictures to
+  `build/out/captures`; it also checks the water against the ground.
+- `export_ground.gd -- --out res://tools/town_planner/build/out/check/` samples the terrain as the game
+  builds it, to compare with the plan.
+- Source runs need `tools/gaea_study/material_bank.gd` (a stand-in for a developer script the source
+  release leaves out) or the ground renders white.
+- Before packaging, let Godot import the new `coverage.png` files (exported builds read imported images).

@@ -1,6 +1,6 @@
 """Shape the ground for a plan: a flat village, gently rolling countryside, and beds for its water.
 
-usage: python tools/town_planner/elevation.py <plan.json> [<out.json>] [--preview <png>]
+usage: python tools/town_planner/elevation.py <plan.json> [<out.json>] [--preview <png>] [--export <dir>]
 
 The ground inside the plan's edge is made anew (the game's old hills and old river trenches inside it
 are gone); over the last 60 m inside the edge it blends into the game's real ground outside.
@@ -21,10 +21,14 @@ import base64, json, math, sys
 import cv2, numpy as np
 from scipy import ndimage
 
-args = [a for a in sys.argv[1:] if not a.startswith("--")]
+args = []
+for i, a in enumerate(sys.argv[1:], 1):
+    if not a.startswith("--") and sys.argv[i - 1] not in ("--preview", "--export"):
+        args.append(a)
 SRC = args[0]
 OUT = args[1] if len(args) > 1 else SRC
 PREVIEW = sys.argv[sys.argv.index("--preview") + 1] if "--preview" in sys.argv else None
+EXPORT = sys.argv[sys.argv.index("--export") + 1] if "--export" in sys.argv else None   # full 1 m grids for the build
 HERE = __file__.replace("\\", "/").rsplit("/", 1)[0]
 plan = json.load(open(SRC, encoding="utf-8"))
 T = plan.setdefault("terrain", {})
@@ -118,15 +122,66 @@ for r in plan.get("rivers", []):
     # depth across the channel: deepest in the middle
     d_in = ndimage.distance_transform_edt(one) * STEP
     deep = 1.2 + min(0.6, max(0.0, (w - 3) * 0.1))
-    river_depth = np.maximum(river_depth, deep * np.clip(d_in / max(0.5, w / 2), 0, 1) ** 0.7 * one)
+    river_depth = np.maximum(river_depth, (0.3 + (deep - 0.3) * np.clip(d_in / max(0.5, w / 2), 0, 1) ** 0.7) * one)
 water = river_mask.astype(bool) | lakes
-from_water = ndimage.distance_transform_edt(~water) * STEP
+from_water, (near_z, near_x) = ndimage.distance_transform_edt(~water, return_indices=True)
+from_water = from_water * STEP
+
+# ---- the water's surface: one level everywhere, except where a river runs off the map onto the game's
+# higher or lower ground: there the surface rises or falls to just under that ground at the edge, over
+# the blend (longer for a big rise, no steeper than 15%), like a stream coming down out of the hills ----
+surface = np.full((NZ, NX), WATER, np.float32)
+rim = np.zeros((NZ, NX), bool); rim[0, :] = rim[-1, :] = rim[:, 0] = rim[:, -1] = True
+runs, n_runs = ndimage.label(water & rim)
+exits = []
+for k in range(1, n_runs + 1):
+    zz, xx = np.nonzero(runs == k)
+    ez, ex = zz[len(zz) // 2], xx[len(xx) // 2]
+    rise = float(real_here[ez, ex]) - 0.6 - WATER
+    if abs(rise) < 0.3:
+        continue
+    reach = max(float(T["blend"]), abs(rise) / 0.15)
+    d = np.hypot(X - xs[ex], Z - zs[ez])
+    surface += np.where(water, rise * (1 - smoothstep(0.0, reach, d)), 0.0).astype(np.float32)
+    exits.append((float(xs[ex]), float(zs[ez]), rise, reach))
+near_surface = surface[near_z, near_x]          # the water surface beside every cell (its own, on water)
+T.setdefault("max_slope", 10.0)
+KSLOPE = math.tan(math.radians(float(T["max_slope"]))) * STEP
+
+
+def spread(seed, take_max, mask=None):
+    """From the water outwards, a level that changes by at most the slope limit per metre: the highest
+    (take_max) or lowest of every water cell's own surface, less (or plus) the slope times the distance."""
+    out = np.where(water if mask is None else mask, seed, -np.inf if take_max else np.inf).astype(np.float32)
+    for _ in range(600):
+        before = out.copy()
+        for dz, dx in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+            n = np.roll(np.roll(out, dz, 0), dx, 1)
+            step_ = KSLOPE * math.hypot(dz, dx)
+            n = n - step_ if take_max else n + step_
+            if dz == 1: n[0, :] = before[0, :]
+            if dz == -1: n[-1, :] = before[-1, :]
+            if dx == 1: n[:, 0] = before[:, 0]
+            if dx == -1: n[:, -1] = before[:, -1]
+            out = np.maximum(out, n) if take_max else np.minimum(out, n)
+        with np.errstate(invalid="ignore"):
+            moved = np.abs(np.where(np.isfinite(before) & np.isfinite(out), before - out, 0.0))
+        if moved.max() < 0.005 and np.isfinite(out).sum() == np.isfinite(before).sum():
+            break
+    return out
+
+
+water_up = spread(surface, True)      # land near water stands at least this high (falling away at the slope)
+# and no higher than this (rising away at the slope from level water; the stretches running down to the
+# map's edge only hold their banks up)
+water_cap = spread(surface, False, water & (np.abs(surface - WATER) < 0.05))
 from_town = ndimage.distance_transform_edt(~town) * STEP
 
 # ---- shape it ----
 country = smoothstep(10.0, 90.0, from_town)                  # hills grow away from the village
 ground = BASE + (hills + roll * smoothstep(20.0, 120.0, from_town)) * country
-ground = BASE + (ground - BASE) * smoothstep(0.0, float(T["valley"]), from_water)
+floor_ = np.maximum(BASE, water_up + float(T["water_offset"]))
+ground = floor_ + (ground - floor_) * smoothstep(0.0, float(T["valley"]), from_water)
 for m in T["mounds"]:
     r = np.hypot(X - m["x"], Z - m["z"])
     ground += m["height"] * (1 - smoothstep(m.get("top", 12.0), m["radius"], r))
@@ -158,7 +213,6 @@ for x, z, reach in pads:
     t = 1 - smoothstep(reach + 2, reach + 16, r)
     ground = ground * (1 - t) + level_at * t
 # nothing steeper than `max_slope`: hilltops are shaved (only ever lowered) until no slope is steeper
-T.setdefault("max_slope", 10.0)
 rise = math.tan(math.radians(float(T["max_slope"]))) * STEP
 ground = ground.astype(np.float32)
 for _ in range(400):
@@ -174,9 +228,9 @@ for _ in range(400):
     if np.abs(before - ground).max() < 0.01:
         break
 # the banks never drop below the water plus half a metre, then the water is cut in
-ground = np.maximum(ground, WATER + 0.5)
-lake_deep = np.minimum(3.0, 0.9 + ndimage.distance_transform_edt(lakes) * STEP * 0.12) * lakes
-bed = WATER - np.maximum(river_depth, lake_deep)
+ground = np.where(water, ground, np.maximum(ground, water_up + 0.5))
+lake_deep = np.minimum(3.0, 0.3 + ndimage.distance_transform_edt(lakes) * STEP * 0.15) * lakes
+bed = surface - np.maximum(river_depth, lake_deep)
 ground = np.where(water, np.minimum(ground, bed), ground)
 # meet the game's ground at the edge
 inner = np.minimum.reduce([X - x0, x1 - X, Z - z0, z1 - Z])
@@ -185,8 +239,18 @@ ground = real_here * (1 - t) + ground * t
 # where the game's ground outside is lower than the water, the banks are held up to the edge so the
 # rivers stay in their channels all the way out
 hold = (from_water <= float(T["valley"])) & ~water
-ground = np.where(hold, np.maximum(ground, WATER + 0.5 * (1 - smoothstep(4.0, float(T["valley"]), from_water)) + 0.0), ground)
-ground = np.where(water, np.minimum(np.maximum(ground, bed), WATER - 0.3), ground)
+shore_cap = water_cap - 0.3
+ground = np.where(hold, np.maximum(ground, np.minimum(water_up + 0.5, shore_cap)), ground)
+ground = np.where(water, np.minimum(np.maximum(ground, bed), surface - 0.3), ground)
+# shores slope into the water instead of standing as a wall: no higher than a `max_slope` rise from 0.3 m
+# under the water at its edge (the water surface reaches 2 m under the bank, where the ground has just
+# come up through it; a hill by the water is cut back to the same slope)
+ground = np.where(~water, np.minimum(ground, shore_cap), ground)
+# the last 12 m meet the game's ground exactly, whatever the shores and banks did to them
+seam = smoothstep(0.0, 12.0, inner)
+ground = np.where(water, ground, real_here * (1 - seam) + ground * seam)
+# every bank rises out of its own river's water, even where the river runs downhill to the map's edge
+ground = np.where(~water & (from_water <= 4.0), np.maximum(ground, near_surface - 0.3 + KSLOPE / STEP * from_water), ground)
 
 # ---- checks ----
 gy, gx2 = np.gradient(ground, STEP)
@@ -197,9 +261,11 @@ print(f"slope on dry land inside the blend: median {np.median(slope[dry]):.1f} d
 sy, sx = np.unravel_index(np.argmax(np.where(dry, slope, 0)), slope.shape)
 print(f"countryside heights inside the blend: {ground[dry].min() - BASE:.1f} .. {ground[dry].max() - BASE:.1f} m above the village")
 print(f"steepest dry spot at x {xs[sx]:.0f}, z {zs[sy]:.0f}")
-print(f"water cells {int(water.sum())} m2; all beds below the water: {bool((ground[water] < WATER - 0.2).all())}")
-banks = ndimage.binary_dilation(water, iterations=2) & ~water
-print(f"banks above the water: lowest {ground[banks].min() - WATER:.2f} m")
+print(f"water cells {int(water.sum())} m2; all beds below the water: {bool((ground[water] < surface[water] - 0.2).all())}")
+banks = ndimage.binary_dilation(water, iterations=7) & ~ndimage.binary_dilation(water, iterations=6)
+print(f"dry land 6-7 m from the water: lowest {(ground - near_surface)[banks].min():.2f} m")
+for x, z, rise, reach in exits:
+    print(f"  river leaving the map at ({x:.0f}, {z:.0f}): its surface {'rises' if rise > 0 else 'falls'} {abs(rise):.1f} m over the last {reach:.0f} m to meet the ground outside")
 if cottage:
     i, j = int((cottage["z"] - z0) / STEP), int((cottage["x"] - x0) / STEP)
     print(f"Fluttershy's cottage stands {ground[i, j] - BASE:.1f} m above the village")
@@ -213,6 +279,16 @@ T.update({"origin": [float(x0), float(z0)], "step": 2.0, "columns": int(g2.shape
           "low": round(low, 3), "high": round(high, 3), "heights": base64.b64encode(q.tobytes()).decode()})
 plan["edges"][0]["height"] = BASE
 json.dump(plan, open(OUT, "w", encoding="utf-8"), separators=(",", ":"))
+
+if EXPORT:
+    import os
+    os.makedirs(EXPORT, exist_ok=True)
+    ground.astype("<f4").tofile(os.path.join(EXPORT, "ground.f32"))
+    water.astype(np.uint8).tofile(os.path.join(EXPORT, "water.u8"))
+    near_surface.astype("<f4").tofile(os.path.join(EXPORT, "surface.f32"))   # the water surface, carried to every cell
+    json.dump({"origin": [float(x0), float(z0)], "step": STEP, "columns": NX, "rows": NZ, "water_level": WATER, "base": BASE,
+               "blend": float(T["blend"])}, open(os.path.join(EXPORT, "grid.json"), "w"), indent=1)
+    print("exported", NX, "x", NZ, "to", EXPORT)
 
 if PREVIEW:
     shade = cv2.normalize(ground, None, 0, 1, cv2.NORM_MINMAX)
