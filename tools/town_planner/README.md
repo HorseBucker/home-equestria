@@ -107,6 +107,22 @@ godot --headless --xr-mode off --path . --script res://tools/town_planner/build/
   reads) and `surface_index.json` point at them. To run again, restore both from git first.
 - `apply_ground_half.gd` also writes the paint into the "Very Low" copy once `build/out/control.u32` exists.
 
+Step 4, the houses:
+
+```
+godot --headless --xr-mode off --path . --script res://tools/town_planner/build/make_background_houses.gd
+python tools/town_planner/build/build_town.py . tools/town_planner/ponyville_planV3.json    # on town.tscn from git
+```
+
+- `make_background_houses.gd` makes `world/towns/ponyville/background/house_X_bg.scn` for each design:
+  the outside only, merged (7-8 draws), identical materials shared, opaque lilac windows, the door shut,
+  no rooms and no interior script (so no resident, bed, furniture or home grant ever uses it), box walls.
+- `build_town.py` edits `town.tscn` as text: the old houses, foundations and stair ramps go; each real
+  home is the full house as `plot_NNN` (`reserved_for` its first resident, or `vacant`); each background
+  house is `BackgroundHouses/bg_NNN`; Sugarcube Corner and the Town Hall move. Every other node is kept
+  as it was.
+- `capture_ground.gd -- --town ...` draws the pictures with the town scene loaded.
+
 - `capture_ground.gd` loads only the terrain and water under a plain sky and saves pictures to
   `build/out/captures`; it also checks the water against the ground.
 - `export_ground.gd -- --out res://tools/town_planner/build/out/check/` samples the terrain as the game

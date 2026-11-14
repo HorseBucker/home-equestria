@@ -1,7 +1,7 @@
 extends SceneTree
 ## Pictures of the bare ground and water (no town, no props): the terrain and water the game loads,
 ## under a plain sky, from a few viewpoints over the plan. Needs a window (not --headless):
-##   godot --xr-mode off --path <project> --script res://tools/town_planner/build/capture_ground.gd
+##   godot --xr-mode off --path <project> --script res://tools/town_planner/build/capture_ground.gd [-- [--town] view names]
 ## Writes res://tools/town_planner/build/out/captures/*.png, and prints the water's own checks.
 
 const OUT := "res://tools/town_planner/build/out/captures"
@@ -24,6 +24,10 @@ const VIEWS := [
 	["town_ground_above", Vector3(60, 40, -100), Vector3(110, 0, -230)],
 	["west_streets", Vector3(-40, 1.8, -210), Vector3(40, 0, -250)],
 	["lake_top", Vector3(60, 70, -400), Vector3(60.5, 0, -440)],
+	["street_west", Vector3(-20, 1.7, -196), Vector3(30, 1.5, -240)],
+	["street_north", Vector3(195, 1.7, -330), Vector3(200, 1.5, -260)],
+	["plaza_hall", Vector3(110, 1.7, -175), Vector3(169, 3, -153)],
+	["town_air", Vector3(20, 60, -80), Vector3(120, 0, -230)],
 ]
 
 var terrain: Node
@@ -57,9 +61,15 @@ func _run() -> void:
 	for f in 200: await process_frame
 	water = load("res://world/water/world_water.gd").call("ensure", holder)
 	for f in 20: await process_frame
+	var only := OS.get_cmdline_user_args()
+	if only.has("--town"):
+		# the town scene too (houses, landmarks, props), without the game around it
+		only.erase("--town")
+		var town: Node = (load("res://world/towns/ponyville/town.tscn") as PackedScene).instantiate()
+		holder.add_child(town)
+		for f in 120: await process_frame
 	_check_water()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
-	var only := OS.get_cmdline_user_args()
 	for view in VIEWS:
 		if not only.is_empty() and not only.has(view[0]): continue
 		var eye: Vector3 = view[1]; var at: Vector3 = view[2]
