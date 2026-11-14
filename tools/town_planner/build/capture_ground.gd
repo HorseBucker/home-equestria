@@ -19,6 +19,11 @@ const VIEWS := [
 	["west_river_edge", Vector3(-379, 15, -114), Vector3(-484, 0, -96)],
 	["east_river_closeup", Vector3(266, 10, -114), Vector3(288, 0, -242)],
 	["probe", Vector3(326, 8, -190), Vector3(353, 0, -272)],
+	["fountain_ground", Vector3(126, 1.7, -163), Vector3(137, 0, -173)],
+	["plaza_ground", Vector3(110, 2.5, -140), Vector3(200, 0, -200)],
+	["town_ground_above", Vector3(60, 40, -100), Vector3(110, 0, -230)],
+	["west_streets", Vector3(-40, 1.8, -210), Vector3(40, 0, -250)],
+	["lake_top", Vector3(60, 70, -400), Vector3(60.5, 0, -440)],
 ]
 
 var terrain: Node

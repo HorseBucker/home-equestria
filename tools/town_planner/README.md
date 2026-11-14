@@ -92,6 +92,21 @@ godot --xr-mode off --path . --script res://tools/town_planner/build/capture_gro
   Run it again after changing the plan: it starts from the earlier overlays, so first restore
   `world/terrain/sculpt/index.json` from git.
 - `apply_ground_half.gd` writes the same ground into the "Very Low" quality copy (`world/terrain/data_half`).
+Step 3, the ground's paint:
+
+```
+python tools/town_planner/build/make_sage_texture.py .        # once: world/terrain/textures_gen/pv_town_sage.png (texture id 22)
+python tools/town_planner/build/apply_paint.py . tools/town_planner/ponyville_planV3.json
+godot --headless --xr-mode off --path . --script res://tools/town_planner/build/apply_ground_half.gd
+```
+
+- `apply_paint.py` paints every square metre inside the edge (sage town ground with no grass blades,
+  lawns, a grass ring round the fountain and grass along the sides and back of about one house in four,
+  dirt roads, gravel under the railway, river bed under the water, fields, forest floor, the Everfree)
+  as a new published surface overlay per region; `world/biomes/authored/bundle.json` (which the game
+  reads) and `surface_index.json` point at them. To run again, restore both from git first.
+- `apply_ground_half.gd` also writes the paint into the "Very Low" copy once `build/out/control.u32` exists.
+
 - `capture_ground.gd` loads only the terrain and water under a plain sky and saves pictures to
   `build/out/captures`; it also checks the water against the ground.
 - `export_ground.gd -- --out res://tools/town_planner/build/out/check/` samples the terrain as the game
