@@ -5,20 +5,20 @@ extends SceneTree
 ## Writes res://tools/town_planner/build/out/captures/*.png, and prints the water's own checks.
 
 const OUT := "res://tools/town_planner/build/out/captures"
-## name, eye (x, height above ground, z), look at (x, height above ground, z)
+## name, eye (x, height above ground, z), look at (x, height above ground, z) - for the plan at 1.5x (V3)
 const VIEWS := [
-	["overview_from_south", Vector3(110, 260, 230), Vector3(110, 0, -230)],
-	["town_from_above", Vector3(60, 90, -60), Vector3(110, 0, -200)],
-	["sparkling_lake", Vector3(10, 30, -250), Vector3(70, 0, -380)],
-	["town_hall_river", Vector3(150, 2.0, -175), Vector3(230, 0, -150)],
-	["fluttershy_hill", Vector3(330, 18, 60), Vector3(408, 0, 1)],
-	["west_countryside", Vector3(-110, 25, -120), Vector3(-260, 0, -260)],
-	["tranquility_lake", Vector3(-10, 6, -40), Vector3(20, 0, -82)],
-	["east_meadow_hills", Vector3(250, 30, -120), Vector3(420, 0, -330)],
-	["river_from_the_north", Vector3(330, 25, -430), Vector3(452, 0, -585)],
-	["west_river_edge", Vector3(-230, 15, -150), Vector3(-300, 0, -138)],
-	["east_river_closeup", Vector3(200, 10, -150), Vector3(215, 0, -235)],
-	["probe", Vector3(240, 8, -200), Vector3(258, 0, -255)],
+	["overview_from_south", Vector3(131, 260, 456), Vector3(131, 0, -234)],
+	["town_from_above", Vector3(56, 90, 20), Vector3(131, 0, -190)],
+	["sparkling_lake", Vector3(-19, 30, -264), Vector3(71, 0, -460)],
+	["town_hall_river", Vector3(191, 2, -152), Vector3(311, 0, -114)],
+	["fluttershy_hill", Vector3(461, 18, 200), Vector3(578, 0, 112)],
+	["west_countryside", Vector3(-199, 25, -70), Vector3(-424, 0, -280)],
+	["tranquility_lake", Vector3(-49, 6, 50), Vector3(-4, 0, -12)],
+	["east_meadow_hills", Vector3(341, 30, -70), Vector3(596, 0, -384)],
+	["river_from_the_north", Vector3(461, 25, -534), Vector3(644, 0, -767)],
+	["west_river_edge", Vector3(-379, 15, -114), Vector3(-484, 0, -96)],
+	["east_river_closeup", Vector3(266, 10, -114), Vector3(288, 0, -242)],
+	["probe", Vector3(326, 8, -190), Vector3(353, 0, -272)],
 ]
 
 var terrain: Node

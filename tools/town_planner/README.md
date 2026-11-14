@@ -65,17 +65,20 @@ python tools/town_planner/elevation.py plan.json --preview ground.png
   bridge end, joins the railway pieces, and records where the railway meets the game's network
   (`rail_links`). It lists the ends it left alone. It can be run on any plan, after hand edits too.
 - `assign_residents.py` reads the game's residents and households and names their houses.
+- `scale_plan.py <plan> <factor> <out>` spreads a plan apart while keeping every building its real size
+  (the game's houses are bigger than the map draws them: roofs, porches and steps reach 1-2 m past the
+  walls). `ponyville_planV3.json` is V2 at 1.5x: no roofs touch, one background house left out.
 - `elevation.py` shapes the ground (see the top of the file); it is deterministic, so the build runs it
   again at 1 m from the same plan. Rerun it after moving water, the town ground or buildings.
 
 ## Building it into the game
 
-Each step writes game data from `ponyville_planV2.json`; run them from the project folder.
+Each step writes game data from `ponyville_planV3.json`; run them from the project folder.
 
 Steps 1-2, ground and water:
 
 ```
-python tools/town_planner/build/apply_ground.py . tools/town_planner/ponyville_planV2.json
+python tools/town_planner/build/apply_ground.py . tools/town_planner/ponyville_planV3.json
 godot --headless --xr-mode off --path . --script res://tools/town_planner/build/apply_ground_half.gd
 godot --xr-mode off --path . --script res://tools/town_planner/build/capture_ground.gd [-- view names]
 ```

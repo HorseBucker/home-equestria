@@ -124,6 +124,32 @@ for r in plan.get("rivers", []):
     deep = 1.2 + min(0.6, max(0.0, (w - 3) * 0.1))
     river_depth = np.maximum(river_depth, (0.3 + (deep - 0.3) * np.clip(d_in / max(0.5, w / 2), 0, 1) ** 0.7) * one)
 water = river_mask.astype(bool) | lakes
+# a river that would have to climb (or drop) more than `edge_rise` to meet the game's ground where it leaves
+# the map stops short of the edge instead, rising from (or ending in) a small spring pool
+T.setdefault("edge_rise", 6.0)
+edge_ring = np.zeros((NZ, NX), bool); edge_ring[0, :] = edge_ring[-1, :] = edge_ring[:, 0] = edge_ring[:, -1] = True
+parts, _ = ndimage.label(water)
+ends, n_ends = ndimage.label(water & edge_ring)
+springs = []
+for k in range(1, n_ends + 1):
+    zz, xx = np.nonzero(ends == k)
+    ez, ex = zz[len(zz) // 2], xx[len(xx) // 2]
+    rise = float(real_here[ez, ex]) - 0.6 - WATER
+    if abs(rise) <= float(T["edge_rise"]):
+        continue
+    cut_at = float(T["blend"]) + 15.0
+    d = np.hypot(X - xs[ex], Z - zs[ez])
+    mine = (parts == parts[ez, ex]) & ~lakes
+    gone = mine & (d < cut_at)
+    rim_cells = mine & (d >= cut_at) & (d < cut_at + 3.0)
+    river_mask[gone] = 0; river_depth[gone] = 0.0
+    if rim_cells.any():
+        pz, px = np.nonzero(rim_cells)
+        cx_, cz_ = xs[int(px.mean())], zs[int(pz.mean())]
+        pool = np.hypot(X - cx_, Z - cz_) < 6.0
+        lakes = lakes | pool
+        springs.append((float(xs[ex]), float(zs[ez]), rise, float(cx_), float(cz_)))
+water = river_mask.astype(bool) | lakes
 from_water, (near_z, near_x) = ndimage.distance_transform_edt(~water, return_indices=True)
 from_water = from_water * STEP
 
@@ -229,7 +255,8 @@ for _ in range(400):
         break
 # the banks never drop below the water plus half a metre, then the water is cut in
 ground = np.where(water, ground, np.maximum(ground, water_up + 0.5))
-lake_deep = np.minimum(3.0, 0.3 + ndimage.distance_transform_edt(lakes) * STEP * 0.15) * lakes
+T.setdefault("lake_depth", 6.0)         # metres at the deepest; lakes shelve down from 0.3 m at the shore
+lake_deep = np.minimum(float(T["lake_depth"]), 0.3 + ndimage.distance_transform_edt(lakes) * STEP * 0.25) * lakes
 bed = surface - np.maximum(river_depth, lake_deep)
 ground = np.where(water, np.minimum(ground, bed), ground)
 # meet the game's ground at the edge
@@ -264,6 +291,8 @@ print(f"steepest dry spot at x {xs[sx]:.0f}, z {zs[sy]:.0f}")
 print(f"water cells {int(water.sum())} m2; all beds below the water: {bool((ground[water] < surface[water] - 0.2).all())}")
 banks = ndimage.binary_dilation(water, iterations=7) & ~ndimage.binary_dilation(water, iterations=6)
 print(f"dry land 6-7 m from the water: lowest {(ground - near_surface)[banks].min():.2f} m")
+for x, z, rise, cx_, cz_ in springs:
+    print(f"  river at the map's edge ({x:.0f}, {z:.0f}) would {'climb' if rise > 0 else 'drop'} {abs(rise):.1f} m to the ground outside: it {'rises from' if rise > 0 else 'ends in'} a spring pool at ({cx_:.0f}, {cz_:.0f}) instead")
 for x, z, rise, reach in exits:
     print(f"  river leaving the map at ({x:.0f}, {z:.0f}): its surface {'rises' if rise > 0 else 'falls'} {abs(rise):.1f} m over the last {reach:.0f} m to meet the ground outside")
 if cottage:

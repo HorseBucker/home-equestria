@@ -122,7 +122,7 @@ north = best_link(p0, d0, village_y, "seg2", range(4, len(seg2) - 2, 3), True)
 wt = next(l for l in plan["rail_links"] if l["joins"].startswith("The Frontier Loop"))
 p1, d1 = track_end(rails[wt["railway"]], wt["at"])
 seg17 = SEG["seg17"]["points"]
-far = [i for i, q in enumerate(seg17) if not inside_map(q) and q[0] < BX0 - 40][:40]
+far = [i for i, q in enumerate(seg17) if not inside_map(q) and q[0] < BX0 - 40][:150]
 west = best_link(p1, d1, village_y, "seg17", far, True)
 # Canterlot chord: seg2 (eastbound, towards Junction 8) -> seg33 (northbound)
 chord = None

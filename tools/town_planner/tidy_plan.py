@@ -323,11 +323,18 @@ LINKS = [((-300, -360), "The Meadowline to Heartland, Canterlot and Saddle Lake:
          ((-300, 78), "Second tunnel on the map: no line goes this way yet, a siding into the hill for now")]
 ends = [(r["points"][k], i, k) for i, r in enumerate(rails) for k in (0, -1) if edge_dist(r["points"][k]) <= 3]
 links = []
-for at, text in LINKS:
-    if ends:
-        p, i, k = min(ends, key=lambda e: math.dist(e[0], at))
-        if math.dist(p, at) < 60:
-            links.append({"at": r1(p), "railway": i, "joins": text})
+# the map's three track ends all leave by its west edge: north to south they are the line to the
+# Heartlands, the Ghastly Gorge tunnel and the second tunnel
+west_ends = sorted([e for e in ends if e[0][0] < (min(p[0] for p in EDGE) + 5 if EDGE else 0)], key=lambda e: e[0][1])
+if len(west_ends) == len(LINKS):
+    for (p, i, k), (_, text) in zip(west_ends, LINKS):
+        links.append({"at": r1(p), "railway": i, "joins": text})
+else:
+    for at, text in LINKS:
+        if ends:
+            p, i, k = min(ends, key=lambda e: math.dist(e[0], at))
+            if math.dist(p, at) < 60:
+                links.append({"at": r1(p), "railway": i, "joins": text})
 plan["rail_links"] = links
 station = next((l for l in plan.get("landmarks", []) if l["id"] == "trainstation_01"), None)
 if station and rails:
