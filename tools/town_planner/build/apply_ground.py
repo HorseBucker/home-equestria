@@ -108,7 +108,7 @@ for r in rivers["rivers"]:
     for k, piece in enumerate(pieces):
         kept.append(dict(r, id=r["id"] if len(pieces) == 1 else f"{r['id']}_{k + 1}", points=piece))
 rivers["rivers"] = kept
-json.dump(rivers, open(rivers_path, "w"), indent="\t")
+json.dump(rivers, open(rivers_path, "w"))
 
 print("ground:", ", ".join(f"{k} (was {o}, {n} px covered)" for k, o, n in written))
 print(f"water: {int(wet.sum())} m2 of surface, at {WL} m except where rivers leave the map, in {os.path.relpath(canal_path, ROOT)}")
