@@ -26,7 +26,7 @@ extends Node3D
 const ENABLED := true
 const DIR := "res://world/audio/soundscape/"
 const GLOW := preload("res://world/buildings/window_glow/window_glow.gd")
-const TOWN := Vector3(117.0, 0.0, -164.0)
+const TOWN := Vector3(135.5, 0.0, -175.89)
 const STEP := 0.5
 const SILENT := -60.0
 
@@ -49,8 +49,8 @@ const BEDS := {
 ## No bed plays inside a home (dev 2026-11-11: a clock ticked in the Mayor's house with no clock
 ## in the room, a fire crackled over empty hearths). A room sound needs a thing in the room that
 ## makes it, placed at that thing; until then a room is quiet.
-const BELL_AT := Vector3(105.0, 0.0, -216.0)
-const ROOSTER_AT := Vector3(13.0, 0.0, -440.0)
+const BELL_AT := Vector3(135.5, 0.0, -175.89)
+const ROOSTER_AT := Vector3(-27.4, 0.0, 51.52)
 const TRAIN_AT := Vector3(-700.0, 0.0, -330.0)
 ## Sparrow groups: how far one is heard, and the least distance between two groups (metres).
 const SPARROW_REACH := 48.0

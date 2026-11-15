@@ -17,17 +17,16 @@ extends RefCounted
 ## south and north channels, which the Market road and East bridges reach from the other sides.
 const CANALS := "res://world/water/ponyville_canals.json"
 const BRIDGE_ENDS := {
-	"bridge_01": [Vector2(340.73, -355.53), Vector2(328.58, -354.48)],
-	"bridge_02": [Vector2(341.02, -326.73), Vector2(330.52, -326.73)],
-	"bridge_03": [Vector2(246.83, -217.83), Vector2(269.03, -215.88)],
-	"bridge_04": [Vector2(-129.82, -171.03), Vector2(-133.57, -159.78)],
-	"bridge_05": [Vector2(208.43, -155.43), Vector2(231.38, -152.88)],
-	"bridge_06": [Vector2(-111.82, -151.68), Vector2(-123.37, -148.23)],
-	"bridge_07": [Vector2(-110.62, -101.73), Vector2(-122.77, -101.73)],
-	"bridge_08": [Vector2(166.88, -99.63), Vector2(180.38, -82.98)],
-	"bridge_09": [Vector2(-38.77, -37.22), Vector2(-51.67, -33.62)],
-	"bridge_10": [Vector2(42.83, -26.28), Vector2(45.38, -8.58)],
-	"bridge_11": [Vector2(571.58, 70.47), Vector2(571.58, 81.12)],
+	"bridge_01": [Vector2(249.73, -309.99), Vector2(241.78, -310.91)],
+	"bridge_02": [Vector2(250.17, -291.17), Vector2(242.11, -292.10)],
+	"bridge_03": [Vector2(191.88, -223.06), Vector2(197.15, -214.42)],
+	"bridge_04": [Vector2(162.96, -177.70), Vector2(175.75, -175.40)],
+	"bridge_05": [Vector2(-51.34, -174.94), Vector2(-59.35, -172.75)],
+	"bridge_06": [Vector2(-50.84, -141.96), Vector2(-59.20, -140.98)],
+	"bridge_07": [Vector2(135.33, -140.52), Vector2(141.45, -129.05)],
+	"bridge_08": [Vector2(-4.59, -101.71), Vector2(-9.40, -94.64)],
+	"bridge_09": [Vector2(50.99, -90.89), Vector2(50.38, -82.02)],
+	"bridge_10": [Vector2(402.38, -26.87), Vector2(405.09, -20.09)],
 }
 ## Approach pairs walked end to end by a pony, used instead of the computed ones. The South
 ## bridge's old skewed placement put its computed south point beside the ramp rail

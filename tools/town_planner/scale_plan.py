@@ -1,6 +1,9 @@
 """Scale a whole plan up (or down) about the town, keeping every building its real size.
 
-usage: python tools/town_planner/scale_plan.py <plan.json> <factor> <out.json>
+usage: python tools/town_planner/scale_plan.py <plan.json> <factor> <out.json> [--house 0.9] [--home 0.95] [--roof-gap 1.0]
+
+--house / --home: the size of background houses / real homes against the game's own (1 = full size). A real
+home's front door is 1.94 m high at full size and the player's body 1.8 m, so homes stop at 0.95.
 
 The official map draws its houses smaller than the game's: a house's roof, porch and steps reach 1-2 m
 past its walls. Laid at the map's own proportions, most roofs overlap. This spreads everything apart
@@ -21,7 +24,10 @@ SCEN = {s["id"]: s for s in TOWN["scenery"]}
 # each design's whole model (roof, porch, steps) in model units, measured from the house scenes
 MODEL = {"a": (-.472, .472, -.5, .504), "b": (-.354, .354, -.438, .438), "c": (-.5, .5, -.417, .417), "d": (-.691, .691, -.703, .964),
          "e": (-.5, .5, -.286, .478), "f": (-.5, .5, -.335, .45), "g": (-.431, .431, -.5, .541), "h": (-.481, .481, -.5, .5)}
-ROOF_GAP = 1.0        # metres kept between roofs
+def arg(name, default):
+    return float(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default
+ROOF_GAP = arg("--roof-gap", 1.0)        # metres kept between roofs
+HOUSE, HOME = arg("--house", 1.0), arg("--home", 1.0)
 WATER_GAP = 1.5       # metres kept between a building and a river or lake
 g = plan["grounds"][0]["points"] if plan.get("grounds") else [[110, -200]]
 CX = sum(p[0] for p in g) / len(g); CZ = sum(p[1] for p in g) / len(g)
@@ -59,6 +65,9 @@ for m in terrain.get("mounds", []):
 houses = plan["houses"]
 for h in houses:
     h.pop("scale", None)                    # full size again
+    k = HOUSE if h.get("filler") else HOME
+    if len(h["design"]) == 1 and k != 1.0:
+        h["scale"] = round(TOWN["designs"][h["design"]]["scale"] * k, 4)
 
 
 # ---- roofs apart ----

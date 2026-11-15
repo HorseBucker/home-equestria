@@ -157,7 +157,9 @@ func _feet(player: Node3D) -> Vector3:
 
 func _update_riders() -> void:
 	_update_loose()
-	for pony: Node in _riders.duplicate():
+	# Untyped: a rider freed while aboard (despawned with the player far away) cannot be assigned to a typed
+	# loop variable, and the error then repeated every physics frame (found by the Ponyville overhaul's lab).
+	for pony in _riders.duplicate():
 		if not is_instance_valid(pony):
 			_riders.erase(pony)
 		elif pony.moving_support != frame or not holds(pony.global_position):

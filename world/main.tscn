@@ -30,4 +30,4 @@ directional_shadow_max_distance = 90.0
 [node name="PonyvilleTown" parent="Zones" instance=ExtResource("3")]
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 122, 8, -120)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 122, 8, -154)

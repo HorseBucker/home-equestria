@@ -8,8 +8,8 @@
 			"aliases": [
 				"grassx.png"
 			],
-			"uv_scale": 0.08333333333333333,
-			"tile_m": 12,
+			"uv_scale": 0.16666666666666666,
+			"tile_m": 6,
 			"detiling_rotation": 0.0,
 			"detiling_shift": 0.0,
 			"height_alpha": true
@@ -35,8 +35,8 @@
 				"grassy.png",
 				"dyellowgrass.png"
 			],
-			"uv_scale": 0.08333333333333333,
-			"tile_m": 12,
+			"uv_scale": 0.16666666666666666,
+			"tile_m": 6,
 			"detiling_rotation": 0.0,
 			"detiling_shift": 0.0,
 			"height_alpha": true
@@ -225,8 +225,8 @@
 				"GroundDark.png",
 				"Ground.png"
 			],
-			"uv_scale": 0.08333333333333333,
-			"tile_m": 12,
+			"uv_scale": 0.16666666666666666,
+			"tile_m": 6,
 			"detiling_rotation": 0.65,
 			"detiling_shift": 0.35,
 			"height_alpha": true
@@ -251,8 +251,8 @@
 				"tex_grass03_aREV.png",
 				"tex_grass03_aREVLight.png"
 			],
-			"uv_scale": 0.08333333333333333,
-			"tile_m": 12,
+			"uv_scale": 0.16666666666666666,
+			"tile_m": 6,
 			"detiling_rotation": 0.0,
 			"detiling_shift": 0.0,
 			"height_alpha": true
@@ -315,8 +315,8 @@
 			"name": "town_sage",
 			"file": "res://world/terrain/textures_gen/pv_town_sage.png",
 			"aliases": [],
-			"uv_scale": 0.08333333333333333,
-			"tile_m": 12,
+			"uv_scale": 0.16666666666666666,
+			"tile_m": 6,
 			"detiling_rotation": 0.0,
 			"detiling_shift": 0.0,
 			"navigation_trail": true,

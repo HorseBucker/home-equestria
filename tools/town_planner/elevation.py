@@ -4,7 +4,7 @@ usage: python tools/town_planner/elevation.py <plan.json> [<out.json>] [--previe
 
 The ground inside the plan's edge is made anew (the game's old hills and old river trenches inside it
 are gone); over the last 60 m inside the edge it blends into the game's real ground outside.
-- The village (the town ground, and 10 m round it) is flat at `base`.
+- The village (the town ground, the town streets with their rows of houses, and 10 m round them) is flat at `base`.
 - The countryside rolls: the official map draws higher ground in darker greens (the ridge the railway
   tunnels into, the hills north of Sparkling Lake); those shades set broad, low hills, with a little
   gentle unevenness on top. Nothing is steep.
@@ -111,6 +111,16 @@ roll *= float(T["roll"])
 
 # ---- the plan's pieces ----
 town = fill([g["points"] for g in plan.get("grounds", [])])
+# a plan laid out along streets (layout_town.py): the village is its squares, its streets with the rows of
+# houses either side, and the blocks they enclose
+streets = [r for r in plan.get("roads", []) if r.get("type", "town") == "town"]
+if streets:
+    strokes = np.zeros((NZ, NX), np.uint8)
+    for r in streets:
+        cv2.polylines(strokes, [np.round(to_px(r["points"]) * 8).astype(np.int32)], False, 1, max(1, int(round((float(r.get("width", 5)) + 26.0) / STEP))), shift=3)
+    k = int(round(22.0 / STEP))
+    yy, xx = np.ogrid[-k:k + 1, -k:k + 1]
+    town = ndimage.binary_closing(town | strokes.astype(bool), structure=(xx * xx + yy * yy <= k * k), border_value=0)
 lakes = fill([l["points"] for l in plan.get("lakes", [])])
 river_mask = np.zeros((NZ, NX), np.uint8)
 river_depth = np.zeros((NZ, NX), np.float32)
@@ -257,6 +267,11 @@ for _ in range(400):
 ground = np.where(water, ground, np.maximum(ground, water_up + 0.5))
 T.setdefault("lake_depth", 6.0)         # metres at the deepest; lakes shelve down from 0.3 m at the shore
 lake_deep = np.minimum(float(T["lake_depth"]), 0.3 + ndimage.distance_transform_edt(lakes) * STEP * 0.25) * lakes
+# a bog is shallow all over; a spring pool is a pony's depth at most
+shallow = [(l["points"], 0.9 if l.get("bog") else 1.6) for l in plan.get("lakes", []) if l.get("bog") or l.get("spring")]
+for pts, cap in shallow:
+    one = fill([pts])
+    lake_deep[one] = np.minimum(lake_deep[one], cap)
 bed = surface - np.maximum(river_depth, lake_deep)
 ground = np.where(water, np.minimum(ground, bed), ground)
 # meet the game's ground at the edge
@@ -279,6 +294,19 @@ ground = np.where(water, ground, real_here * (1 - seam) + ground * seam)
 # every bank rises out of its own river's water, even where the river runs downhill to the map's edge
 ground = np.where(~water & (from_water <= 4.0), np.maximum(ground, near_surface - 0.3 + KSLOPE / STEP * from_water), ground)
 
+# the pads again, last: the valley and shore steps above tilt the ground under a building that stands near water
+# (Fluttershy's cottage by its stream stood 1.6 m proud of its low side); level where it stands, eased out over 7 m
+for x, z, reach in pads:
+    if from_town[min(NZ - 1, max(0, int((z - z0) / STEP))), min(NX - 1, max(0, int((x - x0) / STEP)))] <= 10:
+        continue
+    r = np.hypot(X - x, Z - z)
+    core = (r <= reach + 1) & ~water
+    if not core.any():
+        continue
+    level_at = float(np.median(ground[core]))
+    t = (1 - smoothstep(reach + 1, reach + 8, r)) * smoothstep(1.0, 4.0, from_water)
+    ground = np.where(water, ground, ground * (1 - t) + level_at * t)
+
 # ---- checks ----
 gy, gx2 = np.gradient(ground, STEP)
 slope = np.degrees(np.arctan(np.hypot(gx2, gy)))
@@ -291,6 +319,17 @@ print(f"steepest dry spot at x {xs[sx]:.0f}, z {zs[sy]:.0f}")
 print(f"water cells {int(water.sum())} m2; all beds below the water: {bool((ground[water] < surface[water] - 0.2).all())}")
 banks = ndimage.binary_dilation(water, iterations=7) & ~ndimage.binary_dilation(water, iterations=6)
 print(f"dry land 6-7 m from the water: lowest {(ground - near_surface)[banks].min():.2f} m")
+# the same, lake by lake and river end by river end: a pool whose bank falls below its water is standing on a slope
+low = (ground - near_surface) * banks + 99.0 * ~banks
+for l in plan.get("lakes", []):
+    cx = sum(p[0] for p in l["points"]) / len(l["points"]); cz = sum(p[1] for p in l["points"]) / len(l["points"])
+    reach = max(math.dist(p, (cx, cz)) for p in l["points"]) + 8
+    near = np.hypot(X - cx, Z - cz) <= reach
+    if near.any() and low[near].min() < -0.3:
+        print(f"  bank below the water round {l.get('name') or 'a lake'} at ({cx:.0f}, {cz:.0f}): {low[near].min():.2f} m")
+zz, xx = np.nonzero(low < -0.3)
+if len(zz):
+    print(f"  banks below the water: {len(zz)} cells, x {xs[xx.min()]:.0f}..{xs[xx.max()]:.0f}, z {zs[zz.min()]:.0f}..{zs[zz.max()]:.0f}")
 for x, z, rise, cx_, cz_ in springs:
     print(f"  river at the map's edge ({x:.0f}, {z:.0f}) would {'climb' if rise > 0 else 'drop'} {abs(rise):.1f} m to the ground outside: it {'rises from' if rise > 0 else 'ends in'} a spring pool at ({cx_:.0f}, {cz_:.0f}) instead")
 for x, z, rise, reach in exits:

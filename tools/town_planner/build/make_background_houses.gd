@@ -5,7 +5,10 @@ extends SceneTree
 ##   identical materials shared: a handful of draws instead of a hundred nodes (the designs' own far
 ##   versions are kept);
 ## - the windows opaque: soft lilac panes, as the show draws house windows, instead of clear glass onto an
-##   empty room; the front door shut for good;
+##   empty room; each pane a little larger than the real one, so it reaches in behind its frame all round
+##   (the real panes stop short of the frame and showed slits of daylight), and the inside of the outer walls
+##   and roof kept as a plain lilac lining, so anything that still shows past a pane is a wall, not the sky;
+##   the front door shut for good;
 ## - no rooms (floors, room faces, light seals) and no interior script, so it is never in the
 ##   house_interiors group: residents, beds, furniture and the player's home grant all pass it by;
 ## - collision: a box over each of its floor rectangles (layout.json), walls high.
@@ -16,6 +19,7 @@ const SCENES := {"a": "house_a.tscn", "b": "house_b.tscn", "c": "house_c.tscn", 
 	"e": "house_e.scn", "f": "house_f.scn", "g": "house_g.scn", "h": "house_h.scn"}
 ## Parts of a house that belong to its rooms (never seen through opaque windows and a shut door).
 const INSIDE := ["RoomFace", "FloorSlab", "LightSeal", "WallFill", "EdgeFill", "Baseboard", "FittedFloor", "Interior", "InnerThreshold", "WallBase"]
+const PANE_GROW := 1.18        # each window pane, about its own middle
 const WALL_HEIGHT := 0.55      # model units: the collision boxes' height (a house is about 1 unit tall)
 
 
@@ -27,6 +31,13 @@ func _init() -> void:
 	pane.albedo_color = Color(0.83, 0.74, 0.93)
 	pane.roughness = 0.35
 	pane.metallic_specular = 0.6
+	var lining := StandardMaterial3D.new()
+	lining.resource_name = "Background house lining (opaque lilac)"
+	lining.albedo_color = Color(0.72, 0.63, 0.84)
+	lining.roughness = 1.0
+	# the lining is the outer walls' own mesh again: only its inward faces are drawn (drawn two-sided it lies on
+	# the walls themselves and the whole house turns lilac)
+	lining.cull_mode = BaseMaterial3D.CULL_FRONT
 	var only := OS.get_cmdline_user_args()
 	for key: String in SCENES:
 		if not only.is_empty() and not only.has(key): continue
@@ -42,8 +53,9 @@ func _init() -> void:
 			if far != null and far.is_ancestor_of(mi): continue
 			var n := str(mi.name)
 			var skip := false
+			var is_lining := n == "ExteriorRoomFace"          # the inside face of the outer walls and roof
 			for word in INSIDE:
-				if word in n: skip = true
+				if word in n and not is_lining: skip = true
 			var p: Node = mi.get_parent()
 			while p != house and p != null:
 				if str(p.name) == "HouseInterior": skip = true
@@ -51,9 +63,13 @@ func _init() -> void:
 			if skip: continue
 			range_end = maxf(range_end, mi.visibility_range_end)
 			var xf := _to_house(mi, house)
+			if "Glass" in n:
+				var middle := mi.mesh.get_aabb().get_center()
+				xf = xf * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * PANE_GROW), middle - middle * PANE_GROW)
 			for s in mi.mesh.get_surface_count():
 				var mat: Material = mi.get_active_material(s)
 				if "Glass" in n: mat = pane
+				if is_lining: mat = lining
 				mat = _shared(mat)
 				if not tools.has(mat):
 					var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); st.set_material(mat)

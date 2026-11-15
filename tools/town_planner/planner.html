@@ -94,8 +94,13 @@ const KINDS = ["houses", "landmarks", "roads", "rivers", "lakes", "bridges", "fl
 const CROPS = {"wheat": "rgba(236,206,84,.85)", "carrots": "rgba(240,150,50,.85)", "vegetable rows": "rgba(70,130,50,.9)",
 	"apple orchard": "rgba(190,60,60,.45)", "farmyard": "rgba(226,212,150,.9)", "flower meadow": "rgba(230,150,220,.45)"};
 const WOODS = {"scattered": .10, "sparse": .18, "medium": .26, "dense": .34, "forest": .5};
-// Which way a model's front (door, stage edge) points in its own frame, from local +z: most face +z.
-const FRONT = {"snazzys_fluttershy_cottage_01": Math.atan2(-0.766, -0.643), "schoolhouse_theatre_01": Math.atan2(6.585 - 10.584, -79.615 + 85.118) + 2.2};
+// Which way a model's front (door, counter, stage edge) points in its own frame, as a turn from local +z.
+// Most face +z; these were read off pictures of each model (tools/town_planner/plan_geometry.py MODEL_FRONT).
+const MODEL_FRONT = {"rnl_ponyville_trainstation": Math.PI, "rnl_ponyville_burger_joint": Math.PI, "rnl_rarityboutique": Math.PI,
+	"kiosk__rnl_ponyville_kiosk_01": Math.PI, "kiosk__rnl_ponyville_kiosk_02": Math.PI, "furniture__cloudsdale_hotdogstand": Math.PI,
+	"rnl_trixie_wagon": Math.PI, "rnl_schoolhouse_theatre": Math.PI / 2, "props_mlpprops__lyrasbench": Math.PI / 2,
+	"rnl_snazzys_fluttershy_cottage": Math.atan2(-0.766, -0.643)};
+function frontOf(id) { const row = TOWN.scenery.find(s => s.id === id); return row ? (MODEL_FRONT[row.model] || 0) : 0; }
 // Road kinds: Ponyville's own streets, and the dirt roads out of town (the game's current look).
 const ROADS = {town: {name: "Town street (sage)", width: 6, fill: "rgba(150,178,160,.97)", edge: "rgba(104,132,116,.9)"},
 	dirt: {name: "Dirt road", width: 3.5, fill: "rgba(214,176,112,.95)", edge: null}};
@@ -137,7 +142,7 @@ const images = {};
 
 function blank() {
 	return {version: 1, reference: {x: 100, z: -200, width: 820, turn: 0, opacity: 0.45},
-		houses: [], landmarks: [], roads: [], rivers: [], lakes: [], bridges: [], flats: [], notes: [], edges: [], grounds: [], greens: [], railways: [], fields: [], woods: []};
+		houses: [], landmarks: [], roads: [], rivers: [], lakes: [], bridges: [], flats: [], notes: [], edges: [], grounds: [], greens: [], railways: [], fields: [], woods: [], anchors: []};
 }
 
 // ---- images ----
@@ -234,7 +239,7 @@ function facingHandle(kind, item) {
 	if (kind === "houses") return doorPoint(item);
 	const shape = landmarkShape(item);
 	const reach = Math.max(...shape.map(p => Math.hypot(p[0] - item.x, p[1] - item.z))) + 2;
-	const front = item.yaw + (FRONT[item.id] || 0);
+	const front = item.yaw + frontOf(item.id);
 	return [item.x + Math.sin(front) * reach, item.z + Math.cos(front) * reach];
 }
 const facing = (dx, dz) => Math.atan2(dx, dz);
@@ -398,6 +403,7 @@ function drawPlan() {
 	plan.lakes.forEach((l, i) => {
 		ctx.fillStyle = "rgba(40,120,235,.75)"; ctx.strokeStyle = chosen("lakes", i) ? "#fff" : "#1d5fc0"; ctx.lineWidth = 1.5 * devicePixelRatio;
 		path(l.points, true); ctx.fill(); ctx.stroke(); if (chosen("lakes", i)) handles(l.points);
+		if (l.name && view.scale > 0.5 && !plan.notes.some(n => n.text === l.name)) { const c = l.points.reduce((a, q) => [a[0] + q[0] / l.points.length, a[1] + q[1] / l.points.length], [0, 0]); label(l.name, c[0], c[1], "#d8ecff"); }
 	});
 	plan.rivers.forEach((r, i) => {
 		ctx.strokeStyle = chosen("rivers", i) ? "#9cd0ff" : "rgba(40,120,235,.85)"; ctx.lineWidth = Math.max(2, px(r.width));
@@ -409,6 +415,7 @@ function drawPlan() {
 		if (look.edge) { ctx.strokeStyle = look.edge; ctx.lineWidth = Math.max(3, px(r.width + 0.8)); path(r.points); ctx.stroke(); }
 		ctx.strokeStyle = chosen("roads", i) ? "#fff8e0" : look.fill; ctx.lineWidth = Math.max(2, px(r.width));
 		path(r.points); ctx.stroke(); if (chosen("roads", i)) handles(r.points);
+		if (r.name && (view.scale > 2.2 || chosen("roads", i))) { const m = r.points[r.points.length >> 1]; label(r.name, m[0], m[1], kind === "dirt" ? "#5a4320" : "#2f4a3c"); }
 	});
 	plan.railways.forEach((r, i) => {
 		ctx.strokeStyle = chosen("railways", i) ? "#fff" : (r.outside ? "#a0602f" : "#6b3f22"); ctx.lineWidth = Math.max(3, px(3.2)); ctx.lineCap = "butt";
@@ -432,6 +439,14 @@ function drawPlan() {
 		ctx.strokeStyle = chosen("houses", i) ? "#fff" : "#20232a"; ctx.lineWidth = (chosen("houses", i) ? 2.5 : 1) * devicePixelRatio;
 		path(houseShape(h), true); ctx.fill(); ctx.stroke(); door(h);
 		if (view.scale > 4) label(h.design.toUpperCase() + (h.name ? " " + h.name : ""), h.x, h.z + 1, "#20232a");
+	});
+	(plan.anchors || []).forEach((a, i) => {
+		// A spot for something the game sets down by its own code (the painting easel): a diamond, its arrow the way it faces.
+		const r = 6 * devicePixelRatio, X = sx(a.x), Y = sy(a.z);
+		ctx.fillStyle = chosen("anchors", i) ? "#fff" : "#ffd24a"; ctx.strokeStyle = "#7a5a00"; ctx.lineWidth = devicePixelRatio;
+		ctx.beginPath(); ctx.moveTo(X, Y - r); ctx.lineTo(X + r, Y); ctx.lineTo(X, Y + r); ctx.lineTo(X - r, Y); ctx.closePath(); ctx.fill(); ctx.stroke();
+		arrow([a.x, a.z], [a.x + Math.sin(a.yaw || 0) * 2.5, a.z + Math.cos(a.yaw || 0) * 2.5], chosen("anchors", i));
+		if (view.scale > 1.2) label(a.label || a.id, a.x, a.z - 8 / view.scale, "#ffe9a0");
 	});
 	plan.notes.forEach((n, i) => {
 		ctx.fillStyle = chosen("notes", i) ? "#fff" : "#ff7ab0"; ctx.beginPath(); ctx.arc(sx(n.x), sy(n.z), 5 * devicePixelRatio, 0, 7); ctx.fill();
@@ -457,6 +472,7 @@ function pick(x, z) {
 		for (let i = 0; i < points.length; i++) if (Math.hypot(points[i][0] - x, points[i][1] - z) <= reach * 1.5) return {kind: selection.kind, index: selection.index, point: i};
 	}
 	for (let i = plan.notes.length - 1; i >= 0; i--) if (Math.hypot(plan.notes[i].x - x, plan.notes[i].z - z) <= reach * 1.5) return {kind: "notes", index: i};
+	for (let i = (plan.anchors || []).length - 1; i >= 0; i--) if (Math.hypot(plan.anchors[i].x - x, plan.anchors[i].z - z) <= reach * 1.5 + 0.8) return {kind: "anchors", index: i};
 	for (let i = plan.houses.length - 1; i >= 0; i--) if (inside(houseShape(plan.houses[i]), x, z)) return {kind: "houses", index: i};
 	for (let i = plan.landmarks.length - 1; i >= 0; i--) if (inside(landmarkShape(plan.landmarks[i]), x, z)) return {kind: "landmarks", index: i};
 	for (let i = plan.bridges.length - 1; i >= 0; i--) if (nearLine([plan.bridges[i].a, plan.bridges[i].b], x, z, plan.bridges[i].width / 2 + reach)) return {kind: "bridges", index: i};
@@ -479,6 +495,12 @@ function pick(x, z) {
 // ---- editing ----
 function remember() { undo.push(JSON.stringify(plan)); if (undo.length > 80) undo.shift(); }
 function changed() { try { localStorage.setItem(KEY, JSON.stringify(plan)); } catch (e) {} showSelected(); draw(); }
+// The plan's house size (plan.design: background houses and real homes as a share of the game's own size).
+function sized(h) {
+	const d = TOWN.designs[h.design], k = plan.design ? (h.filler ? plan.design.house : plan.design.home) : 1;
+	if (d && h.design.length === 1 && k && k !== 1) h.scale = Math.round(d.scale * k * 1e4) / 1e4; else delete h.scale;
+	return h;
+}
 function moveItem(sel, dx, dz) {
 	const item = plan[sel.kind][sel.index];
 	if (sel.point !== undefined) {
@@ -532,12 +554,12 @@ canvas.addEventListener("mousedown", e => {
 	}
 	if (tool === "toggle") {
 		const hit = pick(at.x, at.z);
-		if (hit && hit.kind === "houses") { remember(); const item = plan.houses[hit.index]; item.filler = !item.filler; selection = hit; changed(); }
+		if (hit && hit.kind === "houses") { remember(); const item = plan.houses[hit.index]; item.filler = !item.filler; sized(item); selection = hit; changed(); }
 		return;
 	}
 	if (tool === "house") {
 		remember();
-		plan.houses.push({design: options.design, filler: options.filler, x: round(at.x), z: round(at.z), yaw: options.yaw, name: ""});
+		plan.houses.push(sized({design: options.design, filler: options.filler, x: round(at.x), z: round(at.z), yaw: options.yaw, name: ""}));
 		selection = {kind: "houses", index: plan.houses.length - 1}; drag = {turn: true, placing: true}; changed(); return;
 	}
 	if (["road", "rail", "river", "lake", "flat", "edge", "ground", "green", "field", "woods"].includes(tool)) { (drawing = drawing || []).push([round(at.x), round(at.z)]); draw(); return; }
@@ -566,7 +588,7 @@ window.addEventListener("mousemove", e => {
 		// Turn to face the pointer, once it is a little way from the middle (a plain click keeps the facing).
 		const item = plan[selection.kind][selection.index];
 		if (item && Math.hypot(at.x - item.x, at.z - item.z) > 1.5) {
-			item.yaw = facing(at.x - item.x, at.z - item.z) - (selection.kind === "landmarks" ? (FRONT[item.id] || 0) : 0);
+			item.yaw = facing(at.x - item.x, at.z - item.z) - (selection.kind === "landmarks" ? frontOf(item.id) : 0);
 			if (selection.kind === "houses") options.yaw = item.yaw;
 		}
 	}
@@ -609,7 +631,7 @@ window.addEventListener("keydown", e => {
 		else if (selection && (selection.kind === "houses" || selection.kind === "landmarks")) { remember(); const item = plan[selection.kind][selection.index]; item.yaw = wrap(item.yaw + sign * turn); changed(); }
 		draw();
 	}
-	if ((e.key === "t" || e.key === "T") && selection && selection.kind === "houses") { remember(); const item = plan.houses[selection.index]; item.filler = !item.filler; changed(); }
+	if ((e.key === "t" || e.key === "T") && selection && selection.kind === "houses") { remember(); const item = plan.houses[selection.index]; item.filler = !item.filler; sized(item); changed(); }
 	if (e.key === "Enter") finishDrawing();
 	if (e.key === "Escape") { drawing = null; selection = null; showSelected(); draw(); }
 	if ((e.key === "Delete" || e.key === "Backspace") && selection) {
@@ -696,7 +718,7 @@ function showSelected() {
 	if (selection.kind === "notes") html += field("Text", `<input id="sText" type="text" value="${(item.text || "").replace(/"/g, "&quot;")}" style="width:150px">`);
 	box.innerHTML = html;
 	const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.onchange = () => { remember(); fn(el); try { localStorage.setItem(KEY, JSON.stringify(plan)); } catch (e) {} draw(); }; };
-	bind("sDesign", el => item.design = el.value); bind("sFiller", el => item.filler = el.value === "1"); bind("sName", el => item.name = el.value);
+	bind("sDesign", el => { item.design = el.value; sized(item); }); bind("sFiller", el => { item.filler = el.value === "1"; sized(item); }); bind("sName", el => item.name = el.value);
 	bind("sYaw", el => item.yaw = wrap(+el.value * Math.PI / 180)); bind("sWidth", el => item.width = +el.value);
 	bind("sHeight", el => item.height = el.value === "" ? null : +el.value); bind("sText", el => item.text = el.value);
 	bind("sRoadType", el => item.type = el.value);

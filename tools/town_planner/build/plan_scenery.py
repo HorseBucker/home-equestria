@@ -16,7 +16,10 @@ and the bridge list in world/navigation/river_crossings.gd to match.
   to its span and set level with its banks.
 - Everything else inside the plan's edge (old lamps, banners, yard clutter, hay in old fields, the old
   river picnic spot) is taken out; step 6 sets new lamps and benches.
-Heights: each thing keeps its old height above the ground, on the new ground.
+Heights (from the scenery's own nodes, build/out/scenery_nodes.json from dump_scenery.gd, not the list): a
+building's floor stands 12 cm clear of the highest ground under it; the Cloudominium keeps its height in the
+sky; everything else keeps its height above the ground. The fountain's benches turn their backs to it;
+Trixie's trunk and cannon stand beside her walk-in wagon. Stalls' goods and banners go with the nearest stall.
 """
 import json, math, os, re, subprocess, sys
 import numpy as np
@@ -57,6 +60,13 @@ def g_new(x, z):
 
 def g_old(x, z):
     return float(old_ground[min(gj["rows"] - 1, max(0, round((z - gj["bounds"][2]) / 2))), min(gj["columns"] - 1, max(0, round((x - gj["bounds"][0]) / 2)))])
+
+
+# where each piece really stands (dump_scenery.gd): the list keeps a building's lowest ground, not its floor
+NODES = json.load(open(os.path.join(OUT, "scenery_nodes.json")))
+PAD_LIFT = {k.rsplit("/", 1)[-1]: float(v) for k, v in json.load(open(os.path.join(ROOT, "world/towns/ponyville/pad_lifts.json"), encoding="utf-8")).get("nodes", {}).items()
+            if k.startswith("RNLScenery/")}
+FLOOR_CLEAR = 0.12            # a building's floor above the highest ground under it
 
 
 def wet(x, z):
@@ -126,9 +136,11 @@ for h in plan["houses"]:
     else:
         pts = [[p[0] * k, p[1] * k] for p in d["footprint"]]
     solid.append([[h["x"] + p[0], h["z"] + p[1]] for p in turn(pts, h["yaw"])])
+solid_of = {}
 for i, (x, z, yaw) in planned.items():
     if i in E and i != "cloudominium_01":
-        solid.append(footprint_at(E[i], x, z, yaw))
+        solid_of[i] = footprint_at(E[i], x, z, yaw)
+        solid.append(solid_of[i])
 
 
 def inside(poly, p):
@@ -179,10 +191,21 @@ moves, report = {}, {"exact": 0, "with its landmark": 0, "left out (in the way)"
 
 
 def place(i, x, z, yaw, old=None):
+    """Its node's new place. Height: a building's floor stands just clear of the highest ground under it (the
+    old town cut each one a pad; the list's own height is the lowest ground there, well under the floor); a
+    sky building keeps its height above the ground; everything else keeps its node's height above the old
+    ground (the old pads' lifts included)."""
     e = E[i]
     ox, oy, oz = e["position"]
-    lift = oy - g_old(ox, oz)                         # its height above the old ground
-    moves[i] = {"action": "move", "x": round(x, 3), "z": round(z, 3), "y": round(g_new(x, z) + lift, 3), "yaw": round(yaw, 5)}
+    node_y = float(NODES[i][1]) if i in NODES else oy
+    if e.get("fit") == "building":
+        under = [g_new(*p) for p in samples(footprint_at(e, x, z, yaw))]
+        y = max(under) + FLOOR_CLEAR
+    elif e.get("fit") == "sky":
+        y = g_new(x, z) + (node_y - g_old(ox, oz))
+    else:
+        y = g_new(x, z) + (node_y - oy)               # the list's height is the ground it was set on
+    moves[i] = {"action": "move", "x": round(x, 3), "z": round(z, 3), "y": round(y, 3), "yaw": round(yaw, 5), "list_y": round(y - (node_y - oy), 3)}
 
 
 # 1. the plan's landmarks
@@ -195,21 +218,53 @@ for i, e in E.items():
         continue
     ox, oz = e["position"][0], e["position"][2]
     anchor = GROUP_ANCHOR.get(e["group"])
+    if e["group"] in ("east/fair", "town/market", "east/balloon-hill"):
+        # a stall's own goods and banners go with the nearest tent, kiosk or stand the plan places
+        near = [j for j, o in E.items() if o["group"] == e["group"] and j in planned and j != i]
+        anchor = min(near, key=lambda j: math.dist((E[j]["position"][0], E[j]["position"][2]), (ox, oz))) if near else None
     if anchor and anchor in anchors_new and anchor != i:
         ax, az, ayaw = anchors_old[anchor]; nx_, nz_, nyaw = anchors_new[anchor]
         dyaw = nyaw - ayaw
         rx, rz = turn([[ox - ax, oz - az]], dyaw)[0]
         x, z = nx_ + rx, nz_ + rz
         yaw = e.get("yaw", 0.0) + dyaw
-        why = blocked(footprint_at(e, x, z, yaw))
+        # goods on a stall's counter stand inside its outline: its own outline is not in their way
+        why = blocked(footprint_at(e, x, z, yaw), own=solid_of.get(anchor))
+        loose = e["group"] in ("east/fair", "town/market") and e.get("class") == "none"
+        if loose and math.dist((ox, oz), (ax, az)) > 3.5:
+            # loose goods that lay about the old fairground, not at a stall: with the stalls set out afresh they
+            # would lie in the middle of a street
+            why = why or "not by a stall"
+        if why and not loose:
+            # step aside, up to 8 m, before giving up (a stall's loose goods are left out instead: bananas that
+            # cannot lie by their stall should not lie in the street)
+            for ring in range(1, 9):
+                spots = [(x + math.cos(k * math.pi / 6) * ring, z + math.sin(k * math.pi / 6) * ring) for k in range(12)]
+                free = [s for s in spots if not blocked(footprint_at(e, s[0], s[1], yaw))]
+                if free:
+                    x, z = free[0]; why = None; report.setdefault("stepped aside", []).append(i); break
         if why:
             moves[i] = {"action": "remove"}; report["left out (in the way)"].append(f"{i} ({why})")
         else:
+            if e["model"] == "props_mlpprops__lyrasbench" and e["group"] == "east/plaza":
+                # the fountain's benches sit with their backs to it (the model's seat faces its +x)
+                yaw = math.atan2(x - nx_, z - nz_) - math.pi / 2
             place(i, x, z, yaw); report["with its landmark"] += 1
             solid.append(footprint_at(e, x, z, yaw)) if e.get("class") in ("building", "walk") else None
 
 
-# 3. the second market and the balloon: free spots
+# Trixie's trunk and cannon: beside the walk-in wagon the game builds at the plan's spot (trixie_wagon.gd, 1.65 times
+# the scenery wagon, its door and steps at -z), on its right, clear of its body and its steps
+if "trixie_wagon_01" in planned:
+    wx, wz, wyaw = planned["trixie_wagon_01"]
+    for i, local in (("trixie_trunk_01", (3.6, 1.8)), ("trixie_cannon_01", (4.6, -2.4))):
+        if i in E:
+            dx, dz = turn([list(local)], wyaw)[0]
+            side_yaw = E[i].get("yaw", 0.0) + wyaw - anchors_old["trixie_wagon_01"][2]
+            place(i, wx + dx, wz + dz, side_yaw)
+            report["left out (in the way)"] = [s for s in report["left out (in the way)"] if not s.startswith(i + " ")]
+
+# 3. the second market and the balloon: free spots (only where the plan does not place them itself)
 def find_spot(members, centre, rings, prefer_town=None):
     """The first spot on rings round `centre` where the group (ids, kept in their old layout) fits."""
     ax, az = (sum(E[m]["position"][0] for m in members) / len(members), sum(E[m]["position"][2] for m in members) / len(members))
@@ -226,17 +281,21 @@ def find_spot(members, centre, rings, prefer_town=None):
     return None
 
 
-market = [i for i, e in E.items() if e["group"] == "town/market"]
+market = [i for i, e in E.items() if e["group"] == "town/market" and i not in moves]
+if any(e["group"] == "town/market" and i in planned for i, e in E.items()):
+    market = []; report["second market"] = "where the plan puts it"
 fountain = planned.get("fountain_01")
-spot = find_spot(market, (fountain[0], fountain[1]), range(18, 90, 3))
+spot = find_spot(market, (fountain[0], fountain[1]), range(18, 90, 3)) if market else None
 if spot:
     for m in market:
         e = E[m]; place(m, e["position"][0] + spot[0], e["position"][2] + spot[1], e.get("yaw", 0.0))
         solid.append(footprint_at(e, e["position"][0] + spot[0], e["position"][2] + spot[1], e.get("yaw", 0.0)))
     report["second market"] = f"by the plaza, {math.dist(fountain[:2], (E[market[0]]['position'][0] + spot[0], E[market[0]]['position'][2] + spot[1])):.0f} m from the fountain"
-balloon = [i for i, e in E.items() if e["group"] == "east/balloon-hill"]
+balloon = [i for i, e in E.items() if e["group"] == "east/balloon-hill" and i not in moves]
+if "airballoon_01" in planned:
+    balloon = []; report["balloon"] = "where the plan puts it"
 lib = planned.get("goldenoaklibrary_01")
-town_poly = plan["grounds"][0]["points"]
+town_poly = plan["grounds"][0]["points"] if plan.get("grounds") else []
 
 
 def off_town(members, centre, rings):
@@ -254,11 +313,41 @@ def off_town(members, centre, rings):
     return None
 
 
-spot = off_town(balloon, (lib[0], lib[1]), range(30, 160, 4))
+spot = off_town(balloon, (lib[0], lib[1]), range(30, 160, 4)) if balloon else None
 if spot:
     for m in balloon:
         e = E[m]; place(m, e["position"][0] + spot[0], e["position"][2] + spot[1], e.get("yaw", 0.0))
     report["balloon"] = f"Balloon Hill at ({E['airballoon_01']['position'][0] + spot[0]:.0f}, {E['airballoon_01']['position'][2] + spot[1]:.0f})"
+
+# 3b. springs: boulders and pebbles round the head of each spring pool, on the side its rise stands, so the river
+# is seen to come out of the rocks (copies of the old river bank's boulders)
+ROCKS = [("boulder_large_01", 0.0, 1.4, 1.25), ("boulder_medium_02", 0.62, 0.9, 1.2), ("boulder_medium_02", -0.7, 1.0, 1.0),
+         ("boulder_small_02", 1.15, 0.6, 1.3), ("boulder_small_02", -1.25, 0.5, 1.1), ("boulder_large_02", 0.3, 3.4, 1.0),
+         ("pebbles_large_01", -0.3, 0.2, 1.2), ("pebbles_medium_01", 0.9, 0.1, 1.2), ("pebbles_small_01", -0.95, 0.1, 1.3)]
+rises = {m.get("name", ""): m for m in plan.get("terrain", {}).get("mounds", [])}
+spring_rocks = 0
+for n, lake in enumerate(plan.get("lakes", [])):
+    rise = rises.get(str(lake.get("name")) + " rise")
+    if not lake.get("spring") or rise is None:
+        continue
+    cx = sum(p[0] for p in lake["points"]) / len(lake["points"]); cz = sum(p[1] for p in lake["points"]) / len(lake["points"])
+    reach = max(math.dist(p, (cx, cz)) for p in lake["points"])
+    toward = math.atan2(rise["z"] - cz, rise["x"] - cx)
+    for k, (src, off, back, size) in enumerate(ROCKS):
+        if src not in E:
+            continue
+        a = toward + off
+        # out from the middle until the ground is dry
+        r = reach * 0.75
+        while r < reach + 6 and wet(cx + math.cos(a) * r, cz + math.sin(a) * r):
+            r += 0.4
+        x, z = cx + math.cos(a) * (r + back), cz + math.sin(a) * (r + back)
+        rid = f"spring_{n:02d}_{src.rsplit('_', 1)[0]}_{k}"
+        sink = float(NODES[src][1]) - E[src]["position"][1] if src in NODES else -0.3
+        moves[rid] = {"action": "copy", "copy_of": src, "x": round(x, 3), "z": round(z, 3), "y": round(g_new(x, z) + sink * size, 3),
+                      "yaw": round((n * 1.7 + k * 2.3) % 6.283, 4), "size": size}
+        spring_rocks += 1
+report["spring rocks"] = spring_rocks
 
 # 4. bridges: the plan's, the old nodes reused and copied
 template = E["bridge_01"]
@@ -303,12 +392,26 @@ for e in scen["entries"]:
         continue
     old_local = local_footprint(e)
     e = dict(e)
-    e["position"] = [m["x"], m["y"], m["z"]]; e["yaw"] = m["yaw"]
+    old_pos, old_yaw = e["position"], e.get("yaw", 0.0)
+    e["position"] = [m["x"], m.get("list_y", m["y"]), m["z"]]; e["yaw"] = m["yaw"]
     e["footprint"] = [[round(p[0], 2), round(p[1], 2)] for p in [[m["x"] + q[0], m["z"] + q[1]] for q in turn(old_local, m["yaw"])]]
     if m["action"] == "bridge":
         e["ends"] = [[round(v, 2) for v in p] for p in m["ends"]]
-    e.pop("door", None); e["moved_by"] = "tools/town_planner (Ponyville overhaul)"
+    if isinstance(e.get("door"), dict) and "point" in e["door"]:
+        # the door goes with the building; its floor is the node's height, the ground the new ground at the door
+        d = dict(e["door"])
+        q = turn([[d["point"][0] - old_pos[0], d["point"][1] - old_pos[2]]], m["yaw"] - old_yaw)[0]
+        d["point"] = [round(m["x"] + q[0], 2), round(m["z"] + q[1], 2)]
+        d["floor"] = round(m["y"], 2); d["ground"] = round(g_new(*d["point"]), 2)
+        e["door"] = d
+    e["moved_by"] = "tools/town_planner (Ponyville overhaul)"
     new_entries.append(e)
+for rid, m in moves.items():
+    if m["action"] == "copy":
+        e = dict(E[m["copy_of"]]); e["id"] = rid; e["group"] = "river/springs"
+        e["position"] = [m["x"], m["y"], m["z"]]; e["yaw"] = m["yaw"]; e["moved_by"] = "tools/town_planner (Ponyville overhaul)"
+        e.pop("footprint", None); e.pop("label", None)
+        new_entries.append(e)
 for bid, m in moves.items():
     if m["action"] == "bridge" and m["copy_of"]:
         e = dict(template); e["id"] = bid; e["label"] = f"Bridge {bid[-2:]}"
@@ -339,15 +442,14 @@ if os.path.exists(lifts_path):
                       if not (k.startswith("TownTrees/") or (k.startswith("RNLScenery/") and k.rsplit("/", 1)[-1] in moves))}
     lifts["kit"] = {}
     lifts["_overhaul"] = "Ponyville overhaul (tools/town_planner): the lifts onto the old town's pads are gone with the pads."
-    open(lifts_path, "w", encoding="utf-8", newline="").write(json.dumps(lifts, indent="	").replace("
-", "
-" if "
-" in lifts_raw else "
-"))
+    lifts_nl = "\r\n" if "\r\n" in lifts_raw else "\n"
+    open(lifts_path, "w", encoding="utf-8", newline="").write(json.dumps(lifts, indent="\t").replace("\n", lifts_nl) + lifts_nl)
     print(f"pad lifts: {before} -> {len(lifts['nodes']) + len(lifts['kit'])}")
 
 print(f"landmarks placed exactly: {report['exact']}; dressing moved with its landmark: {report['with its landmark']}; "
       f"cleared from the old town: {report['cleared']}; kept outside the edge: {report['kept outside']}; bridges: {len(bridges)}")
+print("stepped aside to stand clear:", ", ".join(report.get("stepped aside", [])) or "none")
+print("boulders and pebbles at the springs:", report.get("spring rocks", 0))
 print("second market:", report.get("second market", "NO SPOT")); print("balloon:", report.get("balloon", "NO SPOT"))
 print(f"left out because they would stand in something ({len(report['left out (in the way)'])}):", ", ".join(report["left out (in the way)"]))
 

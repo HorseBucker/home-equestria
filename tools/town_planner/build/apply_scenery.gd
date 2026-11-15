@@ -28,9 +28,26 @@ func _init() -> void:
 			for meta in source.get_meta_list(): copy.set_meta(meta, source.get_meta(meta))
 			source.get_parent().add_child(copy); copy.owner = root
 			by_name[id] = copy; made += 1
+	# plain copies (the springs' boulders), likewise from their sources before those are moved or removed
+	var copied := 0
+	for id: String in moves:
+		var m: Dictionary = moves[id]
+		if m.action != "copy": continue
+		var source: Node3D = by_name.get(str(m.copy_of))
+		if source == null:
+			for n in root.find_children(str(m.copy_of), "Node3D", true, false): source = n; break
+		if source == null or source.scene_file_path == "": print("nothing to copy for ", id); continue
+		var copy: Node3D = (load(source.scene_file_path) as PackedScene).instantiate()
+		copy.name = id
+		for meta in source.get_meta_list(): copy.set_meta(meta, source.get_meta(meta))
+		if copy.has_meta("ai_id"): copy.set_meta("ai_id", id)
+		source.get_parent().add_child(copy); copy.owner = root
+		copy.transform = Transform3D(Basis(Vector3.UP, float(m.yaw)).scaled(Vector3.ONE * float(m.size)), Vector3(float(m.x), float(m.y), float(m.z)))
+		copied += 1
 	var moved := 0; var removed := 0; var missing := []
 	for id: String in moves:
 		var m: Dictionary = moves[id]
+		if m.action == "copy": continue
 		var node: Node3D = by_name.get(id)
 		if node == null: missing.append(id); continue
 		# a building's own extras beside it (tools/rnl_scenery/build.gd: "<id>_foundation", "<id>_ramp")
@@ -54,5 +71,5 @@ func _init() -> void:
 	var out := PackedScene.new()
 	var err := out.pack(root)
 	if err == OK: err = ResourceSaver.save(out, SCENE, ResourceSaver.FLAG_COMPRESS)
-	print("SCENERY moved %d, removed %d, bridges copied %d, not found %s; save %d" % [moved, removed, made, missing, err])
+	print("SCENERY moved %d, removed %d, bridges copied %d, rocks copied %d, not found %s; save %d" % [moved, removed, made, copied, missing, err])
 	quit()

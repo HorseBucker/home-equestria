@@ -8,13 +8,15 @@ prop scenes from build/out/props.json)
   index.json point at them): the plan's woods as forest (scattered to dense: thicker the thicker the
   woods), the Everfree as the game's Everfree, the rest of the country as meadow; no vegetation on the town
   ground, roads, railway, water, fields, farmyards, the orchard, or within 4 m of a building.
-- Town trees (town_trees.scn): on the plan's lawns and round the edge of the town, clear of streets.
-- Street furniture (outdoor_props.scn): lamps along the edges of the streets front doors face, benches
-  round the fountain and the plaza, by lawns and lakes; picnic tables by Marigold Lake; flowerbeds by
-  real homes' doors; daisies on lawns.
+- Town trees (town_trees.scn): on the village's lawns behind and between the rows of houses, clear of roofs,
+  streets and doors, and a loose ring just outside the village.
+- Street furniture (outdoor_props.scn): lamps along the edges of the town streets (alternate sides, about every
+  22 m), benches in the Town Square and by the lakes; picnic tables by Marigold Lake; flowerbeds by real
+  homes' doors; daisies on the lawns. (The fountain's benches are the town scenery's own.)
 - Gardens (world/props/ponyville_kit/placements.json, the kit's own rows): beside about a third of the
   houses, cypress shrubs at front corners, flower clumps and grass tufts along the sides, a rose bed and a
-  mailbox at real homes; nothing in front of a door, in a street, in the water or in another building.
+  mailbox at real homes; nothing in front of a door, in a street, in the water or in another building. A real
+  home's rows carry its node's name (house:plot_NNN), so its resident tends that garden; a well in each square.
 - Sweet Apple Acres (world/props/ponyville/farm_layout.json): fences round the farmyard, open where a
   road comes in; the orchard rows inside the plan's orchard.
 """
@@ -83,8 +85,15 @@ def landmark_shape(i, entry):
     return fp if len(fp) >= 3 else None
 
 
-town = fill([gr["points"] for gr in plan["grounds"]])
-lawns = fill([gr["points"] for gr in plan.get("greens", [])])
+# the town as the paint step lays it (apply_paint.py): sage along the streets and over the squares, the village
+# round them, and lawn (grass) everywhere in the village that is not sage
+streets = [r for r in plan["roads"] if r.get("type", "town") == "town"]
+squares = fill([gr["points"] for gr in plan["grounds"]])
+town = squares | lines(streets, lambda r: r["width"] + 1.0)
+_k = 22
+_yy, _xx = np.ogrid[-_k:_k + 1, -_k:_k + 1]
+village = ndimage.binary_closing(squares | lines(streets, lambda r: r["width"] + 26.0), structure=(_xx * _xx + _yy * _yy <= _k * _k))
+lawns = (village & ~town) | fill([gr["points"] for gr in plan.get("greens", [])])
 buildings = fill([house_rect(h) for h in plan["houses"]] + [s for s in (landmark_shape(i, e) for i, e in scen.items()) if s])
 roads = lines([r for r in plan["roads"] if r.get("type") == "dirt"], lambda r: r["width"] + 2) | lines([r for r in plan.get("railways", []) if not r.get("outside")], lambda r: 7.0)
 fields = {}
@@ -102,7 +111,7 @@ CELL, SIZE, REG = 4, 256, 1024
 level = np.zeros((NZ, NX), np.int8)        # 0 meadow, 1..4 woods scattered..dense, 5 Everfree
 for k, name in enumerate(("scattered", "sparse", "medium", "dense", "forest"), 1):
     level[fill([w["points"] for w in plan.get("woods", []) if w["density"] == name])] = k
-bare = town | roads | water | near_water | crops | orchard | near_building
+bare = town | village | roads | water | near_water | crops | orchard | near_building
 FOREST, EVERFREE, MEADOW = 2, 3, 1
 bundle_path = os.path.join(ROOT, "world/biomes/authored/bundle.json")
 bundle = json.load(open(bundle_path, encoding="utf-8"))
@@ -197,24 +206,31 @@ rng = np.random.default_rng(1114)
 from_building = ndimage.distance_transform_edt(~buildings)
 from_road = ndimage.distance_transform_edt(~roads)
 from_water = ndimage.distance_transform_edt(~water)
-from_town_edge = ndimage.distance_transform_edt(town)
+from_town_edge = ndimage.distance_transform_edt(~village)       # outside the village: metres to it
 # how wide the open ground is round here: twice the farthest any spot within 5 m is from a building or water
 street_room = ndimage.maximum_filter(ndimage.distance_transform_edt(~(buildings | water)), size=11) * 2
 
 # ---- 2. town trees ----
 trees = []
-lawn_spots = np.argwhere(lawns & (from_building > 4) & (from_water > 4) & (ndimage.distance_transform_edt(lawns) > 2.5))
+# in the village: on the lawns behind and between the rows, well clear of roofs, streets and doors
+from_sage = ndimage.distance_transform_edt(~town)
+lawn_spots = np.argwhere(lawns & (from_building > 3.5) & (from_water > 4) & (from_sage > 3.0) & (from_road > 3))
 rng.shuffle(lawn_spots)
 for r, c in lawn_spots:
     x, z = c + X0 + 0.5, r + Z0 + 0.5
-    if free(x, z, 9.0):
-        take(x, z, 9.0); trees.append((x, z))
-edge_spots = np.argwhere(town & (from_town_edge < 7) & (from_building > 6) & (from_road > 3) & (from_water > 5) & ~lawns)
+    if len(trees) >= 90:
+        break
+    if free(x, z, 10.0):
+        take(x, z, 10.0); trees.append((x, z))
+# and a loose ring just outside it
+edge_spots = np.argwhere(~village & (from_town_edge > 2) & (from_town_edge < 10) & (from_building > 6) & (from_road > 3) & (from_water > 5) & ~crops)
 rng.shuffle(edge_spots)
-for r, c in edge_spots[:4000]:
+for r, c in edge_spots[:6000]:
     x, z = c + X0 + 0.5, r + Z0 + 0.5
-    if free(x, z, 16.0):
-        take(x, z, 16.0); trees.append((x, z))
+    if len(trees) >= 130:
+        break
+    if free(x, z, 11.0):
+        take(x, z, 11.0); trees.append((x, z))
 props = {"trees": [{"x": round(x, 2), "z": round(z, 2), "y": round(g(x, z), 3), "yaw": round(float(rng.uniform(0, 6.283)), 3)} for x, z in trees],
          "outdoor": []}
 
@@ -227,17 +243,13 @@ def put(kind, x, z, yaw, gap=1.5):
 # ---- 3. street furniture ----
 fountain = next(l for l in plan["landmarks"] if l["id"] == "fountain_01")
 fr = max(math.dist(p, (scen["fountain_01"]["position"][0], scen["fountain_01"]["position"][2])) for p in scen["fountain_01"]["footprint"])
-for k in range(4):
-    a = k * math.pi / 2 + 0.4
-    x, z = fountain["x"] + math.cos(a) * (fr + 3.2), fountain["z"] + math.sin(a) * (fr + 3.2)
-    if from_building[round(z) - Z0, round(x) - X0] > 1.5:
-        put("bench", x, z, math.atan2(fountain["x"] - x, fountain["z"] - z), 2.0)
+# (the fountain keeps its own benches from the town scenery, their backs to it: plan_scenery.py)
 hall = next(h for h in plan["houses"] if h["design"] == "town_hall")
 for k in range(6):
     a = rng.uniform(0, 6.283); dist = rng.uniform(14, 22)
     x, z = hall["x"] + math.cos(a) * dist, hall["z"] + math.sin(a) * dist
     r, c = round(z) - Z0, round(x) - X0
-    if 0 <= r < NZ and 0 <= c < NX and town[r, c] and from_building[r, c] > 3 and free(x, z, 6.0):
+    if 0 <= r < NZ and 0 <= c < NX and squares[r, c] and from_building[r, c] > 3 and free(x, z, 6.0):
         put("bench", x, z, math.atan2(hall["x"] - x, hall["z"] - z), 6.0)
 # lamps: along street edges that front doors face
 door_spots = []
@@ -254,16 +266,34 @@ for x, z in door_spots:
     if 0 <= r < NZ and 0 <= c < NX:
         door_grid[r, c] = True
 near_doors = ndimage.distance_transform_edt(~door_grid)
-lamp_ok = town & (from_building > 1.8) & (from_building < 3.0) & (street_room >= 7) & (near_doors > 2.5) & (near_doors < 12) & (from_water > 3)
-lamp_spots = np.argwhere(lamp_ok)
-rng.shuffle(lamp_spots)
+# lamps: along the edges of the streets, on alternate sides, about every 22 m; never before a door or under a roof
 lamps = 0
-for r, c in lamp_spots:
-    x, z = c + X0 + 0.5, r + Z0 + 0.5
-    if lamps >= 48:
-        break
-    if free(x, z, 1.5) and all(math.dist((x, z), (p["x"], p["z"])) > 26 for p in props["outdoor"] if p["kind"] == "streetlamp"):
-        put("streetlamp", x, z, float(rng.uniform(0, 6.283)), 1.5); lamps += 1
+from_walls = ndimage.distance_transform_edt(~walls)
+for s in streets:
+    pts = np.array(s["points"], float)
+    seg = np.hypot(*np.diff(pts, axis=0).T); total = float(seg.sum())
+    if total < 14:
+        continue
+    side = 1 if int(hashlib.md5(s.get("name", "s").encode()).hexdigest()[:4], 16) % 2 else -1
+    d = 7.0
+    while d < total - 5:
+        k = int(np.searchsorted(np.cumsum(seg), d)); k = min(k, len(seg) - 1)
+        along_seg = d - (np.cumsum(seg)[k] - seg[k])
+        a_, b_ = pts[k], pts[k + 1]; tdir = (b_ - a_) / (seg[k] or 1)
+        base = a_ + tdir * along_seg
+        placed_here = False
+        for sd in (side, -side):
+            for back in (0.2, -0.3, 0.7):
+                x, z = base + np.array([tdir[1], -tdir[0]]) * sd * (s["width"] / 2 + back)
+                r, c = round(z) - Z0, round(x) - X0
+                if not (0 <= r < NZ and 0 <= c < NX) or water[r, c] or from_walls[r, c] < 0.9 or near_doors[r, c] < 2.6 or from_water[r, c] < 2:
+                    continue
+                if free(x, z, 1.5) and all(math.dist((x, z), (p["x"], p["z"])) > 15 for p in props["outdoor"] if p["kind"] == "streetlamp"):
+                    put("streetlamp", float(x), float(z), float(rng.uniform(0, 6.283)), 1.5); lamps += 1; placed_here = True; break
+            if placed_here:
+                break
+        side = -side
+        d += 22.0
 # benches on lawn edges, facing in
 for gr in plan.get("greens", []):
     pts = np.array(gr["points"]); cx, cz = pts.mean(0)
@@ -299,7 +329,7 @@ for h in plan["houses"]:
         r, c = round(z) - Z0, round(x) - X0
         if 0 <= r < NZ and 0 <= c < NX and not water[r, c] and free(x, z, 1.2):
             put("flowerbed", x, z, h["yaw"], 1.2); break
-daisy_spots = np.argwhere(lawns & (from_building > 2) & (from_water > 3))
+daisy_spots = np.argwhere(lawns & (from_building > 1.2) & (from_water > 3) & (from_sage > 1.0))
 rng.shuffle(daisy_spots)
 for r, c in daisy_spots[:3000]:
     x, z = c + X0 + 0.5, r + Z0 + 0.5
@@ -321,6 +351,7 @@ rows = []
 RADIUS = {"cypress": 0.5, "rose_bed": 0.6, "daisy_clump": 0.35, "lupin_clump": 0.35, "sunflower_clump": 0.35, "grass_tuft_a": 0.3, "grass_tuft_b": 0.3, "mailbox": 0.3}
 BLOCKING = {"cypress": True, "rose_bed": False, "mailbox": True}
 garden_houses = 0
+real_number = 0           # build_town.py names the real homes plot_001.. in the plan's order
 
 
 def kit_row(kind, x, z, yaw, group):
@@ -329,7 +360,7 @@ def kit_row(kind, x, z, yaw, group):
         return False
     if near_doors[r, c] < 1.6:
         return False
-    if kind in ("cypress", "rose_bed", "mailbox") and street_room[r, c] < 6.5:
+    if kind in ("cypress", "mailbox") and street_room[r, c] < 6.5:
         return False
     rows.append({"blocking": BLOCKING.get(kind, False), "group": group, "id": f"{kind}_ov{len(rows):04d}", "kind": kind,
                  "origin": "base", "radius": RADIUS.get(kind, 0.35), "x": round(x, 3), "y": round(g(x, z), 3), "yaw": round(yaw, 4), "z": round(z, 3)})
@@ -341,12 +372,15 @@ for n, h in enumerate(plan["houses"]):
         continue
     keyh = int(hashlib.md5(f"garden {h['x']:.1f},{h['z']:.1f}".encode()).hexdigest()[:8], 16)
     real = not h.get("filler", True)
+    if real:
+        real_number += 1
     if keyh % 3 and not real:
         continue
     d = DESIGNS[h["design"]]; k = h.get("scale") or d["scale"]
     xs = [p[0] * k for p in d["footprint"]]; zs = [p[1] * k for p in d["footprint"]]
     x0, x1, z0, z1 = min(xs), max(xs), min(zs), max(zs)
-    group = f"house:overhaul_{n:03d}"
+    # a resident tends the garden of her own house: the kit finds it by the house node's name (kit_spots.gd)
+    group = f"house:plot_{real_number:03d}" if real else f"house:overhaul_{n:03d}"
     hr = np.random.default_rng(keyh)
     local = []
     # cypress at the front corners
@@ -370,6 +404,38 @@ for n, h in enumerate(plan["houses"]):
         dx, dz = turn([[lx, lz]], h["yaw"])[0]
         placed += kit_row(kind, h["x"] + dx, h["z"] + dz, h["yaw"] + float(hr.uniform(-0.3, 0.3)), group)
     garden_houses += 1 if placed else 0
+# the town's wells (ponies draw water for their gardens at one): in the open corners of the squares
+wells = 0
+for sq in plan["grounds"]:
+    pts = np.array(sq["points"], float); c0 = pts.mean(0)
+    best = None
+    for q in pts:
+        at = q + (c0 - q) * 0.16
+        r, c = round(at[1]) - Z0, round(at[0]) - X0
+        if 0 <= r < NZ and 0 <= c < NX and squares[r, c] and from_building[r, c] > 2.2 and not water[r, c] and free(float(at[0]), float(at[1]), 3.0):
+            score = from_building[r, c]
+            if best is None or score > best[0]:
+                best = (score, at)
+    if best:
+        x, z = float(best[1][0]), float(best[1][1])
+        rows.append({"blocking": True, "group": "plaza", "id": f"well_ov{len(rows):04d}", "kind": "well", "origin": "base", "radius": 1.1,
+                     "x": round(x, 3), "y": round(g(x, z), 3), "yaw": round(float(rng.uniform(0, 6.283)), 4), "z": round(z, 3)})
+        take(x, z, 4.0); wells += 1
+# and one more on a lawn beside a street, well away from the first, so the far side of town has one too
+have = [(r_["x"], r_["z"]) for r_ in rows if r_["kind"] == "well"]
+spots = np.argwhere(lawns & (from_building > 3.2) & (from_sage > 1.2) & (from_sage < 4.0) & (near_doors > 4) & ~water)
+if len(spots):
+    far = [min([math.dist((c + X0, r + Z0), w) for w in have] or [200.0]) for r, c in spots]
+    order = np.argsort(far)[::-1]
+    for k in order[:400]:
+        r, c = spots[k]
+        x, z = float(c + X0 + 0.5), float(r + Z0 + 0.5)
+        if far[k] < 60:
+            break
+        if free(x, z, 4.0):
+            rows.append({"blocking": True, "group": "plaza", "id": f"well_ov{len(rows):04d}", "kind": "well", "origin": "base", "radius": 1.1,
+                         "x": round(x, 3), "y": round(g(x, z), 3), "yaw": round(float(rng.uniform(0, 6.283)), 4), "z": round(z, 3)})
+            take(x, z, 4.0); break
 kit["entries"] = kept + rows
 kit["overhaul"] = "Ponyville overhaul (tools/town_planner/build/plan_props.py): the old town's rows inside the plan's edge replaced by gardens beside the new houses."
 open(kit_path, "w", encoding="utf-8", newline="").write(json.dumps(kit, indent="\t").replace("\n", "\r\n" if "\r\n" in kit_raw else "\n") + ("\r\n" if kit_raw.endswith("\r\n") else "\n" if kit_raw.endswith("\n") else ""))

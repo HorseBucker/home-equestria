@@ -71,104 +71,166 @@ python tools/town_planner/elevation.py plan.json --preview ground.png
 - `elevation.py` shapes the ground (see the top of the file); it is deterministic, so the build runs it
   again at 1 m from the same plan. Rerun it after moving water, the town ground or buildings.
 
+## The street redesign (plan V4)
+
+`ponyville_planV4.json` is made from `ponyville_planV3.json` and `town_design.json`:
+
+```
+python tools/town_planner/layout_town.py tools/town_planner/ponyville_planV3.json tools/town_planner/town_design.json tools/town_planner/ponyville_planV4.json
+python tools/town_planner/elevation.py tools/town_planner/ponyville_planV4.json
+python tools/town_planner/rail_route.py . tools/town_planner/ponyville_planV4.json
+python tools/town_planner/render_plan.py tools/town_planner/ponyville_planV4.json picture.png [--around x z radius] [--labels]
+```
+
+- `town_design.json` is the design, in metres on the shrunken map: the town's streets (middle line, width, which
+  sides get houses), its squares, the dirt roads, where landmarks stand and what their fronts face, spots kept
+  free, anchors (things the game sets down by code, such as the painting easel) and how rivers begin and end.
+- `layout_town.py` shrinks the whole map by the design's `factor` (0.6667: 820 m wide, the scale of V2), sets
+  rows of houses along the streets (background houses 0.9 and real homes 0.95 of the game's size: a home's
+  door is 1.94 m high at full size and the player 1.8 m), gives every real home the place nearest to where it
+  stood, sets every bridge square across its river, joins road ends to bridge ends, and ends every river that
+  ran off the map in a spring pool (or the bog) inside it. It prints what it did.
+- Changing a house or landmark in the planner afterwards is fine; running `layout_town.py` again starts over
+  from V3 and the design, so put lasting changes in `town_design.json`.
+- `render_plan.py` draws a plan as a picture (real homes cream, background houses grey, landmarks purple with a
+  red line out of their front).
+- Landmark fronts: `plan_geometry.py` `MODEL_FRONT` (and the same table in `planner.html`) says which way each
+  model's door faces; the station, Hayburger, boutique, kiosks, hot dog stand and Trixie's wagon face their -z.
+  `build/qc/model_shots.gd` takes the pictures that table was read from.
+- In the plan: `roads` of type `town` are the streets (sage ground is painted along them), `grounds` the squares;
+  everything else in town is grass. `anchors`: id, label, x, z, yaw. A lake may be a `spring` or a `bog`.
+  `design`: the house sizes the planner gives new houses.
+
+## Checking and finishing a plan
+
+```
+python tools/town_planner/check_plan.py tools/town_planner/ponyville_planV5.json [picture.png]
+python tools/town_planner/finish_plan.py tools/town_planner/ponyville_planV5.json tools/town_planner/ponyville_planV6.json [--drop-bridge x z]
+python tools/town_planner/roof_check.py tools/town_planner/ponyville_planV6.json
+python tools/town_planner/elevation.py tools/town_planner/ponyville_planV6.json
+python tools/town_planner/rail_route.py . tools/town_planner/ponyville_planV6.json
+```
+
+- `check_plan.py`: roofs that overlap, houses standing in a street, road, bridge, the railway or water, whether
+  every real home's door and every landmark can be reached on foot from the Town Square, bridges (over their
+  river, square across it, a road at each end), residents named twice, a vacant home of every design.
+- `finish_plan.py`: the small repairs before a build (a lane to a bridge end no road reaches, the stream
+  straightened under a bridge drawn askew, roofs eased apart, one home per pony). V5 is the plan as drawn in
+  the planner; V6 is V5 after these, and is what is built.
+- `roof_check.py`: the exact roof test, from each design's real outline (`build/qc/export_outlines.gd`);
+  `check_plan.py` measures roofs as boxes and so cries wolf for the L-shaped designs.
+
 ## Building it into the game
 
-Each step writes game data from `ponyville_planV3.json`; run them from the project folder.
-
-Steps 1-2, ground and water:
+Each step writes game data from `ponyville_planV6.json`. One command runs them all, in order:
 
 ```
-python tools/town_planner/build/apply_ground.py . tools/town_planner/ponyville_planV3.json
-godot --headless --xr-mode off --path . --script res://tools/town_planner/build/apply_ground_half.gd
-godot --xr-mode off --path . --script res://tools/town_planner/build/capture_ground.gd [-- view names]
+python tools/town_planner/build/build_all.py . tools/town_planner/ponyville_planV6.json [--from scenery]
 ```
 
-- `apply_ground.py` runs `elevation.py` at 1 m and writes a new published sculpt overlay
-  (`world/terrain/sculpt/<region>/ponyville_overhaul_20261113`) for each of the four regions under the
-  plan: the old overlay's heights elsewhere, the plan's ground over the edge's box; `index.json` points
-  at them (the old folders stay, to go back). It replaces `world/water/ponyville_canals.json` with one
-  water surface over every river and lake (level, except that a river leaving the map rises or falls to
-  meet the ground outside), and cuts the old river ribbons in `world/water/rivers.json` at the edge.
-  Run it again after changing the plan: it starts from the earlier overlays, so first restore
-  `world/terrain/sculpt/index.json` from git.
-- `apply_ground_half.gd` writes the same ground into the "Very Low" quality copy (`world/terrain/data_half`).
-Step 3, the ground's paint:
+Every step starts from the game's own files as shipped; `build/reset_inputs.py . <step>...` puts them back
+(`build_all.py` does this itself). The steps, as `build_all.py` runs them:
 
 ```
-python tools/town_planner/build/make_sage_texture.py .        # once: world/terrain/textures_gen/pv_town_sage.png (texture id 22)
-python tools/town_planner/build/apply_paint.py . tools/town_planner/ponyville_planV3.json
-godot --headless --xr-mode off --path . --script res://tools/town_planner/build/apply_ground_half.gd
+python tools/town_planner/build/reset_inputs.py . all
+python tools/town_planner/build/apply_ground.py . tools/town_planner/ponyville_planV6.json                 # 1-2 ground, water
+python tools/town_planner/build/make_sage_texture.py .                                                     # 3 once
+python tools/town_planner/build/apply_paint.py . tools/town_planner/ponyville_planV6.json                  # 3 paint
+godot --headless --xr-mode off --path . --script res://tools/town_planner/build/apply_ground_half.gd       # the "Very Low" copy
+godot --headless --xr-mode off --path . --script res://tools/town_planner/build/make_background_houses.gd  # 4
+python tools/town_planner/build/build_town.py . tools/town_planner/ponyville_planV6.json                   # 4 houses
+godot --headless --xr-mode off --path . --script res://tools/town_planner/build/dump_scenery.gd            # 5 (on the scenes from git)
+python tools/town_planner/build/plan_scenery.py . tools/town_planner/ponyville_planV6.json                 # 5
+godot --headless --xr-mode off --path . --script res://tools/town_planner/build/apply_scenery.gd           # 5
+python tools/town_planner/build/plan_props.py . tools/town_planner/ponyville_planV6.json                   # 6
+godot --headless --xr-mode off --path . --script res://tools/town_planner/build/apply_props.gd             # 6
+python tools/town_planner/build/plan_navigation.py . tools/town_planner/ponyville_planV6.json              # 7
+python tools/town_planner/build/plan_code_spots.py . tools/town_planner/ponyville_planV6.json              # 7
+godot --xr-mode off --path . --script res://tools/town_planner/build/cut_track.gd -- <x0> <x1> <z0> <z1>   # 7 (the edge's box; needs a window)
 ```
 
-- `apply_paint.py` paints every square metre inside the edge (sage town ground with no grass blades,
-  lawns, a grass ring round the fountain and grass along the sides and back of about one house in four,
-  dirt roads, gravel under the railway, river bed under the water, fields, forest floor, the Everfree)
-  as a new published surface overlay per region; `world/biomes/authored/bundle.json` (which the game
-  reads) and `surface_index.json` point at them. To run again, restore both from git first.
-- `apply_ground_half.gd` also writes the paint into the "Very Low" copy once `build/out/control.u32` exists.
+Steps 1-2, ground and water (`apply_ground.py`, `apply_ground_half.gd`):
 
-Step 4, the houses:
+- Runs `elevation.py` at 1 m and writes a new published sculpt overlay
+  (`world/terrain/sculpt/<region>/ponyville_overhaul_20261113`) for each of the four regions under the plan: the
+  old overlay's heights elsewhere, the plan's ground over the edge's box; `index.json` points at them. It
+  replaces `world/water/ponyville_canals.json` with one water surface over every river, lake, spring and the bog,
+  and cuts the old river ribbons in `world/water/rivers.json` at the edge (the game does not draw them near the
+  town anyway: their surface stands far above today's ground).
+- `apply_ground_half.gd` writes the same ground, and the paint once `build/out/control.u32` exists, into the
+  "Very Low" quality copy (`world/terrain/data_half`).
 
-```
-godot --headless --xr-mode off --path . --script res://tools/town_planner/build/make_background_houses.gd
-python tools/town_planner/build/build_town.py . tools/town_planner/ponyville_planV3.json    # on town.tscn from git
-```
+Step 3, the ground's paint (`make_sage_texture.py`, `apply_paint.py`):
 
-- `make_background_houses.gd` makes `world/towns/ponyville/background/house_X_bg.scn` for each design:
-  the outside only, merged (7-8 draws), identical materials shared, opaque lilac windows, the door shut,
-  no rooms and no interior script (so no resident, bed, furniture or home grant ever uses it), box walls.
-- `build_town.py` edits `town.tscn` as text: the old houses, foundations and stair ramps go; each real
-  home is the full house as `plot_NNN` (`reserved_for` its first resident, or `vacant`); each background
-  house is `BackgroundHouses/bg_NNN`; Sugarcube Corner and the Town Hall move. Every other node is kept
-  as it was.
-- `capture_ground.gd -- --town ...` draws the pictures with the town scene loaded.
+- The town's own texture (id 22, `world/terrain/textures_gen/pv_town_sage.png`, a 6 m tile: flat sage with a
+  fine grain, pale patches, small pebbles and a few dark scuffs, no grass blades, a path for ponies).
+- Sage along every town street (roof line to roof line), over the squares, and as a short path from each front
+  door to its street; everything else in the village is lawn. Dirt roads, gravel under the railway, river bed
+  under the water, fields, forest floor, the Everfree. A new published surface overlay per region;
+  `world/biomes/authored/bundle.json` (which the game reads) and `surface_index.json` point at them.
 
-Step 5, landmarks and bridges:
+Step 4, the houses (`make_background_houses.gd`, `build_town.py`):
 
-```
-python tools/town_planner/build/plan_scenery.py . tools/town_planner/ponyville_planV3.json
-godot --headless --xr-mode off --path . --script res://tools/town_planner/build/apply_scenery.gd   # on rnl_scenery.scn from git
-```
+- `world/towns/ponyville/background/house_X_bg.scn` for each design: the outside only, merged (8-9 draws),
+  opaque lilac windows whose panes reach in behind their frames, a lilac lining inside the walls so no daylight
+  shows past a pane, the door shut, no rooms and no interior script, box walls.
+- `build_town.py` edits `town.tscn` as text: the old houses, foundations and stair ramps go; each real home is
+  the full house as `plot_NNN` (`reserved_for` its first resident, or `vacant`); each background house is
+  `BackgroundHouses/bg_NNN`; Sugarcube Corner and the Town Hall move (the Town Hall 4 cm proud of the ground).
 
-- `plan_scenery.py` puts each landmark exactly where the plan does (same node names, so the walk-in homes,
-  shops and events still find them) and moves its dressing with it; the second market goes by the plaza
-  and Twilight's balloon near the library. The plan's bridges replace the old four (the old bridge,
-  copied and stretched to each span). Everything else inside the edge is taken out. It updates
-  `rnl_scenery.json`, the bridge list in `world/navigation/river_crossings.gd`, `pad_lifts.json` (emptied:
-  the old pads are gone) and the town scene's own position pins in `rnl_scenery_defaults.tscn`, and
-  writes `build/out/scenery_moves.json`. To run again, restore those files from git first.
+Step 5, landmarks and bridges (`dump_scenery.gd`, `plan_scenery.py`, `apply_scenery.gd`):
+
+- `dump_scenery.gd` reads where every piece of the baked scenery really stands. The scenery list
+  (`rnl_scenery.json`) keeps a building's lowest ground, not its floor, and nothing of the Cloudominium's height
+  in the sky; the first build used the list and sank the buildings.
+- `plan_scenery.py` puts each landmark where the plan does, its floor 12 cm clear of the highest ground under
+  it (the Cloudominium at its height in the sky), and moves its dressing with it; a piece that would stand in
+  something steps aside up to 8 m. The market's stalls and goods, the balloon and its tables stand where the
+  plan has them. The fountain's benches turn their backs to it. Trixie's trunk and cannon stand beside her
+  walk-in wagon. Boulders and pebbles (copies of the old river bank's) stand round the head of each spring
+  pool, on the side its rise stands. A stall's goods stay on its counter; loose goods that cannot lie by their
+  stall are left out. The plan's bridges replace the old four. Everything else inside the edge is taken out. It
+  updates `rnl_scenery.json` (doors carried along), `world/navigation/river_crossings.gd`, `pad_lifts.json`
+  (emptied) and the town scene's own pins in `rnl_scenery_defaults.tscn`.
 - `apply_scenery.gd` edits the baked `rnl_scenery.scn` (its baker is not in the source release).
 
-Step 6, trees and props:
+Step 6, trees and props (`plan_props.py`, `apply_props.gd`):
+
+- Vegetation tiles (meadow round the village, woods, the Everfree; none in the village, whose lawns grow grass
+  blades from the ground's own texture); town trees on the lawns behind the rows and in a ring outside; lamps
+  along the street edges; benches, tables, flowerbeds, daisies; the garden kit beside the houses in
+  `world/props/ponyville_kit/placements.json` (a real home's rows are named for its node, `house:plot_NNN`, so
+  its resident tends that garden; two wells); Sweet Apple Acres' fences and orchard in `farm_layout.json`.
+
+Step 7, pathing and the code's own spots (`plan_navigation.py`, `plan_code_spots.py`):
+
+- The walk-grid fingerprint (`navigation_revision` in `world/terrain/world_terrain.gd`) covers the town scene,
+  its background houses, `bundle.json` and the farm layout, so every install rebuilds its walk grids; the
+  fishing dock moves to the town shore of Marigold Lake.
+- `plan_code_spots.py` rewrites the world coordinates written into game scripts and data: Trixie's walk-in wagon,
+  the painting easel, the town bell and rooster, where Twilight's teleport lands and the library door, the title
+  screen's views, the cider press, Anon's row of saplings and the farm's ground probe; the stations' and jobs'
+  work points, Hearth's Warming's arch and tree, the Ponyville region's middle and spawn point, `PlayerSpawn` in
+  `world/main.tscn`, the map's fallback markers.
+- `cut_track.gd` takes the old railway (rails, bed, the old platform, their collision) out of
+  `world/railway/track.scn` inside the plan's edge: it ran through what are now houses. The file is not in git;
+  the first run keeps an untouched copy in `build/out/originals/track.scn`, which later runs start from. The
+  plan's own line still has to be laid: the track's builder is not in the source release.
+- `world/mechanics/jobs/cider_stand.gd` now stays hidden until the farm stall it lines up with exists (the stall
+  is only built once the player is near the farm; until then the stand, keg and all, stood at the world's origin).
+
+Checking the build:
 
 ```
-python tools/town_planner/build/plan_props.py . tools/town_planner/ponyville_planV3.json
-godot --headless --xr-mode off --path . --script res://tools/town_planner/build/apply_props.gd     # on the scenes from git
+godot --xr-mode off --path . -- --new-game --skip-title --lab res://tools/town_planner/build/qc/town_lab.gd [--lab-views name,name]
 ```
 
-- `plan_props.py` writes the vegetation tiles for the town (meadow round the edge, Sweet Apple Acres'
-  orchard inside its fence, the Everfree's edge) and points `bundle.json` and `index.json` at them; it
-  places street trees, lamps along the streets, benches and tables by the plaza and lakes, flowerbeds and
-  daisies (`build/out/props.json`), the house kit (mailboxes, planters, steps) beside the real homes in
-  `world/props/ponyville_kit/placements.json`, and the farm's fences and orchard in `farm_layout.json`.
-- `apply_props.gd` rebuilds `town_trees.scn` and `outdoor_props.scn` from those spots.
-
-Step 7, pathing:
-
-```
-python tools/town_planner/build/plan_navigation.py . tools/town_planner/ponyville_planV3.json
-```
-
-- Adds the town scene, its background houses, `bundle.json` and the farm layout to the walk grid's
-  fingerprint (`navigation_revision` in `world/terrain/world_terrain.gd`), so every install rebuilds its
-  walk grids for the new town, and moves the river fishing dock to the town shore of Marigold Lake.
-
-Notes:
-
-- `capture_ground.gd` loads only the terrain and water under a plain sky and saves pictures to
-  `build/out/captures`; it also checks the water against the ground.
-- `export_ground.gd -- --out res://tools/town_planner/build/out/check/` samples the terrain as the game
-  builds it, to compare with the plan.
-- Source runs need `tools/gaea_study/material_bank.gd` (a stand-in for a developer script the source
-  release leaves out) or the ground renders white.
+- `build/qc/town_lab.gd` runs inside the real game (set `APPDATA` to a scratch folder first): it reports what
+  stands at the world's origin, anything off the ground, homes and ponies, then visits a list of views, saving
+  a picture and the frame's cost for each in `build/out/lab`.
+- `build/qc/probe_town.gd` (what stands near a spot in the town scene), `model_shots.gd` (a model from above
+  and both sides), `list_parts.gd`, `count_house.gd`: smaller checks without the game.
+- `capture_ground.gd` draws the terrain and water (with `-- --town`, the town scene) without the game's systems.
+- Source runs need `tools/gaea_study/material_bank.gd` (a stand-in for a developer script the source release
+  leaves out) or the ground renders white.
 - Before packaging, let Godot import the new `coverage.png` files (exported builds read imported images).

@@ -15,7 +15,8 @@ make_background_houses.gd)
   so a pony can give it to the player.
 - Every background house is the merged, outside-only house (background/house_X_bg.scn) under
   BackgroundHouses, named bg_NNN.
-- Sugarcube Corner and the Town Hall move to the plan's spots.
+- Sugarcube Corner and the Town Hall move to the plan's spots (the Town Hall 4 cm proud of the ground, so its
+  lowest step does not flicker against it).
 Props, scenery, the kit and the market stalls are left for later steps. Run it on the town.tscn from
 git (it refuses a town it has already built).
 """
@@ -178,6 +179,8 @@ for h in plan["houses"]:
             vals = [float(v) for v in m.group(1).split(",")]
             scale = math.sqrt(vals[0] ** 2 + vals[3] ** 2 + vals[6] ** 2)
             y = ground_under(h["design"], scale, h)
+            if h["design"] == "town_hall":
+                y += 0.04          # its lowest step lay exactly in the ground's plane and flickered against it
             kept[i] = s[:m.start()] + "transform = " + transform(h["yaw"], scale, h["x"], y, h["z"]) + s[m.end():]
             moved.append(target)
 

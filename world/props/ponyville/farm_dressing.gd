@@ -47,7 +47,7 @@ func _build() -> void:
 	var layout: Variant = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT))
 	if not (layout is Dictionary): push_warning("[farm] bad " + LAYOUT); return
 	# Wait until the ground under the farm has collision (streamed terrain, staged bodies).
-	var probe: Vector3 = _ground(Vector3(60, 0, -430))
+	var probe: Vector3 = _ground(Vector3(-27, 0, 52))
 	if not probe.is_finite() and _tries < 20:
 		_tries += 1; get_tree().create_timer(2.0).timeout.connect(_build); return
 	_built = true

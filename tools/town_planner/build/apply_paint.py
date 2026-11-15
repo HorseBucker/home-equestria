@@ -4,9 +4,10 @@ usage: python tools/town_planner/build/apply_paint.py <project> <plan.json>
 (run after apply_ground.py, which leaves the 1 m grids in build/out)
 
 Every square metre inside the plan's edge gets a texture (world/terrain/textures.json ids):
-- town ground: the show's sage packed earth (22, no grass blades, a path for ponies); the plan's lawns
-  stay grass, with a ring of grass round the fountain and a strip of grass along the sides and back of
-  about one house in four (never in front of a door)
+- the town: the show's sage packed earth (22, no grass blades, a path for ponies) along every town street
+  (roof line to roof line), over the squares and as a short path from each front door to its street; everything
+  else in the village is lawn (grass under the rows of houses and in the blocks behind them), with a ring of
+  grass round the fountain
 - dirt roads: the game's dirt trail (1); the railway runs on gravel (5)
 - water: river bed (18) under every river and lake and up its first metre of bank
 - fields: carrots and vegetable rows on field dirt (3), wheat on light grass (2), the Sweet Apple Acres
@@ -108,11 +109,38 @@ for f in plan.get("fields", []):
     else:
         mix[m] = 0.0
 
-# ---- the town ground: sage, its lawns grass ----
-town = fill([g["points"] for g in plan.get("grounds", [])])
+# ---- the town: sage along its streets and over its squares, grass under the rows of houses ----
+streets = [r for r in plan.get("roads", []) if r.get("type", "town") == "town"]
+squares = fill([g["points"] for g in plan.get("grounds", [])])
+# a street's sage runs from roof line to roof line: its width and half a metre of each side's front yard
+town = squares | lines(streets, lambda r: r["width"] + 1.0)
+# the village: the streets with their rows and the blocks they enclose; its grass is lawn, not meadow
+k = 22
+yy, xx = np.ogrid[-k:k + 1, -k:k + 1]
+village = ndimage.binary_closing(squares | lines(streets, lambda r: r["width"] + 26.0), structure=(xx * xx + yy * yy <= k * k))
 lawns = fill([g["points"] for g in plan.get("greens", [])])
+tex[village] = GRASS; second[village] = BRIGHT; mix[village] = np.clip(noise(18, 15)[village] * 0.12 + 0.15, 0, 0.35)
 tex[town] = SAGE; mix[town] = 0.0
 tex[town & lawns] = GRASS; second[town & lawns] = BRIGHT; mix[town & lawns] = 0.15
+# a path of sage from every front door to its street
+paths = np.zeros((NZ, NX), np.uint8)
+ty, tx = np.nonzero(town)
+from scipy.spatial import cKDTree
+tree = cKDTree(np.stack([tx + X0, ty + Z0], 1)) if len(tx) else None
+doorways = 0
+for h in plan["houses"]:
+    if len(h["design"]) > 1 or tree is None:
+        continue
+    d = TOWN["designs"][h["design"]]; kk = h.get("scale") or d["scale"]
+    door = turn([[d["door"][0] * kk, d["door"][1] * kk]], h["yaw"])[0]
+    door = [h["x"] + door[0], h["z"] + door[1]]
+    dist, at = tree.query(door)
+    if 0.5 < dist <= 9.0:
+        cv2.line(paths, tuple(px([door])[0]), tuple(px([[float(tx[at] + X0), float(ty[at] + Z0)]])[0]), 1, 2, cv2.LINE_AA, 3)
+        doorways += 1
+paths = paths.astype(bool)
+tex[paths] = SAGE; mix[paths] = 0.0
+town_all = town | paths
 # a ring of grass round the fountain
 fountain = next((l for l in plan["landmarks"] if l["id"] == "fountain_01"), None)
 if fountain:
@@ -120,27 +148,8 @@ if fountain:
     reach = max(math.dist(p, (s["x"], s["z"])) for p in s["footprint"])
     r = np.hypot(*np.meshgrid(np.arange(NX) + X0 - fountain["x"], np.arange(NZ) + Z0 - fountain["z"]))
     ring = (r < reach + 2.2) & town
-    tex[ring] = GRASS; mix[ring] = 0.0
-# grass strips along the sides and back of about one house in four
-skirted = 0
-for h in plan["houses"]:
-    if len(h["design"]) > 1:
-        continue
-    key = int(hashlib.md5(f"{h['x']:.1f},{h['z']:.1f}".encode()).hexdigest()[:8], 16)
-    if key % 4:
-        continue
-    skirt = fill([house_outline(h, 1.6)]) & ~fill([house_outline(h, 0.0)])
-    # nothing in front of the door: cut away the half of the strip on the door side
-    d = TOWN["designs"][h["design"]]; k = h.get("scale") or d["scale"]
-    gz, gx = np.mgrid[0:NZ, 0:NX]
-    c, sn = math.cos(h["yaw"]), math.sin(h["yaw"])
-    fx, fz = sn, c                                              # the front's direction in the world
-    local_front = (gx + X0 - h["x"]) * fx + (gz + Z0 - h["z"]) * fz
-    front_edge = max(p[1] for p in d["footprint"]) * k - 0.5
-    skirt &= local_front < front_edge
-    skirt &= town
-    tex[skirt] = GRASS; mix[skirt] = 0.0
-    skirted += 1
+    tex[ring] = GRASS; second[ring] = BRIGHT; mix[ring] = 0.15
+skirted = doorways
 
 # ---- roads and railway ----
 dirt = lines([r for r in plan.get("roads", []) if r.get("type") == "dirt"], lambda r: r["width"]) & ~town
@@ -226,4 +235,4 @@ names = {GRASS: "grass", TRAIL: "dirt road", GRASS_LIGHT: "light grass", FIELD: 
          GLOOMY: "Everfree", FOREST_FLOOR: "forest floor", BRIGHT: "bright grass", RIVER_BED: "river bed", SAGE: "town sage"}
 counts = {names.get(int(t), str(t)): int((tex == t).sum()) for t in np.unique(tex)}
 print("painted (m2):", dict(sorted(counts.items(), key=lambda kv: -kv[1])))
-print(f"grass skirts round {skirted} houses; overlays: " + ", ".join(f"{k} (over {o})" for k, o in written))
+print(f"door paths: {skirted}; overlays: " + ", ".join(f"{k} (over {o})" for k, o in written))
