@@ -65,6 +65,11 @@ func _init() -> void:
 			node.scale = Vector3(float(m.scale[0]), float(m.scale[1]), float(m.scale[2]))
 		else:
 			node.rotation = Vector3(node.rotation.x, float(m.yaw), node.rotation.z)
+		if m.has("nav_anchor"):
+			# where ponies meet "at" this building (PlaceDirectory reads a NavigationAnchor child)
+			var anchor := Marker3D.new(); anchor.name = "NavigationAnchor"
+			node.add_child(anchor); anchor.owner = root
+			anchor.position = node.transform.affine_inverse() * Vector3(float(m.nav_anchor[0]), node.position.y, float(m.nav_anchor[1]))
 		var delta := node.transform * before.affine_inverse()
 		for x in extras: x.transform = delta * x.transform
 		moved += 1

@@ -67,6 +67,17 @@ NODES = json.load(open(os.path.join(OUT, "scenery_nodes.json")))
 PAD_LIFT = {k.rsplit("/", 1)[-1]: float(v) for k, v in json.load(open(os.path.join(ROOT, "world/towns/ponyville/pad_lifts.json"), encoding="utf-8")).get("nodes", {}).items()
             if k.startswith("RNLScenery/")}
 FLOOR_CLEAR = 0.12            # a building's floor above the highest ground under it
+# buildings whose model stands into the ground (the old town had them so): the Golden Oak's roots and doorstep
+# (set 12 cm clear, its trunk floated, a brown board ran out from its door and Twilight could not walk out), the
+# henhouse's fence feet
+# The barn's floor stands half a metre over the ground, its ramp's toe on the ground: 12 cm clear, the toe (where a
+# pony stands to go in) lay 0.33 m under the grass, and going in or out never finished.
+SEAT = {"goldenoaklibrary_01": -0.46, "henhouse_02": -0.22, "henhouse_01": -0.1, "appleacres_barned_01": 0.47}
+# what the old dressing groups leave behind: the round crop patches (14 m discs of soil that stood on the new
+# ground like mounds; the fields get rows of crops instead, plan_props.py)
+DROP = {"carrotfarm_01", "cabbagefarm_01", "plantfarm_01"}
+DOOR_STEP = {"goldenoaklibrary_01": 0.57}      # its door sill above its node (old floor -12.59, node -13.16)
+BANNER_SIZE = 1.45            # the Town Hall's street banners, taller than the old ones (bunting hangs from their tops)
 
 
 def wet(x, z):
@@ -116,15 +127,18 @@ for i, v in planned.items():
 GROUP_ANCHOR = {
     "west/station": "trainstation_01", "west/library": "goldenoaklibrary_01", "west/carrot-farm": "sweetappleacres_carrot_farmhouse_01",
     "south/school": "schoolhouse_01", "south/hospital": "general_hospital_01", "east/plaza": "fountain_01",
-    "east/fair": "tent_friagram_red_01", "east/trixie": "trixie_wagon_01", "east/shops": "spa_01", "east/square": "town_hall",
-    "town/town-hall": "town_hall", "east/boutique": "rarityboutique_01", "central/boutique": "rarityboutique_01",
+    "east/fair": "tent_friagram_red_01", "east/trixie": "trixie_wagon_01", "east/shops": "spa_01",
+    "town/town-hall": "town_hall", "central/boutique": "rarityboutique_01",
     "everfree/fluttershy": "snazzys_fluttershy_cottage_01", "town/sugarcube-party": "sugarcube_corner",
     "sweet-apple-acres/farmyard": "appleacres_barned_01", "sweet-apple-acres/hay": "appleacres_barned_01",
     "sweet-apple-acres/cider": "appleacres_barned_01", "sweet-apple-acres/harvest": "appleacres_barned_01",
     "sweet-apple-acres/clubhouse": "cutiemarkcrusaders_clubhouse_01", "east/sky": "cloudominium_01",
 }
+# (east/square and east/boutique were the old east town's second square and second boutique site, far from the
+# buildings they are named for: carried along with those they came to stand in the southern meadows and under the
+# Cloudominium, a statue, benches and lamps in open country)
 CLEAR = {"east/streets", "east/gateways", "east/junctions", "town/gateways", "town/junctions", "town/yards", "town/south-green",
-         "river/picnic", "fields/hay"}
+         "river/picnic", "fields/hay", "east/square", "east/boutique"}
 
 # ---- what is solid in the new town: houses (their whole models), the plan's landmarks, roads ----
 solid = []
@@ -169,11 +183,19 @@ def samples(poly):
     return out
 
 
-ROADS = [r for r in plan.get("roads", []) if r.get("type") == "dirt"] + [dict(r, width=4.0) for r in plan.get("railways", []) if not r.get("outside")]
+ROADS = [r for r in plan.get("roads", []) if r.get("type") == "dirt"] + [dict(r, width=4.0) for r in plan.get("railways", []) if not r.get("outside") and r.get("name") != "bunting"]
+# the town's streets: dressing that moves with its landmark must not come to stand in one (the fountain's, the Town
+# Hall's and the market's own things stand in their squares on purpose)
+STREETS = [r for r in plan.get("roads", []) if r.get("type", "town") == "town" and len(r["points"]) > 1]
+IN_SQUARES = {"east/plaza", "town/town-hall", "east/fair", "town/market", "east/trixie"}
 
 
-def blocked(poly, own=None):
+def blocked(poly, own=None, streets=False):
     pts = samples(poly)
+    if streets:
+        for r in STREETS:
+            if any(min(seg_dist(p, r["points"][i], r["points"][i + 1]) for i in range(len(r["points"]) - 1)) < r["width"] / 2 + 0.4 for p in pts):
+                return "street"
     for s in solid:
         if s is own:
             continue
@@ -200,13 +222,24 @@ def place(i, x, z, yaw, old=None):
     node_y = float(NODES[i][1]) if i in NODES else oy
     if e.get("fit") == "building":
         under = [g_new(*p) for p in samples(footprint_at(e, x, z, yaw))]
-        y = max(under) + FLOOR_CLEAR
+        # (a pad the plan sets the height of is level at that height; the rise to its door is not its floor)
+        level = plan.get("terrain", {}).get("pad_levels", {}).get(i)
+        y = (max(under) if level is None else float(level)) + SEAT.get(i, FLOOR_CLEAR)
     elif e.get("fit") == "sky":
         y = g_new(x, z) + (node_y - g_old(ox, oz))
     else:
         y = g_new(x, z) + (node_y - oy)               # the list's height is the ground it was set on
     moves[i] = {"action": "move", "x": round(x, 3), "z": round(z, 3), "y": round(y, 3), "yaw": round(yaw, 5), "list_y": round(y - (node_y - oy), 3)}
+    if i == "appleacres_barned_01" and isinstance(e.get("door"), dict):
+        # "the barn" as a place to meet is the farmyard before its door, not its middle (place_directory.gd reads a
+        # NavigationAnchor child): 9 m out from the door
+        q = turn([[e["door"]["point"][0] - ox, e["door"]["point"][1] - oz]], yaw - e.get("yaw", 0.0))[0]
+        d = math.hypot(*q) or 1.0
+        moves[i]["nav_anchor"] = [round(x + q[0] * (d + 9.0) / d, 2), round(z + q[1] * (d + 9.0) / d, 2)]
 
+
+# the Town Hall's banners stand where the plan's "banner" notes are, facing the hall
+banner_notes = [n for n in plan.get("notes", []) if str(n.get("text", "")).strip().lower() == "banner"]
 
 # 1. the plan's landmarks
 for i, (x, z, yaw) in planned.items():
@@ -216,6 +249,8 @@ for i, (x, z, yaw) in planned.items():
 for i, e in E.items():
     if i in moves or e["group"] == "bridges":
         continue
+    if i in DROP or (banner_notes and e["group"] == "town/town-hall" and "banner" in e["model"]):
+        moves[i] = {"action": "remove"}; continue
     ox, oz = e["position"][0], e["position"][2]
     anchor = GROUP_ANCHOR.get(e["group"])
     if e["group"] in ("east/fair", "town/market", "east/balloon-hill"):
@@ -229,7 +264,8 @@ for i, e in E.items():
         x, z = nx_ + rx, nz_ + rz
         yaw = e.get("yaw", 0.0) + dyaw
         # goods on a stall's counter stand inside its outline: its own outline is not in their way
-        why = blocked(footprint_at(e, x, z, yaw), own=solid_of.get(anchor))
+        no_streets = e["group"] not in IN_SQUARES
+        why = blocked(footprint_at(e, x, z, yaw), own=solid_of.get(anchor), streets=no_streets)
         loose = e["group"] in ("east/fair", "town/market") and e.get("class") == "none"
         if loose and math.dist((ox, oz), (ax, az)) > 3.5:
             # loose goods that lay about the old fairground, not at a stall: with the stalls set out afresh they
@@ -240,7 +276,7 @@ for i, e in E.items():
             # cannot lie by their stall should not lie in the street)
             for ring in range(1, 9):
                 spots = [(x + math.cos(k * math.pi / 6) * ring, z + math.sin(k * math.pi / 6) * ring) for k in range(12)]
-                free = [s for s in spots if not blocked(footprint_at(e, s[0], s[1], yaw))]
+                free = [s for s in spots if not blocked(footprint_at(e, s[0], s[1], yaw), streets=no_streets)]
                 if free:
                     x, z = free[0]; why = None; report.setdefault("stepped aside", []).append(i); break
         if why:
@@ -319,6 +355,18 @@ if spot:
         e = E[m]; place(m, e["position"][0] + spot[0], e["position"][2] + spot[1], e.get("yaw", 0.0))
     report["balloon"] = f"Balloon Hill at ({E['airballoon_01']['position'][0] + spot[0]:.0f}, {E['airballoon_01']['position'][2] + spot[1]:.0f})"
 
+# 3a. the Town Hall's banners: copies of the old ones, taller, one at each "banner" note, facing the hall
+hall_at = anchors_new["town_hall"]
+banner_kinds = [next(j for j, o in E.items() if o["model"] == m) for m in ("rnl_ponyville_banner_pink", "rnl_ponyville_banner_blue", "rnl_ponyville_banner_green")
+                if any(o["model"] == m for o in E.values())]
+for k, n in enumerate(banner_notes):
+    src = banner_kinds[k % len(banner_kinds)]
+    sink = (float(NODES[src][1]) - E[src]["position"][1]) if src in NODES else 0.0
+    moves[f"hall_banner_{k + 1:02d}"] = {"action": "copy", "copy_of": src, "x": round(n["x"], 3), "z": round(n["z"], 3),
+                                         "y": round(g_new(n["x"], n["z"]) + sink * BANNER_SIZE, 3),
+                                         "yaw": round(math.atan2(hall_at[0] - n["x"], hall_at[1] - n["z"]), 4), "size": BANNER_SIZE, "group": "town/town-hall"}
+report["hall banners"] = len(banner_notes)
+
 # 3b. springs: boulders and pebbles round the head of each spring pool, on the side its rise stands, so the river
 # is seen to come out of the rocks (copies of the old river bank's boulders)
 ROCKS = [("boulder_large_01", 0.0, 1.4, 1.25), ("boulder_medium_02", 0.62, 0.9, 1.2), ("boulder_medium_02", -0.7, 1.0, 1.0),
@@ -350,6 +398,7 @@ for n, lake in enumerate(plan.get("lakes", [])):
 report["spring rocks"] = spring_rocks
 
 # 4. bridges: the plan's, the old nodes reused and copied
+BRIDGE_CLIMB = 0.34          # the steepest a bridge's deck may be, rise over run (19 degrees)
 template = E["bridge_01"]
 SPAN = math.dist(*template["ends"])                 # the model's span at x scale 1 (local x runs end to end)
 bridges = []
@@ -361,9 +410,13 @@ for k, b in enumerate(plan.get("bridges", [])):
     ha, hb = g_new(ax_, az_), g_new(bx_, bz_)
     sx = length / SPAN
     sz = max(0.55, min(1.2, b["width"] / 6.0))
-    sy = max(0.35, min(0.7, 0.7 * min(1.0, sx * 1.3)))
-    roll = math.atan2(hb - ha, length)
-    moves[bid] = {"action": "bridge", "x": round((ax_ + bx_) / 2, 3), "z": round((az_ + bz_) / 2, 3), "y": round((ha + hb) / 2, 3),
+    # the model's deck climbs 0.58 m a metre at its feet; squeezed to a short span at full height it was twice
+    # as steep, more than a pony or the player can climb. Its height goes down with its length and further, so
+    # the feet climb no steeper than BRIDGE_CLIMB
+    sy = max(0.14, min(0.6, sx * BRIDGE_CLIMB / 0.58))
+    # both feet stand on ground levelled to one height (elevation.py); a little under it, so no lip shows
+    roll = math.atan2(hb - ha, length) if abs(hb - ha) > 0.08 else 0.0
+    moves[bid] = {"action": "bridge", "x": round((ax_ + bx_) / 2, 3), "z": round((az_ + bz_) / 2, 3), "y": round((ha + hb) / 2 - 0.04, 3),
                   "yaw": round(yaw, 5), "roll": round(roll, 5), "scale": [round(sx, 4), round(sy, 4), round(sz, 4)],
                   "copy_of": None if bid in E else "bridge_01", "ends": [b["a"], b["b"]]}
     bridges.append((bid, b["a"], b["b"]))
@@ -402,13 +455,13 @@ for e in scen["entries"]:
         d = dict(e["door"])
         q = turn([[d["point"][0] - old_pos[0], d["point"][1] - old_pos[2]]], m["yaw"] - old_yaw)[0]
         d["point"] = [round(m["x"] + q[0], 2), round(m["z"] + q[1], 2)]
-        d["floor"] = round(m["y"], 2); d["ground"] = round(g_new(*d["point"]), 2)
+        d["floor"] = round(m["y"] + DOOR_STEP.get(e["id"], 0.0), 2); d["ground"] = round(g_new(*d["point"]), 2)
         e["door"] = d
     e["moved_by"] = "tools/town_planner (Ponyville overhaul)"
     new_entries.append(e)
 for rid, m in moves.items():
     if m["action"] == "copy":
-        e = dict(E[m["copy_of"]]); e["id"] = rid; e["group"] = "river/springs"
+        e = dict(E[m["copy_of"]]); e["id"] = rid; e["group"] = m.get("group", "river/springs")
         e["position"] = [m["x"], m["y"], m["z"]]; e["yaw"] = m["yaw"]; e["moved_by"] = "tools/town_planner (Ponyville overhaul)"
         e.pop("footprint", None); e.pop("label", None)
         new_entries.append(e)
@@ -449,6 +502,7 @@ if os.path.exists(lifts_path):
 print(f"landmarks placed exactly: {report['exact']}; dressing moved with its landmark: {report['with its landmark']}; "
       f"cleared from the old town: {report['cleared']}; kept outside the edge: {report['kept outside']}; bridges: {len(bridges)}")
 print("stepped aside to stand clear:", ", ".join(report.get("stepped aside", [])) or "none")
+print("Town Hall banners at the plan's notes:", report.get("hall banners", 0))
 print("boulders and pebbles at the springs:", report.get("spring rocks", 0))
 print("second market:", report.get("second market", "NO SPOT")); print("balloon:", report.get("balloon", "NO SPOT"))
 print(f"left out because they would stand in something ({len(report['left out (in the way)'])}):", ", ".join(report["left out (in the way)"]))

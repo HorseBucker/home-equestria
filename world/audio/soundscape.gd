@@ -6,7 +6,7 @@ extends Node3D
 ##   fountain on the plaza (silent while iced over) · the windmill · chickens at the barn and at
 ##   Fluttershy's cottage · wind chimes at the cottage and the boutique on a breezy day ·
 ##   a hearth at the nearest lit house ·
-##   frogs at the nearest water on warm nights · an owl in a nearby tree at night ·
+##   frogs at the nearest water on warm nights · a soft brook along the nearest rivers · an owl in a nearby tree at night ·
 ##   the town bell on the hour · a rooster at dawn · a distant train now and then ·
 ##   a storm wind in a blizzard or gale · bees over the meadows and cicadas on hot afternoons ·
 ##   drips while snow thaws · sparrows in the town's trees by day · sleigh bells far off in winter.
@@ -55,6 +55,15 @@ const TRAIN_AT := Vector3(-700.0, 0.0, -330.0)
 ## Sparrow groups: how far one is heard, and the least distance between two groups (metres).
 const SPARROW_REACH := 48.0
 const SPARROW_APART := 9.0
+## The brook (2026-11-15, "quiet, subtle water-flow sound"): three voices of one synthesised loop
+## (tools/town_planner/build/make_stream_sound.py) glide to the nearest stretches of the rivers
+## (WorldWater.flow_streams, from world/water/ponyville_flow.json) within STREAM_NEAR metres of the
+## listener, at least STREAM_APART apart. Small sources: heard close, gone by STREAM_REACH.
+const STREAM_VOICES := 3
+const STREAM_NEAR := 25.0
+const STREAM_APART := 10.0
+const STREAM_REACH := 22.0
+const STREAM_DB := -22.0
 
 var _ambience: Node3D
 var _rng := RandomNumberGenerator.new()
@@ -68,6 +77,7 @@ var _shots: Dictionary = {}      # name -> AudioStreamPlayer3D
 var _hearth: AudioStreamPlayer3D
 var _frogs: AudioStreamPlayer3D
 var _sparrows: Array = []        # AudioStreamPlayer3D, one per group
+var _streams: Array[AudioStreamPlayer3D] = []   # brook voices; meta "spot" = where each is gliding to
 var _sleigh_wait := 240.0
 var _seek_wait := 0.0
 var _owl_wait := 40.0
@@ -112,6 +122,14 @@ func _ready() -> void:
 		# -17 dB measured 7 dB under the night's crickets on a recording of the square; a town at
 		# noon is at least as present as a field at night.
 		_register("sparrows_%d" % index, group, -12.0 - 2.0 * index)
+	for index: int in STREAM_VOICES:
+		var voice := _spatial("stream", true, bus, 2.8, STREAM_REACH)
+		if voice == null: continue
+		# One loop three times over must not sound like one: its own pitch and its own place in the loop.
+		voice.pitch_scale = [0.95, 1.03, 1.1][index % 3]
+		voice.set_meta("spread_start", true)
+		_streams.append(voice)
+		_register("stream_%d" % index, voice, STREAM_DB - 1.0 * index)
 	for name: String in ["owl", "bell", "rooster", "train_distant", "train_whistle", "droplets", "sleigh_bells"]:
 		var shot := _spatial(name, false, bus, 12.0, 400.0)
 		if shot != null: _shots[name] = shot
@@ -155,6 +173,12 @@ func _process(delta: float) -> void:
 		_decide()
 		# The targets may have moved; one pass also restarts a loop that stopped on its own.
 		_settled = false
+	# Brook voices glide toward their spots (a few metres a second; a jump would be heard as one).
+	for voice: AudioStreamPlayer3D in _streams:
+		if not voice.has_meta("spot"): continue
+		var spot: Vector3 = voice.get_meta("spot")
+		if voice.global_position.distance_squared_to(spot) > 0.01:
+			voice.global_position = voice.global_position.lerp(spot, 1.0 - exp(-delta * 1.2))
 	# Every loop sits at its target: nothing to fade until the next decision.
 	if _settled: return
 	_settled = true
@@ -171,7 +195,10 @@ func _process(delta: float) -> void:
 		if level <= SILENT + 0.01:
 			if playing: player.call("stop")
 			continue
-		if not playing: player.call("play", _rng.randf() * 4.0)
+		if not playing:
+			var stream: AudioStream = player.get("stream")
+			var spread := player.has_meta("spread_start") and stream != null and stream.get_length() > 1.0
+			player.call("play", _rng.randf() * (stream.get_length() - 0.5 if spread else 4.0))
 		player.set("volume_db", level)
 
 
@@ -236,6 +263,14 @@ func _decide() -> void:
 	_want("chickens_barn", hens); _want("chickens_cottage", hens)
 	var breeze := outdoor * hush * smoothstep(0.08, 0.5, gust)
 	_want("chimes_cottage", breeze); _want("chimes_boutique", breeze)
+	# The brook: like the fountain, silent under ice and turned down indoors; a voice with no river
+	# stretch near the listener is silent.
+	_place_streams(at)
+	var running := outdoor * hush * (1.0 - smoothstep(0.3, 0.7, ice))
+	for index: int in _streams.size():
+		var voice := _streams[index]
+		voice.max_distance = STREAM_REACH * lerpf(1.0, 0.7, muffle)
+		_want("stream_%d" % index, running if voice.has_meta("spot") else 0.0)
 
 	# Beds.
 	_want("storm_wind", outdoor * smoothstep(0.55, 1.0, gust))
@@ -345,6 +380,51 @@ func _place_sparrows(at: Vector3) -> void:
 			continue
 		group.global_position = where
 		group.set_meta("perch", true)
+
+
+## The brook voices' spots: the nearest point of the nearest river first, then the next nearest
+## river points at least STREAM_APART from every spot taken, all within STREAM_NEAR. Each voice
+## takes the spot nearest where it already is (so they do not swap sides); a voice that is silent
+## jumps straight there, one that is sounding glides (_process).
+func _place_streams(at: Vector3) -> void:
+	if _streams.is_empty(): return
+	var lines: Array[PackedVector3Array] = []
+	if is_instance_valid(WorldWater.instance): lines = WorldWater.instance.flow_streams
+	var flat := Vector2(at.x, at.z)
+	var near: Array = []   # [distance, point]
+	for line: PackedVector3Array in lines:
+		for i: int in line.size() - 1:
+			var a := line[i]
+			var b := line[i + 1]
+			var ab := Vector2(b.x - a.x, b.z - a.z)
+			var k := clampf((flat - Vector2(a.x, a.z)).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+			var p := a.lerp(b, k)
+			var d := Vector2(p.x, p.z).distance_to(flat)
+			if d <= STREAM_NEAR: near.append([d, p])
+	near.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]))
+	var spots: Array[Vector3] = []
+	for item: Array in near:
+		if spots.size() >= _streams.size(): break
+		var p: Vector3 = item[1]
+		var apart := true
+		for s: Vector3 in spots:
+			if Vector2(s.x - p.x, s.z - p.z).length() < STREAM_APART:
+				apart = false; break
+		if apart: spots.append(p + Vector3(0.0, 0.3, 0.0))
+	var free: Array[AudioStreamPlayer3D] = []
+	free.assign(_streams)
+	for spot: Vector3 in spots:
+		var best: AudioStreamPlayer3D = null
+		var best_d := INF
+		for voice: AudioStreamPlayer3D in free:
+			var d := voice.global_position.distance_squared_to(spot) if voice.has_meta("spot") else INF * 0.5
+			if best == null or d < best_d:
+				best = voice; best_d = d
+		free.erase(best)
+		if not best.has_meta("spot") or not best.playing: best.global_position = spot
+		best.set_meta("spot", spot)
+	for voice: AudioStreamPlayer3D in free:
+		voice.remove_meta("spot")
 
 
 func _place_frogs(at: Vector3) -> void:

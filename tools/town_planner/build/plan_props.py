@@ -17,12 +17,16 @@ prop scenes from build/out/props.json)
   houses, cypress shrubs at front corners, flower clumps and grass tufts along the sides, a rose bed and a
   mailbox at real homes; nothing in front of a door, in a street, in the water or in another building. A real
   home's rows carry its node's name (house:plot_NNN), so its resident tends that garden; a well in each square.
+- The schoolhouse's white picket fence along Apple Road, beds of crops over Carrot Top's fields, drifts of flowers
+  over the flower meadow (all kit rows); bunting between the Town Hall, its banners and two houses (props.json).
 - Sweet Apple Acres (world/props/ponyville/farm_layout.json): fences round the farmyard, open where a
   road comes in; the orchard rows inside the plan's orchard.
 """
 import hashlib, json, math, os, re, sys
 import cv2, numpy as np
 from scipy import ndimage
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import plan_geometry as G
 
 ROOT, PLAN = sys.argv[1], sys.argv[2]
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -95,7 +99,7 @@ _yy, _xx = np.ogrid[-_k:_k + 1, -_k:_k + 1]
 village = ndimage.binary_closing(squares | lines(streets, lambda r: r["width"] + 26.0), structure=(_xx * _xx + _yy * _yy <= _k * _k))
 lawns = (village & ~town) | fill([gr["points"] for gr in plan.get("greens", [])])
 buildings = fill([house_rect(h) for h in plan["houses"]] + [s for s in (landmark_shape(i, e) for i, e in scen.items()) if s])
-roads = lines([r for r in plan["roads"] if r.get("type") == "dirt"], lambda r: r["width"] + 2) | lines([r for r in plan.get("railways", []) if not r.get("outside")], lambda r: 7.0)
+roads = lines([r for r in plan["roads"] if r.get("type") == "dirt"], lambda r: r["width"] + 2) | lines([r for r in plan.get("railways", []) if not r.get("outside") and r.get("name") != "bunting"], lambda r: 7.0)
 fields = {}
 for f in plan.get("fields", []):
     fields.setdefault(f["crop"], []).append(f["points"])
@@ -111,7 +115,21 @@ CELL, SIZE, REG = 4, 256, 1024
 level = np.zeros((NZ, NX), np.int8)        # 0 meadow, 1..4 woods scattered..dense, 5 Everfree
 for k, name in enumerate(("scattered", "sparse", "medium", "dense", "forest"), 1):
     level[fill([w["points"] for w in plan.get("woods", []) if w["density"] == name])] = k
-bare = town | village | roads | water | near_water | crops | orchard | near_building
+# no trees or bushes on steep ground (a big Everfree tree on a bank stands with its roots in the air), round
+# Fluttershy's henhouse, or before a landmark's door
+_gz, _gx = np.gradient(ground)
+steep = ndimage.binary_dilation(np.degrees(np.arctan(np.hypot(_gx, _gz))) > 9.0, iterations=3)
+clear_spots = np.zeros((NZ, NX), bool)
+_yy0, _xx0 = np.mgrid[0:NZ, 0:NX]
+for i, e in scen.items():
+    reach = 0.0
+    if e["model"] == "rnl_henhouse":
+        reach = 15.0; at = (e["position"][0], e["position"][2])
+    elif isinstance(e.get("door"), dict) and "point" in e["door"]:
+        reach = 7.0; at = tuple(e["door"]["point"])
+    if reach:
+        clear_spots |= np.hypot(_xx0 + X0 - at[0], _yy0 + Z0 - at[1]) <= reach
+bare = town | village | roads | water | near_water | crops | orchard | near_building | steep | clear_spots
 FOREST, EVERFREE, MEADOW = 2, 3, 1
 bundle_path = os.path.join(ROOT, "world/biomes/authored/bundle.json")
 bundle = json.load(open(bundle_path, encoding="utf-8"))
@@ -155,7 +173,7 @@ for lz in range(math.floor(Z0 / REG), math.floor((Z0 + NZ - 1) / REG) + 1):
                     vb = FOREST; d = (1.0, 2.0, 3.5, 5.5)[lv - 1]
                 else:
                     weights[MEADOW] = 255; vb = -1
-                    d = 1.6 if meadow[r0:r0 + CELL, c0:c0 + CELL].mean() > 0.5 else 1.0
+                    d = 2.6 if meadow[r0:r0 + CELL, c0:c0 + CELL].mean() > 0.5 else 1.0
                 d *= (1.0 - blk_bare) if blk_bare < 0.5 else 0.0
                 # cv2 images are BGRA: weights i*4+j sit in channel order R,G,B,A -> index 2,1,0,3
                 for i in range(4):
@@ -214,7 +232,7 @@ street_room = ndimage.maximum_filter(ndimage.distance_transform_edt(~(buildings 
 trees = []
 # in the village: on the lawns behind and between the rows, well clear of roofs, streets and doors
 from_sage = ndimage.distance_transform_edt(~town)
-lawn_spots = np.argwhere(lawns & (from_building > 3.5) & (from_water > 4) & (from_sage > 3.0) & (from_road > 3))
+lawn_spots = np.argwhere(lawns & (from_building > 3.5) & (from_water > 4) & (from_sage > 3.0) & (from_road > 3) & ~clear_spots)
 rng.shuffle(lawn_spots)
 for r, c in lawn_spots:
     x, z = c + X0 + 0.5, r + Z0 + 0.5
@@ -223,7 +241,7 @@ for r, c in lawn_spots:
     if free(x, z, 10.0):
         take(x, z, 10.0); trees.append((x, z))
 # and a loose ring just outside it
-edge_spots = np.argwhere(~village & (from_town_edge > 2) & (from_town_edge < 10) & (from_building > 6) & (from_road > 3) & (from_water > 5) & ~crops)
+edge_spots = np.argwhere(~village & (from_town_edge > 2) & (from_town_edge < 10) & (from_building > 6) & (from_road > 3) & (from_water > 5) & ~crops & ~clear_spots)
 rng.shuffle(edge_spots)
 for r, c in edge_spots[:6000]:
     x, z = c + X0 + 0.5, r + Z0 + 0.5
@@ -266,7 +284,35 @@ for x, z in door_spots:
     if 0 <= r < NZ and 0 <= c < NX:
         door_grid[r, c] = True
 near_doors = ndimage.distance_transform_edt(~door_grid)
-# lamps: along the edges of the streets, on alternate sides, about every 22 m; never before a door or under a roof
+# the way in to every door: from the door straight out 6 m (where a pony stands to go in, and walks from), and on to
+# the nearest street; and the same before each landmark's door. Nothing solid stands in it (a lamp stood 0.3 m
+# from one house's doorstep, and ponies could not get in)
+ways = np.zeros((NZ, NX), np.uint8)
+_ty, _tx = np.nonzero(town)
+from scipy.spatial import cKDTree
+_streets = cKDTree(np.stack([_tx + X0, _ty + Z0], 1))
+for h in plan["houses"]:
+    if len(h["design"]) != 1:
+        continue
+    d = DESIGNS[h["design"]]; k = h.get("scale") or d["scale"]
+    a_ = turn([[d["door"][0] * k, d["door"][1] * k]], h["yaw"])[0]; b_ = turn([[d["door"][0] * k, d["door"][1] * k + 6.0]], h["yaw"])[0]
+    a_ = (h["x"] + a_[0], h["z"] + a_[1]); b_ = (h["x"] + b_[0], h["z"] + b_[1])
+    cv2.line(ways, tuple(px([a_], 1.0)[0]), tuple(px([b_], 1.0)[0]), 1, 1, cv2.LINE_8, 3)
+    dist, at = _streets.query(a_)
+    if dist <= 12.0:
+        cv2.line(ways, tuple(px([a_], 1.0)[0]), tuple(px([[float(_tx[at] + X0), float(_ty[at] + Z0)]], 1.0)[0]), 1, 1, cv2.LINE_8, 3)
+for e in scen.values():
+    if isinstance(e.get("door"), dict) and "point" in e["door"]:
+        a_ = tuple(e["door"]["point"]); c_ = (e["position"][0], e["position"][2])
+        cv2.line(ways, tuple(px([a_], 1.0)[0]), tuple(px([c_], 1.0)[0]), 1, 1, cv2.LINE_8, 3)
+        dist, at = _streets.query(a_)
+        if dist <= 14.0:
+            cv2.line(ways, tuple(px([a_], 1.0)[0]), tuple(px([[float(_tx[at] + X0), float(_ty[at] + Z0)]], 1.0)[0]), 1, 1, cv2.LINE_8, 3)
+from_way = ndimage.distance_transform_edt(~ways.astype(bool))
+from_street = ndimage.distance_transform_edt(~town)          # metres outside the sage of any street or square
+# lamps: beside the streets, on alternate sides, about every 22 m: on the grass just off the sage of EVERY street and
+# square (a lamp at one street's edge stood in the middle of the street crossing it), clear of every way in to a
+# door, never under a roof
 lamps = 0
 from_walls = ndimage.distance_transform_edt(~walls)
 for s in streets:
@@ -283,10 +329,12 @@ for s in streets:
         base = a_ + tdir * along_seg
         placed_here = False
         for sd in (side, -side):
-            for back in (0.2, -0.3, 0.7):
+            for back in (1.1, 1.5, 2.0):
                 x, z = base + np.array([tdir[1], -tdir[0]]) * sd * (s["width"] / 2 + back)
                 r, c = round(z) - Z0, round(x) - X0
-                if not (0 <= r < NZ and 0 <= c < NX) or water[r, c] or from_walls[r, c] < 0.9 or near_doors[r, c] < 2.6 or from_water[r, c] < 2:
+                if not (0 <= r < NZ and 0 <= c < NX) or water[r, c] or from_walls[r, c] < 0.9 or from_water[r, c] < 2:
+                    continue
+                if from_street[r, c] < 0.5 or from_way[r, c] < 2.4 or roads[r, c]:
                     continue
                 if free(x, z, 1.5) and all(math.dist((x, z), (p["x"], p["z"])) > 15 for p in props["outdoor"] if p["kind"] == "streetlamp"):
                     put("streetlamp", float(x), float(z), float(rng.uniform(0, 6.283)), 1.5); lamps += 1; placed_here = True; break
@@ -358,7 +406,7 @@ def kit_row(kind, x, z, yaw, group):
     r, c = round(z) - Z0, round(x) - X0
     if not (0 <= r < NZ and 0 <= c < NX) or water[r, c] or roads[r, c] or walls[r, c]:
         return False
-    if near_doors[r, c] < 1.6:
+    if near_doors[r, c] < 1.6 or from_way[r, c] < (2.6 if kind == "cypress" else 1.2):
         return False
     if kind in ("cypress", "mailbox") and street_room[r, c] < 6.5:
         return False
@@ -404,6 +452,105 @@ for n, h in enumerate(plan["houses"]):
         dx, dz = turn([[lx, lz]], h["yaw"])[0]
         placed += kit_row(kind, h["x"] + dx, h["z"] + dz, h["yaw"] + float(hr.uniform(-0.3, 0.3)), group)
     garden_houses += 1 if placed else 0
+def row(kind, x, z, yaw, group, blocking=False, radius=0.35, origin="base"):
+    rows.append({"blocking": blocking, "group": group, "id": f"{kind}_ov{len(rows):04d}", "kind": kind, "origin": origin, "radius": radius,
+                 "x": round(float(x), 3), "y": round(g(x, z), 3), "yaw": round(float(yaw), 4), "z": round(float(z), 3)})
+
+
+def cell(x, z):
+    r, c = int(round(z)) - Z0, int(round(x)) - X0
+    return (r, c) if 0 <= r < NZ and 0 <= c < NX else None
+
+
+# ---- 4b. the schoolhouse's white picket fence: both sides of Apple Road from the bridge down toward Sweet Apple
+# Acres (as far as the Clubhouse Path), open where a path joins the road. A bay is 1.6 m and runs along its post's
+# +x; each run ends in a post.
+BAY = 1.6
+fence_bays = 0
+apple = next((r for r in plan["roads"] if r.get("name") == "Apple Road"), None)
+joins = [r for r in plan["roads"] if r.get("type") == "dirt" and r is not apple and len(r["points"]) > 1]
+if apple:
+    pts = np.array(apple["points"], float)
+    club_path = next((r for r in joins if r.get("name") == "Clubhouse Path"), None)
+    stop = np.array(club_path["points"][0]) if club_path else pts[-1]
+    seg = np.hypot(*np.diff(pts, axis=0).T); run_len = np.concatenate([[0], np.cumsum(seg)])
+    end_at = float(run_len[int(np.argmin(np.hypot(*(pts - stop).T)))]) - 4.0
+
+    def on_road(s, side):
+        k = min(len(seg) - 1, int(np.searchsorted(run_len, s, side="right")) - 1)
+        t = (pts[k + 1] - pts[k]) / (seg[k] or 1)
+        return pts[k] + t * (s - run_len[k]) + np.array([t[1], -t[0]]) * side * (apple["width"] / 2 + 1.1)
+
+    for side in (1, -1):
+        s = 3.5; prev = None; open_run = False
+        while s <= end_at:
+            p = on_road(s, side); q = on_road(s + BAY, side)
+            mid = (p + q) / 2
+            at = cell(*mid)
+            clear = at is not None and not water[at] and from_water[at] > 1.5 and not walls[at] and from_way[at] > 1.5 \
+                and all(G.line_dist(list(mid), r["points"]) > r["width"] / 2 + 1.6 for r in joins)
+            if clear:
+                d = q - p
+                row("white_picket", p[0], p[1], math.atan2(-d[1], d[0]), "school", True, 0.3, "post"); fence_bays += 1
+                open_run = True; prev = q
+            elif open_run:
+                row("white_picket_post", prev[0], prev[1], 0.0, "school", True, 0.2, "post"); open_run = False
+            s += BAY
+        if open_run:
+            row("white_picket_post", prev[0], prev[1], 0.0, "school", True, 0.2, "post")
+
+# ---- 4c. Carrot Top's fields: beds of crops in ranks over the whole of each field (the old town's three round
+# crop patches stood on the new ground like mounds; plan_scenery.py takes them out). A bed is 3 x 2 m; ranks run
+# along the field's length, a walking strip between them, clear of the farmhouse, the windmill, roads and water.
+crop_beds = 0
+for f in plan.get("fields", []):
+    if f["crop"] not in ("carrots", "vegetable rows"):
+        continue
+    (cx_, cz_), (w_, h_), ang = cv2.minAreaRect(np.array(f["points"], np.float32))
+    if w_ < h_:
+        w_, h_, ang = h_, w_, ang + 90.0
+    a = math.radians(ang); ux, uz = math.cos(a), math.sin(a)
+    inside_field = ndimage.binary_erosion(fill([f["points"]]), iterations=2)
+    for j, v in enumerate(np.arange(-h_ / 2 + 1.5, h_ / 2 - 1.0, 3.1)):
+        for u in np.arange(-w_ / 2 + 2.0 + (1.8 if j % 2 else 0.0), w_ / 2 - 1.5, 3.7):
+            x, z = cx_ + ux * u - uz * v, cz_ + uz * u + ux * v
+            at = cell(x, z)
+            if at is None or not inside_field[at] or water[at] or from_water[at] < 2.5 or from_building[at] < 3.0 or from_road[at] < 2.2 or from_way[at] < 2.5:
+                continue
+            row("crop_row", x, z, -a, "carrot-farm", False, 1.6); crop_beds += 1
+
+# ---- 4d. the flower meadow: drifts of flowers all over it, each kind in its own patches, thick enough to read as
+# a field of colour from the road and close up; paths of open grass wind between the drifts
+flowers = {}
+if meadow.any():
+    frng = np.random.default_rng(417)
+    drift = {}
+    for kind in ("lupin_clump", "daisy_clump", "sunflower_clump"):
+        nz = ndimage.gaussian_filter(frng.standard_normal((NZ, NX)).astype(np.float32), 9.0)
+        drift[kind] = nz / (nz.std() or 1)
+    open_grass = ndimage.gaussian_filter(frng.standard_normal((NZ, NX)).astype(np.float32), 6.0)
+    open_grass = np.abs(open_grass / (open_grass.std() or 1)) < 0.16            # winding strips left as grass
+    spots = np.argwhere(meadow & ~water & (from_water > 2.0) & (from_building > 3.0) & (from_road > 1.8) & ~open_grass & ~steep)
+    frng.shuffle(spots)
+    # (1,200 clumps over the meadow were a clump every 4 m: thin. A clump is half a metre across; a drift needs
+    # them nearly touching)
+    quota = {"lupin_clump": 2300, "daisy_clump": 2600, "sunflower_clump": 1200, "flowering_shrub": 140, "rose_bed": 240}
+    gap = {"lupin_clump": 0.0, "daisy_clump": 0.0, "sunflower_clump": 1.0, "flowering_shrub": 5.0, "rose_bed": 4.0}
+    placed_at = {k: np.zeros((NZ, NX), bool) for k in quota}
+    for r, c in spots:
+        x, z = c + X0 + float(frng.uniform(0.1, 0.9)), r + Z0 + float(frng.uniform(0.1, 0.9))
+        best = max(drift, key=lambda k: drift[k][r, c])
+        roll = frng.random()
+        kind = "flowering_shrub" if roll < 0.012 else "rose_bed" if roll < 0.024 else best
+        if flowers.get(kind, 0) >= quota[kind] or (kind in drift and drift[kind][r, c] < 0.15):
+            continue
+        k = int(math.ceil(gap[kind]))
+        if k and placed_at[kind][max(0, r - k):r + k + 1, max(0, c - k):c + k + 1].any():
+            continue
+        placed_at[kind][r, c] = True
+        row(kind, x, z, frng.uniform(0, 6.283), "flower-meadow", False, 0.6 if kind in ("flowering_shrub", "rose_bed") else 0.35)
+        flowers[kind] = flowers.get(kind, 0) + 1
+
 # the town's wells (ponies draw water for their gardens at one): in the open corners of the squares
 wells = 0
 for sq in plan["grounds"]:
@@ -474,6 +621,11 @@ if yard:
 if orch:
     # the orchard's rows within 30 m of the farmyard (the plan's orchard ring is wider than the farm needs)
     near_yard = fill([orch]) & ndimage.binary_dilation(fill([yard]), iterations=30) & ~ndimage.binary_dilation(fill([yard]), iterations=4) & ~roads & ~water
+    # and round the Crusaders' clubhouse, which stands hidden among the apple trees
+    club = next((l for l in plan["landmarks"] if l["id"] == "cutiemarkcrusaders_clubhouse_01"), None)
+    if club:
+        _r = np.hypot(_xx0 + X0 - club["x"], _yy0 + Z0 - club["z"])
+        near_yard |= fill([orch]) & (_r <= 34) & (_r >= 7) & ~roads & ~water
     contours, _ = cv2.findContours(near_yard.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     big = max(contours, key=cv2.contourArea)
     orch = [[float(p[0][0] + X0), float(p[0][1] + Z0)] for p in cv2.approxPolyDP(big, 2.0, True)]
@@ -486,8 +638,51 @@ farm["_why"] = ("Sweet Apple Acres dressing, moved for the Ponyville overhaul (t
                 "come from the ground at runtime.")
 open(farm_path, "w", encoding="utf-8", newline="").write(json.dumps(farm, indent="\t").replace("\n", "\r\n" if "\r\n" in farm_raw else "\n") + ("\r\n" if farm_raw.endswith("\r\n") else "\n" if farm_raw.endswith("\n") else ""))
 
+# ---- 6. bunting: strings of pennants where the plan's "bunting" lines run (drawn with the railway tool): each
+# corner of a line is tied to the Town Hall banner, the Town Hall or the house it stands at; a string hangs
+# between each pair with a little sag. apply_props.gd makes them.
+BANNER_TOP = 5.95                # the banner model's pole top (plan_scenery.py sets them BANNER_SIZE tall)
+moves = json.load(open(os.path.join(OUT, "scenery_moves.json")))
+banners = [(m["x"], m["z"], m["y"] + BANNER_TOP * m["size"]) for i, m in moves.items() if i.startswith("hall_banner_")]
+leans = G.house_leans(plan)
+strings = []
+
+
+def tie(p, other):
+    """Where a string's end at plan point p is tied: [x, y, z]."""
+    near = min(banners, key=lambda b: math.dist(p, b[:2]), default=None)
+    if near and math.dist(p, near[:2]) < 4.0:
+        return [near[0], near[2], near[1]]
+    if math.dist(p, (hall["x"], hall["z"])) < 11.0:
+        # the hall is round: on its wall's rim, on the side the string leaves by
+        k = hall.get("scale") or DESIGNS["town_hall"]["scale"]
+        d = math.dist(other, (hall["x"], hall["z"])) or 1.0
+        return [hall["x"] + (other[0] - hall["x"]) / d * 0.262 * k, g(hall["x"], hall["z"]) + 0.505 * k, hall["z"] + (other[1] - hall["z"]) / d * 0.262 * k]
+    n = min(range(len(plan["houses"])), key=lambda i: math.dist(p, (plan["houses"][i]["x"], plan["houses"][i]["z"])))
+    h = plan["houses"][n]
+    if math.dist(p, (h["x"], h["z"])) > 9.0:
+        return None
+    k = h.get("scale") or DESIGNS[h["design"]]["scale"]
+    lx, ly, lz = G.ROOF_TIE.get(h["design"], (0.0, G.HOUSE_TOP.get(h["design"], 0.9) * 0.9, 0.0))
+    lx += leans[n][0] * ly; lz += leans[n][1] * ly
+    dx, dz = turn([[lx * k, lz * k]], h["yaw"])[0]
+    return [h["x"] + dx, g(h["x"], h["z"]) + ly * k, h["z"] + dz]
+
+
+for line in plan.get("railways", []):
+    if line.get("name") != "bunting":
+        continue
+    pts = line["points"]
+    for i in range(len(pts) - 1):
+        a_, b_ = tie(pts[i], pts[i + 1]), tie(pts[i + 1], pts[i])
+        if a_ and b_ and math.dist(a_, b_) > 2.0:
+            strings.append([[round(v, 3) for v in a_], [round(v, 3) for v in b_]])
+props["bunting"] = strings
+json.dump(props, open(os.path.join(OUT, "props.json"), "w"), indent=1)
+
 from collections import Counter
 print("vegetation tiles:", ", ".join(f"{k} ({n} cells)" for k, n in written))
 print(f"town trees: {len(props['trees'])}; street furniture: {dict(Counter(p['kind'] for p in props['outdoor']))}")
 print(f"gardens: {len(rows)} kit rows beside {garden_houses} houses ({dict(Counter(r['kind'] for r in rows))}); old kit rows kept outside: {len(kept)}")
+print(f"school fence: {fence_bays} bays; crop beds: {crop_beds}; meadow flowers: {flowers}; bunting strings: {len(strings)}")
 print(f"Sweet Apple Acres: {len(runs)} fence runs, orchard {farm['orchard']['x']} x {farm['orchard']['z']}")

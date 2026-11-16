@@ -120,12 +120,41 @@ python tools/town_planner/rail_route.py . tools/town_planner/ponyville_planV6.js
 - `roof_check.py`: the exact roof test, from each design's real outline (`build/qc/export_outlines.gd`);
   `check_plan.py` measures roofs as boxes and so cries wolf for the L-shaped designs.
 
-## Building it into the game
+## The second play test (plan V8)
 
-Each step writes game data from `ponyville_planV6.json`. One command runs them all, in order:
+`ponyville_planV7.json` is the plan as edited in the planner after the first play test of the built town;
+`ponyville_planV8.json` is V7 after `playtest_fixes.py`, and is what is built:
 
 ```
-python tools/town_planner/build/build_all.py . tools/town_planner/ponyville_planV6.json [--from scenery]
+python tools/town_planner/playtest_fixes.py tools/town_planner/ponyville_planV7.json tools/town_planner/ponyville_planV8.json
+python tools/town_planner/elevation.py tools/town_planner/ponyville_planV8.json
+python tools/town_planner/detour_check.py tools/town_planner/ponyville_planV8.json <elevation --export dir> [picture.png]
+```
+
+- `playtest_fixes.py`: the Golden Oak off the street and turned, with its path; the schoolhouse set back with its
+  path, sign and yard; the hospital's sign and benches in front; the party cannon behind Sugarcube Corner; the
+  henhouse beside Fluttershy's cottage; Songbird Spring (it was named Froggy Bottom Bog); every bridge's ends 3 m
+  past its banks; three footbridges and a meadow path to the southern meadows; the lines drawn with the railway
+  tool round the Town Hall named "bunting". The pieces it places are plan landmarks, so the planner shows them and
+  they can be dragged.
+- In the plan: a note with the text `banner` is a Town Hall street banner (it faces the hall); a railway line
+  named `bunting` is a string of pennants, tied at each of its corners to the banner, the Town Hall or the house
+  standing there. No build tool lays track or gravel along a line named `bunting`.
+- `plan["terrain"]`: `pad_levels` (a building's pad at a given height instead of the land's own), `door_slopes`
+  (the ground rises gently to a door whose sill stands a step up). `elevation.py` also levels both feet of every
+  bridge to one height and eases the ground round each pad to `pad_slope` (no scarps).
+- `detour_check.py`: the walk from the Town Hall to every spot against the straight line; prints land that the
+  rivers cut off or leave a long way round.
+- Checks inside the game (its `--lab` hook, with a window; set `APPDATA` to a scratch folder):
+  `build/qc/town_lab.gd` (things off the ground, pictures of 50 views in `build/out/lab`) and
+  `build/qc/nav_lab.gd` (a pony's route over every bridge, every doorstep, routes to a spread of doors).
+
+## Building it into the game
+
+Each step writes game data from `ponyville_planV8.json`. One command runs them all, in order:
+
+```
+python tools/town_planner/build/build_all.py . tools/town_planner/ponyville_planV8.json [--from scenery]
 ```
 
 Every step starts from the game's own files as shipped; `build/reset_inputs.py . <step>...` puts them back
@@ -133,19 +162,20 @@ Every step starts from the game's own files as shipped; `build/reset_inputs.py .
 
 ```
 python tools/town_planner/build/reset_inputs.py . all
-python tools/town_planner/build/apply_ground.py . tools/town_planner/ponyville_planV6.json                 # 1-2 ground, water
+python tools/town_planner/build/apply_ground.py . tools/town_planner/ponyville_planV8.json                 # 1-2 ground, water
 python tools/town_planner/build/make_sage_texture.py .                                                     # 3 once
-python tools/town_planner/build/apply_paint.py . tools/town_planner/ponyville_planV6.json                  # 3 paint
+python tools/town_planner/build/bake_flow.py . tools/town_planner/ponyville_planV8.json                    # 1-2 which way the rivers run
+python tools/town_planner/build/apply_paint.py . tools/town_planner/ponyville_planV8.json                  # 3 paint
 godot --headless --xr-mode off --path . --script res://tools/town_planner/build/apply_ground_half.gd       # the "Very Low" copy
 godot --headless --xr-mode off --path . --script res://tools/town_planner/build/make_background_houses.gd  # 4
-python tools/town_planner/build/build_town.py . tools/town_planner/ponyville_planV6.json                   # 4 houses
+python tools/town_planner/build/build_town.py . tools/town_planner/ponyville_planV8.json                   # 4 houses
 godot --headless --xr-mode off --path . --script res://tools/town_planner/build/dump_scenery.gd            # 5 (on the scenes from git)
-python tools/town_planner/build/plan_scenery.py . tools/town_planner/ponyville_planV6.json                 # 5
+python tools/town_planner/build/plan_scenery.py . tools/town_planner/ponyville_planV8.json                 # 5
 godot --headless --xr-mode off --path . --script res://tools/town_planner/build/apply_scenery.gd           # 5
-python tools/town_planner/build/plan_props.py . tools/town_planner/ponyville_planV6.json                   # 6
+python tools/town_planner/build/plan_props.py . tools/town_planner/ponyville_planV8.json                   # 6
 godot --headless --xr-mode off --path . --script res://tools/town_planner/build/apply_props.gd             # 6
-python tools/town_planner/build/plan_navigation.py . tools/town_planner/ponyville_planV6.json              # 7
-python tools/town_planner/build/plan_code_spots.py . tools/town_planner/ponyville_planV6.json              # 7
+python tools/town_planner/build/plan_navigation.py . tools/town_planner/ponyville_planV8.json              # 7
+python tools/town_planner/build/plan_code_spots.py . tools/town_planner/ponyville_planV8.json              # 7
 godot --xr-mode off --path . --script res://tools/town_planner/build/cut_track.gd -- <x0> <x1> <z0> <z1>   # 7 (the edge's box; needs a window)
 ```
 
@@ -234,3 +264,30 @@ godot --xr-mode off --path . -- --new-game --skip-title --lab res://tools/town_p
 - Source runs need `tools/gaea_study/material_bank.gd` (a stand-in for a developer script the source release
   leaves out) or the ground renders white.
 - Before packaging, let Godot import the new `coverage.png` files (exported builds read imported images).
+
+What the second play test added to the steps (2026-11-15):
+
+- Ground: `bake_flow.py` writes `world/water/ponyville_flow.json` (the current's direction and speed in every river,
+  from each spring to the lakes, and the rivers' lines for the brook sound); the water shader drifts its pattern
+  and soft foam streaks along it, and `world/audio/soundscape.gd` plays a quiet brook at the nearest stretches of
+  river (`make_stream_sound.py` made `world/audio/soundscape/stream.ogg`).
+- Paint: a band of grass along the Town Hall's walls (not before its steps); sage paths to landmarks' doors; the
+  town ground's tile is turned and shifted from place to place (`world/terrain/textures.json`), its pale patches
+  fainter.
+- Houses: each background house leans a little its own way (`lean` on its node; `plan_geometry.house_leans`).
+- Scenery: a building's seat can differ from "12 cm clear" (`SEAT`: the Golden Oak's roots and the henhouse stand
+  into the ground, the barn's floor half a metre over it); dressing may not come to stand in a street; the Town
+  Hall's banners are copies at the plan's `banner` notes, 1.45 times the size; bridges are as long as the plan
+  draws them and no steeper than `BRIDGE_CLIMB` at their feet, a little under their level ground; the old round
+  crop patches are gone; the barn carries a `NavigationAnchor` in its yard.
+- Props: lamps stand on the grass beside the sage of every street and square and clear of every way in to a door;
+  no trees before a landmark's door, on steep ground or round the henhouse; the school's white picket fence
+  along Apple Road; beds of crops over Carrot Top's fields; drifts of flowers over the flower meadow; apple trees
+  round the Crusaders' clubhouse; bunting.
+- Game code, by hand (not rewritten by a build): `world/buildings/house_ceilings.gd` and the route choice in
+  `world/navigation/walk_grid_service.gd` (both from modChad's Pathfinding Fix 1.1.0), `CACHE_VERSION` 8;
+  `world/navigation/river_crossings.gd` (a trip is led over a chain of bridges, not one bridge only; the build
+  rewrites only its `BRIDGE_ENDS` and no longer resets the file); `world/props/ponyville_kit/kit_dressing.gd` (the
+  flower meadow's clumps are dots of colour past their own range); `world/buildings/cloudominium/cloud_drift.gd`;
+  `world/life/living_world_runtime.gd` (no meeting spots found across water); `world/buildings/homes.json` (the
+  barn's own place id); `world/characters/princesses/princess_hybrid.gd` (Celestia's 1.85 m).

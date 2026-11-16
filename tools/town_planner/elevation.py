@@ -10,7 +10,9 @@ are gone); over the last 60 m inside the edge it blends into the game's real gro
   gentle unevenness on top. Nothing is steep.
 - Valleys: the ground comes down to `base` along every river and lake, over 30 m.
 - Fluttershy's cottage sits on a low mound (`mounds`).
-- Buildings outside the village stand on level pads.
+- Buildings outside the village stand on level pads (at the height the land has there, or at `pad_levels[id]`); each bridge's two feet stand on level ground at one height;
+  the ground rises gently to a door listed in `door_slopes`; a building in `plinths` stands on a low rise with its
+  front cut down to the square for its steps.
 - Rivers and lakes are cut in last: one water level for all of them (`water_level`, 0.7 m below the
   village), so every channel and lake can be filled; beds 1.2-1.8 m deep in rivers, up to 3 m in lakes.
 
@@ -233,19 +235,19 @@ for l in plan.get("landmarks", []):
     if not s or l["id"] == "cloudominium_01" or not s.get("footprint"):
         continue
     reach = max(math.dist(p, (s["x"], s["z"])) for p in s["footprint"])
-    pads.append((l["x"], l["z"], reach))
+    pads.append((l["x"], l["z"], reach, T.get("pad_levels", {}).get(l["id"])))
 for h in plan.get("houses", []):
     d = TOWN["designs"][h["design"]]
     sc = h.get("scale") or d["scale"]
-    pads.append((h["x"], h["z"], max(math.hypot(p[0] * sc, p[1] * sc) for p in d["footprint"])))
-for x, z, reach in pads:
+    pads.append((h["x"], h["z"], max(math.hypot(p[0] * sc, p[1] * sc) for p in d["footprint"]), None))
+for x, z, reach, own_level in pads:
     r = np.hypot(X - x, Z - z)
     if from_town[min(NZ - 1, max(0, int((z - z0) / STEP))), min(NX - 1, max(0, int((x - x0) / STEP)))] <= 10:
         continue
     core = r <= reach + 2
     if not core.any():
         continue
-    level_at = float(np.median(ground[core]))
+    level_at = float(np.median(ground[core])) if own_level is None else float(own_level)
     t = 1 - smoothstep(reach + 2, reach + 16, r)
     ground = ground * (1 - t) + level_at * t
 # nothing steeper than `max_slope`: hilltops are shaved (only ever lowered) until no slope is steeper
@@ -296,16 +298,75 @@ ground = np.where(~water & (from_water <= 4.0), np.maximum(ground, near_surface 
 
 # the pads again, last: the valley and shore steps above tilt the ground under a building that stands near water
 # (Fluttershy's cottage by its stream stood 1.6 m proud of its low side); level where it stands, eased out over 7 m
-for x, z, reach in pads:
+for x, z, reach, own_level in pads:
     if from_town[min(NZ - 1, max(0, int((z - z0) / STEP))), min(NX - 1, max(0, int((x - x0) / STEP)))] <= 10:
         continue
     r = np.hypot(X - x, Z - z)
     core = (r <= reach + 1) & ~water
     if not core.any():
         continue
-    level_at = float(np.median(ground[core]))
+    level_at = float(np.median(ground[core])) if own_level is None else float(own_level)
     t = (1 - smoothstep(reach + 1, reach + 8, r)) * smoothstep(1.0, 4.0, from_water)
     ground = np.where(water, ground, ground * (1 - t) + level_at * t)
+
+# the pads' edges are eased last: where a pad was levelled into a hillside the hill stood over it as a scarp (30
+# degrees and more, trees hanging off it); the ground round each pad is shaved (only ever lowered) to `pad_slope`,
+# the pads themselves and the banks within 6 m of water staying as they are
+T.setdefault("pad_slope", 14.0)
+fixed = water | (from_water <= 6.0)
+for x, z, reach, _ in pads:
+    fixed |= np.hypot(X - x, Z - z) <= reach + 1
+keep = ground.copy()
+ease = math.tan(math.radians(float(T["pad_slope"]))) * STEP
+near_pad = np.zeros((NZ, NX), bool)
+for x, z, reach, _ in pads:
+    near_pad |= np.hypot(X - x, Z - z) <= reach + 45
+for _ in range(120):
+    before = ground.copy()
+    for dz, dx in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+        n = np.roll(np.roll(ground, dz, 0), dx, 1)
+        lim = n + ease * math.hypot(dz, dx)
+        if dz == 1: lim[0, :] = np.inf
+        if dz == -1: lim[-1, :] = np.inf
+        if dx == 1: lim[:, 0] = np.inf
+        if dx == -1: lim[:, -1] = np.inf
+        ground = np.where(near_pad & ~fixed & (inner > 12.0), np.minimum(ground, lim), ground)
+    if np.abs(before - ground).max() < 0.01:
+        break
+# a bridge's two feet stand on level ground at one height (its deck is a level arch: a bridge laid from a low bank
+# to a high one was too steep to climb, and one foot hung in the air), eased out over 5 m; not the bank's last
+# 2 m, which slope into the water
+for b in plan.get("bridges", []):
+    at = [(int(round((e[1] - z0) / STEP)), int(round((e[0] - x0) / STEP))) for e in (b["a"], b["b"])]
+    if not all(0 <= i < NZ and 0 <= j < NX for i, j in at):
+        continue
+    # the height of the land each foot leads onto: 5 m on from the foot, past the bank's slope to the water
+    span = math.dist(b["a"], b["b"])
+    on = [(e[0] + (e[0] - o[0]) / span * 5.0, e[1] + (e[1] - o[1]) / span * 5.0) for e, o in ((b["a"], b["b"]), (b["b"], b["a"]))]
+    level_at = max(float(ground[min(NZ - 1, max(0, int(round((q[1] - z0) / STEP)))), min(NX - 1, max(0, int(round((q[0] - x0) / STEP))))]) for q in on)
+    for e in (b["a"], b["b"]):
+        r = np.hypot(X - e[0], Z - e[1])
+        t = (1 - smoothstep(2.5, 7.5, r)) * smoothstep(0.5, 2.0, from_water)
+        ground = np.where(water, ground, ground * (1 - t) + level_at * t)
+# a building made to stand on a low plinth with steps down its front (the Town Hall: its floor is 0.9 m over the
+# foot of its steps, where a pony stands to go in; on flat ground that spot lay 0.9 m under the square): the
+# ground is raised under it, falling away over 2.2 m round its sides and back, and cut straight down to the
+# square across its front, where the steps come down
+for s in T.get("plinths", []):
+    r = np.hypot(X - s["x"], Z - s["z"])
+    off = np.abs((np.arctan2(X - s["x"], Z - s["z"]) - s["front"] + np.pi) % (2 * np.pi) - np.pi)      # the angle from its front
+    front = 1 - smoothstep(math.radians(32), math.radians(55), off)
+    R = float(s["radius"])
+    side = 1 - smoothstep(R, R + 2.2, r)
+    ahead = 1 - smoothstep(R - 1.4, R - 0.2, r)
+    ground = np.where(water, ground, ground + float(s["height"]) * (side * (1 - front) + ahead * front))
+# a door whose sill stands a step above the ground: the ground rises gently to it, outside the door only
+for s in T.get("door_slopes", []):
+    r = np.hypot(X - s["x"], Z - s["z"])
+    outward = (X - s["x"]) * s["out"][0] + (Z - s["z"]) * s["out"][1]
+    lift = float(s["rise"]) * (1 - smoothstep(1.2, float(s["reach"]), r)) * smoothstep(-2.2, -0.7, outward)
+    ground = np.where(water, ground, ground + lift)
+ground = ground.astype(np.float32)
 
 # ---- checks ----
 gy, gx2 = np.gradient(ground, STEP)

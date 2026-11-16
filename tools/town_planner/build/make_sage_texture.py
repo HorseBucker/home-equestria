@@ -5,7 +5,9 @@ usage: python tools/town_planner/build/make_sage_texture.py <project>
 Writes world/terrain/textures_gen/pv_town_sage.png: 1024 px for a 6 m tile (as sharp underfoot as the game's
 dirt roads; at 12 m it was blurred), seamless, alpha = blend height (patches and pebbles a little high,
 strokes low) like the game's other hand-painted Ponyville layers. Over the flat sage: a fine grain, soft
-lighter and darker drifts, pale rounded patches, small flat pebbles and a few dark scuff strokes.
+lighter and darker drifts, faint pale patches, small flat pebbles and a few dark scuff strokes. The game turns
+and shifts the tile from place to place (textures.json: detiling_rotation, detiling_shift), so no row of the
+same patch runs down a street.
 """
 import math, os, random, sys
 import cv2, numpy as np
@@ -44,14 +46,15 @@ for scale, amp in ((260.0, 3.0), (90.0, 2.2), (22.0, 1.4), (5.0, 1.1)):
 
 # pale patches: soft-edged rounded blobs, mostly 0.25-0.9 m, some grouped in little clusters
 patch_mask = np.zeros((3 * N, 3 * N), np.uint8)
-for _ in range(6):
+for _ in range(9):
     cx, cy = rng.uniform(0, N), rng.uniform(0, N)
-    for _ in range(rng.choice([1, 1, 2, 3])):
-        x = cx + rng.uniform(-0.6, 0.6) * PX; y = cy + rng.uniform(-0.3, 0.3) * PX
-        w = rng.uniform(0.18, 0.55) * PX; h = w * rng.uniform(0.35, 0.6)
-        ang = rng.uniform(-12, 12)
+    for _ in range(rng.choice([1, 1, 2, 2, 3])):
+        x = cx + rng.uniform(-0.5, 0.5) * PX; y = cy + rng.uniform(-0.4, 0.4) * PX
+        w = rng.uniform(0.14, 0.4) * PX; h = w * rng.uniform(0.4, 0.75)
+        ang = rng.uniform(0, 180)
         stamp(lambda ox, oy: cv2.ellipse(patch_mask, (int(x + ox), int(y + oy)), (int(w), int(h)), ang, 0, 360, 255, -1, cv2.LINE_AA))
-soft = cv2.GaussianBlur(patch_mask.astype(np.float32) / 255.0, (0, 0), 2.6) * 0.9
+# soft and faint: strong round patches in a tile that repeats every 6 m stood in straight rows down a street
+soft = cv2.GaussianBlur(patch_mask.astype(np.float32) / 255.0, (0, 0), 7.0) * 0.5
 big = big * (1 - soft[..., None]) + np.array(PATCH, np.float32) * soft[..., None]
 height += soft * 22.0
 

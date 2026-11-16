@@ -317,8 +317,8 @@
 			"aliases": [],
 			"uv_scale": 0.16666666666666666,
 			"tile_m": 6,
-			"detiling_rotation": 0.0,
-			"detiling_shift": 0.0,
+			"detiling_rotation": 0.65,
+			"detiling_shift": 0.35,
 			"navigation_trail": true,
 			"height_alpha": true
 		}

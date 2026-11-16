@@ -30,8 +30,8 @@ metadata/placement_seed = 20260921.0
 metadata/source_plot_count = 402.0
 metadata/residential_count = 98
 metadata/landmark_count = 2
-metadata/background_count = 191
-metadata/layout_source = "tools/town_planner/ponyville_planV6.json"
+metadata/background_count = 189
+metadata/layout_source = "tools/town_planner/ponyville_planV8.json"
 
 [node name="sugarcube_corner" type="Node3D" parent="." instance=ExtResource("9_eikrv")]
 transform = Transform3D(0.000427, 0, -13.999999, 0, 13.999999, 0, 13.999999, 0, 0.000427, 15.79, -12, -142.74)
@@ -46,7 +46,7 @@ metadata/landmark_plot = "sugarcube_corner"
 metadata/reference_type = "Sugarcube Corner"
 
 [node name="town_hall" type="Node3D" parent="." instance=ExtResource("10_5ura6")]
-transform = Transform3D(-8.705062, 0, -24.499426, 0, 26, 0, 24.499426, 0, -8.705062, 135.5, -11.96, -175.89)
+transform = Transform3D(-8.705062, 0, -24.499426, 0, 26, 0, 24.499426, 0, -8.705062, 135.5, -11.05, -175.89)
 metadata/building_design = "town_hall"
 metadata/landmark_plot = "town_hall"
 metadata/source_sha256 = "b4f6560bc9a0b3d3e625c8e0b6ed968a340a6d270ab732077302e98bd357ca68"
@@ -423,7 +423,7 @@ metadata/residential_plot = "plot_049"
 metadata/vacant = true
 
 [node name="plot_050" parent="." instance=ExtResource("6_5w0v8")]
-transform = Transform3D(5.328475, 0, 7.609347, 0, 9.2895, 0, -7.609347, 0, 5.328475, 41.91, -11.918957, -43.3)
+transform = Transform3D(-8.729373, 0, -3.176925, 0, 9.2895, 0, 3.176925, 0, -8.729373, 56.32, -11.856268, -19.2)
 metadata/building_design = "c"
 metadata/residential_plot = "plot_050"
 metadata/vacant = true
@@ -472,9 +472,11 @@ metadata/vacant = true
 
 [node name="bg_001" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-8.65891, 0, -1.32632, 0, 8.7599, 0, 1.32632, 0, -8.65891, 52.37, -12, -175.06)
+lean = Vector2(0.0209, -0.0147)
 
 [node name="bg_002" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-8.644931, 0, -1.41457, 0, 8.7599, 0, 1.41457, 0, -8.644931, 45.53, -12, -174)
+lean = Vector2(0.0067, 0.0157)
 
 [node name="plot_057" parent="." instance=ExtResource("6_5w0v8")]
 transform = Transform3D(-9.151484, 0, -1.595351, 0, 9.2895, 0, 1.595351, 0, -9.151484, 37.19, -12, -172.77)
@@ -484,9 +486,11 @@ metadata/vacant = true
 
 [node name="bg_003" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-8.613481, 0, -1.594927, 0, 8.7599, 0, 1.594927, 0, -8.613481, 28.93, -12, -171.12)
+lean = Vector2(-0.0156, -0.0053)
 
 [node name="bg_004" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(-8.657321, 0, -1.581565, 0, 8.8006, 0, 1.581565, 0, -8.657321, 20.26, -12, -170.12)
+lean = Vector2(-0.0111, 0.0138)
 
 [node name="plot_058" parent="." instance=ExtResource("6_5w0v8")]
 transform = Transform3D(-9.225237, 0, -1.090784, 0, 9.2895, 0, 1.090784, 0, -9.225237, -1.12, -12, -166.07)
@@ -496,6 +500,7 @@ metadata/vacant = true
 
 [node name="bg_005" parent="BackgroundHouses" instance=ExtResource("102_town")]
 transform = Transform3D(-10.53232, 0, -0.110516, 0, 10.5329, 0, 0.110516, 0, -10.53232, -12.83, -12, -163.88)
+lean = Vector2(-0.0345, 0.0193)
 
 [node name="plot_059" parent="." instance=ExtResource("8_wp87s")]
 transform = Transform3D(-11.402751, 0, 1.057689, 0, 11.4517, 0, -1.057689, 0, -11.402751, -42.15, -12, -165.52)
@@ -505,9 +510,11 @@ metadata/vacant = true
 
 [node name="bg_006" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(0.091683, 0, 8.75942, 0, 8.7599, 0, -8.75942, 0, 0.091683, 92.92, -12, -193.46)
+lean = Vector2(0.0257, 0.0053)
 
 [node name="bg_007" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(8.669176, 0, 0.818186, 0, 8.7077, 0, -0.818186, 0, 8.669176, 78.81, -12, -193.58)
+lean = Vector2(0.0099, 0.0429)
 
 [node name="plot_060" parent="." instance=ExtResource("6_5w0v8")]
 transform = Transform3D(9.232639, 0, 1.026249, 0, 9.2895, 0, -1.026249, 0, 9.232639, 69.3, -12, -191.91)
@@ -517,33 +524,43 @@ metadata/vacant = true
 
 [node name="bg_008" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(8.689794, 0, 1.106043, 0, 8.7599, 0, -1.106043, 0, 8.689794, 60.73, -12, -191.05)
+lean = Vector2(-0.031, -0.0131)
 
 [node name="bg_009" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(8.6589, 0, 1.326384, 0, 8.7599, 0, -1.326384, 0, 8.6589, 45.21, -12, -188.81)
+lean = Vector2(-0.0156, -0.0085)
 
 [node name="bg_010" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(8.644921, 0, 1.414634, 0, 8.7599, 0, -1.414634, 0, 8.644921, 38.22, -12, -187.67)
+lean = Vector2(-0.0445, 0.0047)
 
 [node name="bg_011" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(8.65731, 0, 1.581628, 0, 8.8006, 0, -1.581628, 0, 8.65731, 19.91, -12, -184.21)
+lean = Vector2(0.0145, 0.008)
 
 [node name="bg_012" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(8.747785, 0, -0.460558, 0, 8.7599, 0, 0.460558, 0, 8.747785, -25.53, -12, -180.11)
+lean = Vector2(-0.0083, -0.0101)
 
 [node name="bg_013" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(8.670474, 0, -0.804314, 0, 8.7077, 0, 0.804314, 0, 8.670474, -42.14, -12, -181.86)
+lean = Vector2(-0.0337, -0.0251)
 
 [node name="bg_014" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(-7.686285, 0, 4.286208, 0, 8.8006, 0, -4.286208, 0, -7.686285, 71.59, -12, -203.43)
+lean = Vector2(-0.0363, 0.0069)
 
 [node name="bg_015" parent="BackgroundHouses" instance=ExtResource("102_town")]
 transform = Transform3D(-8.970224, 0, 5.520604, 0, 10.5329, 0, -5.520604, 0, -8.970224, 45.63, -12, -217.1)
+lean = Vector2(-0.0185, 0.0135)
 
 [node name="bg_016" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(-7.748877, 0, 4.171985, 0, 8.8006, 0, -4.171985, 0, -7.748877, 37.1, -12, -223.49)
+lean = Vector2(0.0138, 0.0332)
 
 [node name="bg_017" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-7.834916, 0, 3.917899, 0, 8.7599, 0, -3.917899, 0, -7.834916, 29.66, -12, -227.15)
+lean = Vector2(-0.0187, -0.0204)
 
 [node name="plot_061" parent="." instance=ExtResource("4_hn17d")]
 transform = Transform3D(-8.395505, 0, 3.874694, 0, 9.2465, 0, -3.874694, 0, -8.395505, 23.08, -12, -230.28)
@@ -553,6 +570,7 @@ metadata/vacant = true
 
 [node name="bg_018" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(-8.387115, 0, 2.341013, 0, 8.7077, 0, -2.341013, 0, -8.387115, 8.08, -12, -235.39)
+lean = Vector2(0.0173, 0.0134)
 
 [node name="plot_062" parent="." instance=ExtResource("4_hn17d")]
 transform = Transform3D(6.903617, 0, 6.151247, 0, 9.2465, 0, -6.151247, 0, 6.903617, 94.46, -12, -206.95)
@@ -562,12 +580,15 @@ metadata/vacant = true
 
 [node name="bg_019" parent="BackgroundHouses" instance=ExtResource("104_town")]
 transform = Transform3D(9.105849, 0, -5.604164, 0, 10.6922, 0, 5.604164, 0, 9.105849, 54.21, -12, -231.05)
+lean = Vector2(0.0104, 0.0271)
 
 [node name="bg_020" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(7.788589, 0, -3.893831, 0, 8.7077, 0, 3.893831, 0, 7.788589, 35.12, -12, -240.32)
+lean = Vector2(-0.023, 0.0049)
 
 [node name="bg_021" parent="BackgroundHouses" instance=ExtResource("102_town")]
 transform = Transform3D(9.948418, 0, -3.459908, 0, 10.5329, 0, 3.459908, 0, 9.948418, 14.63, -12, -249.55)
+lean = Vector2(0.0284, -0.0111)
 
 [node name="plot_063" parent="." instance=ExtResource("4_hn17d")]
 transform = Transform3D(9.066931, 0, -1.813428, 0, 9.2465, 0, 1.813428, 0, 9.066931, 4.6, -12, -250.85)
@@ -577,18 +598,23 @@ metadata/vacant = true
 
 [node name="bg_022" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-4.422401, 0, 7.561628, 0, 8.7599, 0, -7.561628, 0, -4.422401, 81.25, -12, -232.92)
+lean = Vector2(-0.0089, -0.0414)
 
 [node name="bg_023" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-4.925975, 0, 7.24366, 0, 8.7599, 0, -7.24366, 0, -4.925975, 73.99, -12, -244.93)
+lean = Vector2(0.0337, 0.0088)
 
 [node name="bg_024" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-5.578729, 0, 6.753787, 0, 8.7599, 0, -6.753787, 0, -5.578729, 63.7, -12, -258.9)
+lean = Vector2(-0.0023, -0.0172)
 
 [node name="bg_025" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(-7.148243, 0, 4.972591, 0, 8.7077, 0, -4.972591, 0, -7.148243, 43.39, -12, -277.37)
+lean = Vector2(-0.0172, -0.0015)
 
 [node name="bg_026" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-7.566536, 0, 4.413998, 0, 8.7599, 0, -4.413998, 0, -7.566536, 36.53, -12, -282.28)
+lean = Vector2(-0.0186, -0.0041)
 
 [node name="plot_064" parent="." instance=ExtResource("5_ge1vi")]
 transform = Transform3D(10.877526, 0, 0.297727, 0, 10.8816, 0, -0.297727, 0, 10.877526, 113.08, -12, -209.52)
@@ -598,24 +624,31 @@ metadata/vacant = true
 
 [node name="bg_027" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(4.08546, 0, -7.748862, 0, 8.7599, 0, 7.748862, 0, 4.08546, 101.1, -12, -225.07)
+lean = Vector2(0.019, 0.0229)
 
 [node name="bg_028" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(4.273932, 0, -7.693118, 0, 8.8006, 0, 7.693118, 0, 4.273932, 96.89, -12, -232.63)
+lean = Vector2(-0.0133, 0.0057)
 
 [node name="bg_029" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(4.423102, 0, -7.561218, 0, 8.7599, 0, 7.561218, 0, 4.423102, 92.8, -12, -240.25)
+lean = Vector2(0.0159, -0.0346)
 
 [node name="bg_030" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(4.948809, 0, -7.277352, 0, 8.8006, 0, 7.277352, 0, 4.948809, 84.88, -12, -252.94)
+lean = Vector2(-0.0002, 0.0194)
 
 [node name="bg_031" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(5.280326, 0, -7.040505, 0, 8.8006, 0, 7.040505, 0, 5.280326, 78.94, -12, -261.36)
+lean = Vector2(0.0129, -0.0294)
 
 [node name="bg_032" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(5.546107, 0, -6.713027, 0, 8.7077, 0, 6.713027, 0, 5.546107, 73.4, -12, -269.5)
+lean = Vector2(-0.013, -0.0202)
 
 [node name="bg_033" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(6.811453, 0, -5.572671, 0, 8.8006, 0, 5.572671, 0, 6.811453, 56.27, -12, -285.35)
+lean = Vector2(0.0133, 0.0202)
 
 [node name="plot_065" parent="." instance=ExtResource("4_hn17d")]
 transform = Transform3D(7.59051, 0, -5.280333, 0, 9.2465, 0, 5.280333, 0, 7.59051, 49.05, -12, -290.76)
@@ -625,12 +658,15 @@ metadata/vacant = true
 
 [node name="bg_034" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(7.927297, 0, -3.603054, 0, 8.7077, 0, 3.603054, 0, 7.927297, 41.26, -12, -295.84)
+lean = Vector2(0.0109, -0.01)
 
 [node name="bg_035" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-0.950359, 0, 8.708195, 0, 8.7599, 0, -8.708195, 0, -0.950359, 114.81, -12, -232.16)
+lean = Vector2(-0.0017, 0.0317)
 
 [node name="bg_036" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-1.136483, 0, 8.685865, 0, 8.7599, 0, -8.685865, 0, -1.136483, 113.9, -12, -239.46)
+lean = Vector2(0.0125, 0.0022)
 
 [node name="plot_066" parent="." instance=ExtResource("4_hn17d")]
 transform = Transform3D(-1.40558, 0, 9.139043, 0, 9.2465, 0, -9.139043, 0, -1.40558, 112.82, -12, -246.72)
@@ -640,9 +676,11 @@ metadata/vacant = true
 
 [node name="bg_037" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-1.718027, 0, 8.589775, 0, 8.7599, 0, -8.589775, 0, -1.718027, 110.59, -12, -258.71)
+lean = Vector2(0.0154, -0.0109)
 
 [node name="bg_038" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-2.1248, 0, 8.498298, 0, 8.7599, 0, -8.498298, 0, -2.1248, 109.03, -12, -265.71)
+lean = Vector2(0.0096, 0.0181)
 
 [node name="plot_067" parent="." instance=ExtResource("4_hn17d")]
 transform = Transform3D(-2.334209, 0, 8.947023, 0, 9.2465, 0, -8.947023, 0, -2.334209, 107.33, -12, -272.43)
@@ -652,21 +690,26 @@ metadata/vacant = true
 
 [node name="bg_039" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-2.304473, 0, 8.451346, 0, 8.7599, 0, -8.451346, 0, -2.304473, 106.41, -12, -279.52)
+lean = Vector2(0.0202, -0.0004)
 
 [node name="bg_040" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(6.605909, 0, -5.75307, 0, 8.7599, 0, 5.75307, 0, 6.605909, 139.69, -12, -225.65)
 
 [node name="bg_041" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(0.950295, 0, -8.708202, 0, 8.7599, 0, 8.708202, 0, 0.950295, 128.41, -12, -233.64)
+lean = Vector2(-0.0059, -0.0228)
 
 [node name="bg_042" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(1.136419, 0, -8.685874, 0, 8.7599, 0, 8.685874, 0, 1.136419, 127.53, -12, -240.73)
+lean = Vector2(0.0101, 0.0383)
 
 [node name="bg_043" parent="BackgroundHouses" instance=ExtResource("102_town")]
 transform = Transform3D(3.027005, 0, -10.088569, 0, 10.5329, 0, 10.088569, 0, 3.027005, 115.55, -12, -298.12)
+lean = Vector2(0.0219, -0.0087)
 
 [node name="bg_044" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(1.268308, 0, 8.667597, 0, 8.7599, 0, -8.667597, 0, 1.268308, 44.56, -12, -204.38)
+lean = Vector2(0.0225, -0.0124)
 
 [node name="plot_068" parent="." instance=ExtResource("4_hn17d")]
 transform = Transform3D(8.771856, 0, 2.924434, 0, 9.2465, 0, -2.924434, 0, 8.771856, 93.26, -12, -254.7)
@@ -676,18 +719,23 @@ metadata/vacant = true
 
 [node name="bg_045" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-0.205871, 0, -8.757481, 0, 8.7599, 0, 8.757481, 0, -0.205871, 57.39, -12, -198.79)
+lean = Vector2(0.0327, -0.0081)
 
 [node name="bg_046" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-5.949927, 0, -6.429169, 0, 8.7599, 0, 6.429169, 0, -5.949927, 66.53, -12, -222.22)
+lean = Vector2(0.015, 0.016)
 
 [node name="bg_047" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(0.149755, 0, 8.75862, 0, 8.7599, 0, -8.75862, 0, 0.149755, 0.27, -12, -200.07)
+lean = Vector2(0.0296, 0.0168)
 
 [node name="bg_048" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(0.917197, 0, 8.711751, 0, 8.7599, 0, -8.711751, 0, 0.917197, 0.94, -12, -207.61)
+lean = Vector2(0.0099, 0.0367)
 
 [node name="bg_049" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(2.500493, 0, 8.437896, 0, 8.8006, 0, -8.437896, 0, 2.500493, 2.89, -12, -217.1)
+lean = Vector2(0.0128, 0.0017)
 
 [node name="plot_069" parent="." instance=ExtResource("4_hn17d")]
 transform = Transform3D(3.291861, 0, 8.640684, 0, 9.2465, 0, -8.640684, 0, 3.291861, 5.42, -12, -225.73)
@@ -697,12 +745,15 @@ metadata/vacant = true
 
 [node name="bg_050" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(5.366286, 0, 6.857625, 0, 8.7077, 0, -6.857625, 0, 5.366286, 21.91, -12, -255.91)
+lean = Vector2(-0.0175, 0.0226)
 
 [node name="bg_051" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(8.324528, 0, 2.727284, 0, 8.7599, 0, -2.727284, 0, 8.324528, 74.42, -12, -290.98)
+lean = Vector2(0.0146, -0.0111)
 
 [node name="bg_052" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(8.498306, 0, 2.124769, 0, 8.7599, 0, -2.124769, 0, 8.498306, 81.59, -12, -293.06)
+lean = Vector2(-0.0125, -0.0305)
 
 [node name="plot_070" parent="." instance=ExtResource("4_hn17d")]
 transform = Transform3D(9.120765, 0, 1.519671, 0, 9.2465, 0, -1.519671, 0, 9.120765, 88.95, -12, -294.94)
@@ -712,39 +763,50 @@ metadata/vacant = true
 
 [node name="bg_053" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(8.734079, 0, 0.672099, 0, 8.7599, 0, -0.672099, 0, 8.734079, 96.46, -12, -295.57)
+lean = Vector2(0.0166, -0.03)
 
 [node name="bg_054" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(0.585655, 0, -8.781092, 0, 8.8006, 0, 8.781092, 0, 0.585655, 13.27, -12, -192.39)
+lean = Vector2(0.0382, 0.0152)
 
 [node name="bg_055" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-1.703422, 0, -8.592683, 0, 8.7599, 0, 8.592683, 0, -1.703422, 15.2, -12, -212.53)
+lean = Vector2(-0.0059, 0.022)
 
 [node name="bg_056" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-2.48899, 0, -8.398856, 0, 8.7599, 0, 8.398856, 0, -2.48899, 17.21, -12, -219.64)
+lean = Vector2(0.0063, 0.0235)
 
 [node name="bg_057" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-5.892473, 0, -6.481868, 0, 8.7599, 0, 6.481868, 0, -5.892473, 35.34, -12, -250.49)
+lean = Vector2(-0.0109, -0.0152)
 
 [node name="bg_058" parent="BackgroundHouses" instance=ExtResource("105_town")]
 transform = Transform3D(-7.456672, 0, -7.118389, 0, 10.3089, 0, 7.118389, 0, -7.456672, 42.02, -12, -255.3)
+lean = Vector2(0.003, 0.014)
 
 [node name="bg_059" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(-8.363226, 0, -2.739894, 0, 8.8006, 0, 2.739894, 0, -8.363226, 79.42, -12, -278.93)
+lean = Vector2(0.0013, 0.0235)
 
 [node name="bg_060" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(-8.589159, 0, -1.431915, 0, 8.7077, 0, 1.431915, 0, -8.589159, 89.23, -12, -280.76)
 
 [node name="bg_061" parent="BackgroundHouses" instance=ExtResource("105_town")]
 transform = Transform3D(-0.000038, 0, -10.3089, 0, 10.3089, 0, 10.3089, 0, -0.000038, -36.42, -12, -307.5)
+lean = Vector2(0.0162, -0.0328)
 
 [node name="bg_062" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(-0.000032, 0, -8.7077, 0, 8.7077, 0, 8.7077, 0, -0.000032, -37.61, -12, -298)
+lean = Vector2(0.0118, 0.017)
 
 [node name="bg_063" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(0.288117, 0, -8.755161, 0, 8.7599, 0, 8.755161, 0, 0.288117, -38, -12, -282.23)
+lean = Vector2(-0.0062, -0.0283)
 
 [node name="bg_064" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(0.606543, 0, -8.738876, 0, 8.7599, 0, 8.738876, 0, 0.606543, -37.66, -12, -274.99)
+lean = Vector2(-0.0166, 0.0144)
 
 [node name="plot_071" parent="." instance=ExtResource("3_r7nyf")]
 transform = Transform3D(1.219369, 0, -11.05093, 0, 11.118, 0, 11.05093, 0, 1.219369, -35.7, -12, -265.93)
@@ -754,6 +816,7 @@ metadata/vacant = true
 
 [node name="bg_065" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(0.948095, 0, -8.655932, 0, 8.7077, 0, 8.655932, 0, 0.948095, -29.48, -12, -212.8)
+lean = Vector2(0.0338, -0.0059)
 
 [node name="plot_072" parent="." instance=ExtResource("4_hn17d")]
 transform = Transform3D(0.960789, 0, -9.196447, 0, 9.2465, 0, 9.196447, 0, 0.960789, -29.19, -12, -204.75)
@@ -763,6 +826,7 @@ metadata/vacant = true
 
 [node name="bg_066" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-0.285843, 0, -8.755235, 0, 8.7599, 0, 8.755235, 0, -0.285843, -24.98, -12, -149.69)
+lean = Vector2(0.0418, 0.0103)
 
 [node name="plot_073" parent="." instance=ExtResource("3_r7nyf")]
 transform = Transform3D(9.944478, 0, -4.971647, 0, 11.118, 0, 4.971647, 0, 9.944478, -8.74, -12, -122.48)
@@ -778,39 +842,51 @@ metadata/vacant = true
 
 [node name="bg_067" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(8.658103, 0, -1.331579, 0, 8.7599, 0, 1.331579, 0, 8.658103, 13.24, -12, -115.65)
+lean = Vector2(-0.0151, -0.0197)
 
 [node name="bg_068" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(-0.000032, 0, 8.8006, 0, 8.8006, 0, -8.8006, 0, -0.000032, -51.67, -12, -306)
+lean = Vector2(-0.028, -0.0143)
 
 [node name="bg_069" parent="BackgroundHouses" instance=ExtResource("105_town")]
 transform = Transform3D(-0.339139, 0, 10.30332, 0, 10.3089, 0, -10.30332, 0, -0.339139, -53.49, -12, -284.22)
+lean = Vector2(-0.0057, -0.039)
 
 [node name="bg_070" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-0.606607, 0, 8.738872, 0, 8.7599, 0, -8.738872, 0, -0.606607, -51.4, -12, -275.54)
+lean = Vector2(0.012, 0.001)
 
 [node name="bg_071" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(-0.99938, 0, 8.743672, 0, 8.8006, 0, -8.743672, 0, -0.99938, -44.73, -12, -222.67)
+lean = Vector2(0.0141, 0.0353)
 
 [node name="bg_072" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(-0.958274, 0, 8.748272, 0, 8.8006, 0, -8.748272, 0, -0.958274, -43.62, -12, -212.76)
+lean = Vector2(-0.0221, 0.0229)
 
 [node name="bg_073" parent="BackgroundHouses" instance=ExtResource("105_town")]
 transform = Transform3D(-1.071257, 0, 10.253089, 0, 10.3089, 0, -10.253089, 0, -1.071257, -44.52, -12, -203.15)
+lean = Vector2(0.0205, -0.0186)
 
 [node name="bg_074" parent="BackgroundHouses" instance=ExtResource("105_town")]
 transform = Transform3D(-2.270866, 0, 10.055674, 0, 10.3089, 0, -10.055674, 0, -2.270866, -38.88, -12, -136.48)
+lean = Vector2(-0.0208, -0.0184)
 
 [node name="bg_075" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-6.348328, 0, 6.036106, 0, 8.7599, 0, -6.036106, 0, -6.348328, -26.78, -12, -117.23)
+lean = Vector2(0.0236, 0.0168)
 
 [node name="bg_076" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-8.65798, 0, 1.332381, 0, 8.7599, 0, -1.332381, 0, -8.65798, 3.25, -12, -103.35)
+lean = Vector2(-0.0011, 0.0177)
 
 [node name="bg_077" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(-8.606387, 0, 1.324441, 0, 8.7077, 0, -1.324441, 0, -8.606387, 11.07, -12, -101.59)
+lean = Vector2(-0.0245, 0.0348)
 
 [node name="bg_078" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(8.613659, 0, -1.276288, 0, 8.7077, 0, 1.276288, 0, 8.613659, -28.13, -12, -294.72)
+lean = Vector2(-0.0043, -0.015)
 
 [node name="plot_075" parent="." instance=ExtResource("4_hn17d")]
 transform = Transform3D(9.097276, 0, -1.654487, 0, 9.2465, 0, 1.654487, 0, 9.097276, -20.1, -12, -292.85)
@@ -820,12 +896,15 @@ metadata/vacant = true
 
 [node name="bg_079" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(8.632612, 0, -1.711305, 0, 8.8006, 0, 1.711305, 0, 8.632612, -11.67, -12, -291.12)
+lean = Vector2(-0.0212, 0.0155)
 
 [node name="bg_080" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(8.565439, 0, -1.835511, 0, 8.7599, 0, 1.835511, 0, 8.565439, -3.21, -12, -289.57)
+lean = Vector2(0.0242, 0.0036)
 
 [node name="bg_081" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(8.753442, 0, -0.336297, 0, 8.7599, 0, 0.336297, 0, 8.753442, 4.57, -12, -288.65)
+lean = Vector2(-0.0005, -0.0187)
 
 [node name="plot_076" parent="." instance=ExtResource("6_5w0v8")]
 transform = Transform3D(-9.16532, 0, 1.513841, 0, 9.2895, 0, -1.513841, 0, -9.16532, -28.24, -12, -281.01)
@@ -841,51 +920,67 @@ metadata/vacant = true
 
 [node name="bg_082" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(-7.209901, 0, -5.046573, 0, 8.8006, 0, 5.046573, 0, -7.209901, 25.92, -12, -283.31)
+lean = Vector2(0.0138, -0.0236)
 
 [node name="bg_083" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(-8.774664, 0, -0.675157, 0, 8.8006, 0, 0.675157, 0, -8.774664, 81.56, -12, -150.2)
+lean = Vector2(0.0117, 0.0202)
 
 [node name="bg_084" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(-8.702875, 0, -0.289849, 0, 8.7077, 0, 0.289849, 0, -8.702875, 57.83, -12, -148.2)
+lean = Vector2(-0.0146, -0.0158)
 
 [node name="bg_085" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(-8.795182, 0, -0.308773, 0, 8.8006, 0, 0.308773, 0, -8.795182, 36.83, -12, -148.21)
+lean = Vector2(-0.0117, 0.0415)
 
 [node name="bg_086" parent="BackgroundHouses" instance=ExtResource("106_town")]
 transform = Transform3D(-10.831937, 0, 0.60823, 0, 10.849, 0, -0.60823, 0, -10.831937, -4.19, -12, -147.55)
+lean = Vector2(0.0171, 0.0069)
 
 [node name="bg_087" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-8.740484, 0, 0.582914, 0, 8.7599, 0, -0.582914, 0, -8.740484, -14.76, -12, -148.85)
+lean = Vector2(-0.0016, -0.041)
 
 [node name="bg_088" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(8.774659, 0, 0.675222, 0, 8.8006, 0, -0.675222, 0, 8.774659, 84.02, -12, -163.77)
+lean = Vector2(0.0186, -0.0109)
 
 [node name="bg_089" parent="BackgroundHouses" instance=ExtResource("105_town")]
 transform = Transform3D(10.287331, 0, 0.666521, 0, 10.3089, 0, -0.666521, 0, 10.287331, 74, -12, -164.97)
+lean = Vector2(0.0159, 0.0209)
 
 [node name="bg_090" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(8.699613, 0, 0.375186, 0, 8.7077, 0, -0.375186, 0, 8.699613, 58.76, -12, -163.02)
+lean = Vector2(0.001, -0.032)
 
 [node name="bg_091" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(8.754867, 0, 0.296904, 0, 8.7599, 0, -0.296904, 0, 8.754867, 50.85, -12, -162.2)
+lean = Vector2(-0.0355, 0.0047)
 
 [node name="bg_092" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-7.856424, 0, 3.874591, 0, 8.7599, 0, -3.874591, 0, -7.856424, 113.51, -12.037791, -131.49)
+lean = Vector2(-0.0192, -0.0073)
 
 [node name="bg_093" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(-8.784609, 0, -0.53029, 0, 8.8006, 0, 0.53029, 0, -8.784609, 86.66, -12, -125.55)
+lean = Vector2(0.0245, -0.0127)
 
 [node name="bg_094" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-8.759599, 0, -0.072642, 0, 8.7599, 0, 0.072642, 0, -8.759599, 56.84, -12, -124.46)
+lean = Vector2(-0.0162, 0.0223)
 
 [node name="bg_095" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-8.759584, 0, 0.074394, 0, 8.7599, 0, -0.074394, 0, -8.759584, 39.73, -12, -124.44)
+lean = Vector2(-0.0057, 0.035)
 
 [node name="bg_096" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(-8.706413, 0, 0.149701, 0, 8.7077, 0, -0.149701, 0, -8.706413, 31.67, -12, -124)
+lean = Vector2(-0.0238, 0.0183)
 
 [node name="bg_097" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(-0.574565, 0, 8.781824, 0, 8.8006, 0, -8.781824, 0, -0.574565, 105.76, -12, -143.05)
+lean = Vector2(-0.0165, 0.0391)
 
 [node name="plot_078" parent="." instance=ExtResource("3_r7nyf")]
 transform = Transform3D(11.073996, 0, 0.988196, 0, 11.118, 0, -0.988196, 0, 11.073996, 88.07, -12, -139.88)
@@ -895,12 +990,15 @@ metadata/vacant = true
 
 [node name="bg_098" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(8.758679, 0, 0.146284, 0, 8.7599, 0, -0.146284, 0, 8.758679, 58.18, -12, -137.65)
+lean = Vector2(0.0248, 0.0129)
 
 [node name="bg_099" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(8.707385, 0, -0.074015, 0, 8.7077, 0, 0.074015, 0, 8.707385, 37.85, -12, -138.18)
+lean = Vector2(0.0221, 0.0135)
 
 [node name="bg_100" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(8.70174, 0, -0.322111, 0, 8.7077, 0, 0.322111, 0, 8.70174, 33.75, -12, -114.56)
+lean = Vector2(-0.0044, 0.0235)
 
 [node name="plot_079" parent="." instance=ExtResource("4_hn17d")]
 transform = Transform3D(9.240509, 0, -0.332802, 0, 9.2465, 0, 0.332802, 0, 9.240509, 41.72, -12, -113.72)
@@ -910,12 +1008,15 @@ metadata/vacant = true
 
 [node name="bg_101" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(8.795454, 0, -0.300922, 0, 8.8006, 0, 0.300922, 0, 8.795454, 52.2, -12, -113.19)
+lean = Vector2(-0.0115, 0.0143)
 
 [node name="bg_102" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(8.759521, 0, -0.081466, 0, 8.7599, 0, 0.081466, 0, 8.759521, 69.03, -12, -112.91)
+lean = Vector2(-0.0205, -0.0153)
 
 [node name="bg_103" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(8.699909, 0, 1.023442, 0, 8.7599, 0, -1.023442, 0, 8.699909, 85.66, -12, -113.89)
+lean = Vector2(-0.0184, 0.0188)
 
 [node name="plot_080" parent="." instance=ExtResource("2_ksg8m")]
 transform = Transform3D(-9.185112, 0, 0.339937, 0, 9.1914, 0, -0.339937, 0, -9.185112, 23.23, -12, -100.66)
@@ -925,6 +1026,7 @@ metadata/vacant = true
 
 [node name="bg_104" parent="BackgroundHouses" instance=ExtResource("106_town")]
 transform = Transform3D(-10.841578, 0, 0.401242, 0, 10.849, 0, -0.401242, 0, -10.841578, 33.71, -12, -99.78)
+lean = Vector2(-0.0007, -0.0166)
 
 [node name="plot_081" parent="." instance=ExtResource("8_wp87s")]
 transform = Transform3D(-11.445354, 0, 0.381187, 0, 11.4517, 0, -0.381187, 0, -11.445354, 61.22, -12, -98.82)
@@ -934,15 +1036,19 @@ metadata/vacant = true
 
 [node name="bg_105" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-8.757914, 0, -0.186507, 0, 8.7599, 0, 0.186507, 0, -8.757914, 71.11, -12, -99.74)
+lean = Vector2(-0.0092, 0.0337)
 
 [node name="bg_106" parent="BackgroundHouses" instance=ExtResource("104_town")]
 transform = Transform3D(-10.618985, 0, -1.249119, 0, 10.6922, 0, 1.249119, 0, -10.618985, 82.9, -12, -98.78)
+lean = Vector2(-0.0095, -0.0158)
 
 [node name="bg_107" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(-0.506667, 0, -8.786003, 0, 8.8006, 0, 8.786003, 0, -0.506667, 71.77, -12, -148.14)
+lean = Vector2(0.0, 0.0338)
 
 [node name="bg_108" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-0.830099, 0, -8.720481, 0, 8.7599, 0, 8.720481, 0, -0.830099, 13.37, -12, -161.93)
+lean = Vector2(0.0267, -0.0014)
 
 [node name="plot_082" parent="." instance=ExtResource("2_ksg8m")]
 transform = Transform3D(-1.608476, 0, -9.049566, 0, 9.1914, 0, 9.049566, 0, -1.608476, 102.13, -12, -125.15)
@@ -952,18 +1058,23 @@ metadata/vacant = true
 
 [node name="bg_109" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(-1.446419, 0, -8.680923, 0, 8.8006, 0, 8.680923, 0, -1.446419, 99.84, -12, -115.98)
+lean = Vector2(0.0069, 0.0154)
 
 [node name="bg_110" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(8.758041, 0, -0.180441, 0, 8.7599, 0, 0.180441, 0, 8.758041, 184.14, -12, -262.77)
+lean = Vector2(0.0197, 0.0283)
 
 [node name="bg_111" parent="BackgroundHouses" instance=ExtResource("104_town")]
 transform = Transform3D(10.669062, 0, -0.703039, 0, 10.6922, 0, 0.703039, 0, 10.669062, 193.54, -12, -263.92)
+lean = Vector2(-0.0029, 0.0297)
 
 [node name="bg_112" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(-8.8006, 0, -0.000065, 0, 8.8006, 0, 0.000065, 0, -8.8006, 127.5, -12, -249.33)
+lean = Vector2(-0.0246, 0.0071)
 
 [node name="bg_113" parent="BackgroundHouses" instance=ExtResource("106_town")]
 transform = Transform3D(-10.849, 0, -0.00008, 0, 10.849, 0, 0.00008, 0, -10.849, 172, -12, -248.12)
+lean = Vector2(0.0051, -0.0173)
 
 [node name="plot_083" parent="." instance=ExtResource("6_5w0v8")]
 transform = Transform3D(-9.28753, 0, 0.191282, 0, 9.2895, 0, -0.191282, 0, -9.28753, 182.72, -12, -249.89)
@@ -973,18 +1084,23 @@ metadata/vacant = true
 
 [node name="bg_114" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-8.751993, 0, 0.372119, 0, 8.7599, 0, -0.372119, 0, -8.751993, 191.2, -12, -248.84)
+lean = Vector2(0.0137, -0.0083)
 
 [node name="bg_115" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(0.149755, 0, 8.75862, 0, 8.7599, 0, -8.75862, 0, 0.149755, 143.22, -12, -307.12)
+lean = Vector2(0.0136, 0.0008)
 
 [node name="bg_116" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(0.472773, 0, 8.747133, 0, 8.7599, 0, -8.747133, 0, 0.472773, 143.7, -12, -321.36)
+lean = Vector2(0.0096, -0.0085)
 
 [node name="bg_117" parent="BackgroundHouses" instance=ExtResource("105_town")]
 transform = Transform3D(0.761097, 0, 10.280766, 0, 10.3089, 0, -10.280766, 0, 0.761097, 142.52, -12, -330.11)
+lean = Vector2(-0.0115, -0.0294)
 
 [node name="bg_118" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(-0.000032, 0, -8.8006, 0, 8.8006, 0, 8.8006, 0, -0.000032, 156.67, -12, -289.5)
+lean = Vector2(-0.0197, 0.02)
 
 [node name="plot_084" parent="." instance=ExtResource("1_6mkxx")]
 transform = Transform3D(-0.000041, 0, -11.2862, 0, 11.2862, 0, 11.2862, 0, -0.000041, 158.35, -12, -300)
@@ -994,9 +1110,11 @@ metadata/vacant = true
 
 [node name="bg_119" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(-0.150515, 0, -8.799313, 0, 8.8006, 0, 8.799313, 0, -0.150515, 156.79, -12, -310.88)
+lean = Vector2(-0.0443, -0.0009)
 
 [node name="bg_120" parent="BackgroundHouses" instance=ExtResource("104_town")]
 transform = Transform3D(-0.577137, 0, -10.676612, 0, 10.6922, 0, 10.676612, 0, -0.577137, 158.91, -12, -321.54)
+lean = Vector2(-0.0369, -0.0001)
 
 [node name="plot_085" parent="." instance=ExtResource("4_hn17d")]
 transform = Transform3D(-0.682728, 0, -9.22126, 0, 9.2465, 0, 9.22126, 0, -0.682728, 158.04, -12, -330.96)
@@ -1006,9 +1124,11 @@ metadata/vacant = true
 
 [node name="bg_121" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-0.000032, 0, 8.7599, 0, 8.7599, 0, -8.7599, 0, -0.000032, 171.6, -12, -278.16)
+lean = Vector2(-0.0059, -0.0167)
 
 [node name="bg_122" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-0.000032, 0, 8.7599, 0, 8.7599, 0, -8.7599, 0, -0.000032, 171.74, -12, -284.97)
+lean = Vector2(0.0134, 0.0136)
 
 [node name="plot_086" parent="." instance=ExtResource("8_wp87s")]
 transform = Transform3D(-0.000042, 0, 11.4517, 0, 11.4517, 0, -11.4517, 0, -0.000042, 171.54, -12, -294.15)
@@ -1018,15 +1138,19 @@ metadata/vacant = true
 
 [node name="bg_123" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-0.000032, 0, 8.7599, 0, 8.7599, 0, -8.7599, 0, -0.000032, 171.54, -12, -303.33)
+lean = Vector2(-0.0178, 0.0027)
 
 [node name="bg_124" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(0.149755, 0, 8.75862, 0, 8.7599, 0, -8.75862, 0, 0.149755, 171.64, -12, -309.93)
+lean = Vector2(0.0179, -0.002)
 
 [node name="bg_125" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(0.642882, 0, 8.683936, 0, 8.7077, 0, -8.683936, 0, 0.642882, 171.81, -12, -328.01)
+lean = Vector2(-0.0153, -0.0122)
 
 [node name="bg_126" parent="BackgroundHouses" instance=ExtResource("105_town")]
 transform = Transform3D(-0.000038, 0, -10.3089, 0, 10.3089, 0, 10.3089, 0, -0.000038, 186.33, -12, -275)
+lean = Vector2(0.0243, 0.0137)
 
 [node name="plot_087" parent="." instance=ExtResource("4_hn17d")]
 transform = Transform3D(-0.000034, 0, -9.2465, 0, 9.2465, 0, 9.2465, 0, -0.000034, 184.59, -12, -283.5)
@@ -1036,27 +1160,35 @@ metadata/vacant = true
 
 [node name="bg_127" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-0.000032, 0, -8.7599, 0, 8.7599, 0, 8.7599, 0, -0.000032, 184.59, -12, -290.5)
+lean = Vector2(-0.0045, -0.0155)
 
 [node name="bg_128" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(-0.000032, 0, -8.8006, 0, 8.8006, 0, 8.8006, 0, -0.000032, 184.42, -12, -299)
+lean = Vector2(-0.0083, -0.0412)
 
 [node name="bg_129" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(-0.475034, 0, -8.78777, 0, 8.8006, 0, 8.78777, 0, -0.475034, 184.94, -12, -320.64)
+lean = Vector2(-0.0255, -0.0013)
 
 [node name="bg_130" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(-0.642945, 0, -8.683931, 0, 8.7077, 0, 8.683931, 0, -0.642945, 186.27, -12, -329.94)
+lean = Vector2(-0.0172, 0.0077)
 
 [node name="bg_131" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(0.205003, 0, 8.798212, 0, 8.8006, 0, -8.798212, 0, 0.205003, 199.24, -12, -274.14)
+lean = Vector2(0.0066, 0.0203)
 
 [node name="bg_132" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(0.138415, 0, 8.7066, 0, 8.7077, 0, -8.7066, 0, 0.138415, 198.72, -12, -283.6)
+lean = Vector2(0.0256, 0.0064)
 
 [node name="bg_133" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(-0.000032, 0, 8.7077, 0, 8.7077, 0, -8.7077, 0, -0.000032, 198.86, -12, -302.49)
+lean = Vector2(0.0048, 0.0254)
 
 [node name="bg_134" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(0.152382, 0, 8.758575, 0, 8.7599, 0, -8.758575, 0, 0.152382, 199.53, -12, -310.6)
+lean = Vector2(-0.0013, 0.015)
 
 [node name="plot_088" parent="." instance=ExtResource("4_hn17d")]
 transform = Transform3D(0.336464, 0, 9.240376, 0, 9.2465, 0, -9.240376, 0, 0.336464, 199.78, -12, -317.72)
@@ -1066,6 +1198,7 @@ metadata/vacant = true
 
 [node name="bg_135" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(0.698266, 0, 8.732026, 0, 8.7599, 0, -8.732026, 0, 0.698266, 200.19, -12, -325)
+lean = Vector2(0.0138, 0.0013)
 
 [node name="plot_089" parent="." instance=ExtResource("2_ksg8m")]
 transform = Transform3D(-0.213255, 0, -9.188926, 0, 9.1914, 0, 9.188926, 0, -0.213255, 212.85, -12, -276.32)
@@ -1075,9 +1208,11 @@ metadata/vacant = true
 
 [node name="bg_136" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-0.070987, 0, -8.759612, 0, 8.7599, 0, 8.759612, 0, -0.070987, 212.89, -12, -294.93)
+lean = Vector2(-0.0191, 0.0093)
 
 [node name="bg_137" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(-0.316052, 0, -8.701962, 0, 8.7077, 0, 8.701962, 0, -0.316052, 213.44, -12, -315.72)
+lean = Vector2(0.0127, 0.0153)
 
 [node name="plot_090" parent="." instance=ExtResource("6_5w0v8")]
 transform = Transform3D(-0.74055, 0, -9.259935, 0, 9.2895, 0, 9.259935, 0, -0.74055, 213.28, -12, -325.45)
@@ -1087,9 +1222,11 @@ metadata/vacant = true
 
 [node name="bg_138" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(8.685576, 0, 0.620333, 0, 8.7077, 0, -0.620333, 0, 8.685576, 162.96, -12.074309, -349.94)
+lean = Vector2(-0.0197, 0.0017)
 
 [node name="bg_139" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(8.754318, 0, 0.312662, 0, 8.7599, 0, -0.312662, 0, 8.754318, 171.22, -12, -349.9)
+lean = Vector2(-0.0036, 0.0283)
 
 [node name="plot_091" parent="." instance=ExtResource("2_ksg8m")]
 transform = Transform3D(9.1914, 0, 0, 0, 9.1914, 0, 0, 0, 9.1914, 179.45, -12, -350.79)
@@ -1099,24 +1236,23 @@ metadata/vacant = true
 
 [node name="bg_140" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(8.702152, 0, -0.310799, 0, 8.7077, 0, 0.310799, 0, 8.702152, 188.7, -12, -350.46)
+lean = Vector2(-0.0135, 0.0182)
 
 [node name="bg_141" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-8.754321, 0, -0.312598, 0, 8.7599, 0, 0.312598, 0, -8.754321, 173.19, -12, -336.79)
+lean = Vector2(0.0297, -0.0123)
 
 [node name="bg_142" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-7.974846, 0, 3.624595, 0, 8.7599, 0, -3.624595, 0, -7.974846, 222.26, -12, -328.28)
+lean = Vector2(-0.0267, -0.0115)
 
 [node name="bg_143" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-0.546295, 0, -8.742849, 0, 8.7599, 0, 8.742849, 0, -0.546295, 236.07, -12, -304.1)
+lean = Vector2(0.0148, -0.0147)
 
 [node name="bg_144" parent="BackgroundHouses" instance=ExtResource("101_town")]
-transform = Transform3D(-2.782603, 0, -8.349113, 0, 8.8006, 0, 8.349113, 0, -2.782603, 232.29, -12, -282.82)
-
-[node name="bg_145" parent="BackgroundHouses" instance=ExtResource("101_town")]
-transform = Transform3D(-5.280378, 0, -7.040466, 0, 8.8006, 0, 7.040466, 0, -5.280378, 208.25, -12, -244.46)
-
-[node name="bg_146" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(-0.56641, 0, -8.782354, 0, 8.8006, 0, 8.782354, 0, -0.56641, 159.96, -12, -202.04)
+lean = Vector2(0.0153, -0.0168)
 
 [node name="plot_092" parent="." instance=ExtResource("4_hn17d")]
 transform = Transform3D(-0.000034, 0, 9.2465, 0, 9.2465, 0, -9.2465, 0, -0.000034, 223.41, -12, -319.5)
@@ -1130,35 +1266,44 @@ metadata/building_design = "b"
 metadata/residential_plot = "plot_093"
 metadata/vacant = true
 
-[node name="bg_147" parent="BackgroundHouses" instance=ExtResource("107_town")]
+[node name="bg_145" parent="BackgroundHouses" instance=ExtResource("107_town")]
 transform = Transform3D(5.322726, 0, -7.03912, 0, 8.825, 0, 7.03912, 0, 5.322726, 143.18, -12, -236.36)
 
-[node name="bg_148" parent="BackgroundHouses" instance=ExtResource("104_town")]
+[node name="bg_146" parent="BackgroundHouses" instance=ExtResource("104_town")]
 transform = Transform3D(3.656929, 0, 10.047388, 0, 10.6922, 0, -10.047388, 0, 3.656929, 158.87, -12, -237.25)
+lean = Vector2(-0.0263, -0.005)
+
+[node name="bg_147" parent="BackgroundHouses" instance=ExtResource("101_town")]
+transform = Transform3D(-4.224666, 0, 7.720282, 0, 8.8006, 0, -7.720282, 0, -4.224666, 138.12, -11.999398, -118.59)
+lean = Vector2(0.0023, -0.0326)
+
+[node name="bg_148" parent="BackgroundHouses" instance=ExtResource("105_town")]
+transform = Transform3D(-9.945544, 0, 2.712855, 0, 10.3089, 0, -2.712855, 0, -9.945544, -82.71, -11.977474, -271.08)
+lean = Vector2(-0.0344, -0.0156)
 
 [node name="bg_149" parent="BackgroundHouses" instance=ExtResource("101_town")]
-transform = Transform3D(-4.224666, 0, 7.720282, 0, 8.8006, 0, -7.720282, 0, -4.224666, 138.12, -11.999398, -118.59)
+transform = Transform3D(6.916098, 0, 5.442256, 0, 8.8006, 0, -5.442256, 0, 6.916098, 413.84, -10.847389, -47.85)
+lean = Vector2(0.0133, 0.0094)
 
-[node name="bg_150" parent="BackgroundHouses" instance=ExtResource("105_town")]
-transform = Transform3D(-9.945544, 0, 2.712855, 0, 10.3089, 0, -2.712855, 0, -9.945544, -82.71, -11.977474, -271.08)
+[node name="bg_150" parent="BackgroundHouses" instance=ExtResource("101_town")]
+transform = Transform3D(8.088999, 0, 3.466793, 0, 8.8006, 0, -3.466793, 0, 8.088999, 447.18, -11.074117, -66.75)
+lean = Vector2(0.0258, -0.0183)
 
 [node name="bg_151" parent="BackgroundHouses" instance=ExtResource("101_town")]
-transform = Transform3D(6.916098, 0, 5.442256, 0, 8.8006, 0, -5.442256, 0, 6.916098, 413.84, -10.847389, -47.85)
+transform = Transform3D(-8.26987, 0, -3.009952, 0, 8.8006, 0, 3.009952, 0, -8.26987, 263.12, -11.997914, -304.82)
+lean = Vector2(-0.011, -0.0082)
 
-[node name="bg_152" parent="BackgroundHouses" instance=ExtResource("101_town")]
-transform = Transform3D(8.088999, 0, 3.466793, 0, 8.8006, 0, -3.466793, 0, 8.088999, 447.18, -11.074117, -66.75)
+[node name="bg_152" parent="BackgroundHouses" instance=ExtResource("100_town")]
+transform = Transform3D(-8.498322, 0, 2.124707, 0, 8.7599, 0, -2.124707, 0, -8.498322, 232.26, -12.072885, -72.62)
+lean = Vector2(-0.0262, 0.0138)
 
 [node name="bg_153" parent="BackgroundHouses" instance=ExtResource("101_town")]
-transform = Transform3D(-8.26987, 0, -3.009952, 0, 8.8006, 0, 3.009952, 0, -8.26987, 263.12, -11.997914, -304.82)
-
-[node name="bg_154" parent="BackgroundHouses" instance=ExtResource("100_town")]
-transform = Transform3D(-8.498322, 0, 2.124707, 0, 8.7599, 0, -2.124707, 0, -8.498322, 232.26, -12.072885, -72.62)
-
-[node name="bg_155" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(8.8006, 0, 0, 0, 8.8006, 0, 0, 0, 8.8006, -84.46, -11.999727, -167.27)
+lean = Vector2(-0.0004, 0.0434)
 
-[node name="bg_156" parent="BackgroundHouses" instance=ExtResource("103_town")]
+[node name="bg_154" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(0.866688, 0, 8.664461, 0, 8.7077, 0, -8.664461, 0, 0.866688, -87.09, -11.975833, -229.25)
+lean = Vector2(0.0374, -0.0061)
 
 [node name="plot_094" parent="." instance=ExtResource("4_hn17d")]
 transform = Transform3D(-4.134797, 0, -8.270503, 0, 9.2465, 0, 8.270503, 0, -4.134797, 270.07, -11.996516, -319.8)
@@ -1166,77 +1311,101 @@ metadata/building_design = "b"
 metadata/residential_plot = "plot_094"
 metadata/vacant = true
 
-[node name="bg_157" parent="BackgroundHouses" instance=ExtResource("101_town")]
+[node name="bg_155" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(6.222953, 0, 6.222975, 0, 8.8006, 0, -6.222975, 0, 6.222953, 239.36, -12, -322.98)
+lean = Vector2(-0.0202, -0.0342)
 
-[node name="bg_158" parent="BackgroundHouses" instance=ExtResource("100_town")]
+[node name="bg_156" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(5.024695, 0, -7.175534, 0, 8.7599, 0, 7.175534, 0, 5.024695, 161.45, -11.998052, -135.75)
+lean = Vector2(-0.002, 0.0269)
 
-[node name="bg_159" parent="BackgroundHouses" instance=ExtResource("100_town")]
+[node name="bg_157" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-6.194219, 0, -6.194151, 0, 8.7599, 0, 6.194151, 0, -6.194219, -199.25, -12.065858, -172.45)
+lean = Vector2(-0.0317, -0.0064)
 
-[node name="bg_160" parent="BackgroundHouses" instance=ExtResource("101_town")]
+[node name="bg_158" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(-8.171197, 0, -3.268349, 0, 8.8006, 0, 3.268349, 0, -8.171197, 438.25, -11.589386, -44.3)
+lean = Vector2(0.0242, 0.0102)
 
-[node name="bg_161" parent="BackgroundHouses" instance=ExtResource("101_town")]
+[node name="bg_159" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(3.936131, 0, -7.871304, 0, 8.8006, 0, 7.871304, 0, 3.936131, 74.61, -12, -90.38)
+lean = Vector2(0.0155, -0.0101)
+
+[node name="bg_160" parent="BackgroundHouses" instance=ExtResource("100_town")]
+transform = Transform3D(-5.171487, 0, 7.070472, 0, 8.7599, 0, -7.070472, 0, -5.171487, 144.59, -11.999254, -111.45)
+lean = Vector2(-0.002, 0.0126)
+
+[node name="bg_161" parent="BackgroundHouses" instance=ExtResource("100_town")]
+transform = Transform3D(-5.700717, 0, -6.651141, 0, 8.7599, 0, 6.651141, 0, -5.700717, -229.77, -11.975481, -162.17)
+lean = Vector2(0.0015, 0.0168)
 
 [node name="bg_162" parent="BackgroundHouses" instance=ExtResource("100_town")]
-transform = Transform3D(-5.171487, 0, 7.070472, 0, 8.7599, 0, -7.070472, 0, -5.171487, 144.59, -11.999254, -111.45)
+transform = Transform3D(-5.377785, 0, -6.914859, 0, 8.7599, 0, 6.914859, 0, -5.377785, -170.7, -12.204274, -185.78)
+lean = Vector2(-0.004, 0.024)
 
-[node name="bg_163" parent="BackgroundHouses" instance=ExtResource("100_town")]
-transform = Transform3D(-5.700717, 0, -6.651141, 0, 8.7599, 0, 6.651141, 0, -5.700717, -229.77, -11.975481, -162.17)
+[node name="bg_163" parent="BackgroundHouses" instance=ExtResource("101_town")]
+transform = Transform3D(8.8006, 0, 0, 0, 8.8006, 0, 0, 0, 8.8006, -89.91, -11.974447, -245.65)
+lean = Vector2(-0.03, 0.0224)
 
 [node name="bg_164" parent="BackgroundHouses" instance=ExtResource("100_town")]
-transform = Transform3D(-5.377785, 0, -6.914859, 0, 8.7599, 0, 6.914859, 0, -5.377785, -170.7, -12.204274, -185.78)
-
-[node name="bg_165" parent="BackgroundHouses" instance=ExtResource("101_town")]
-transform = Transform3D(8.8006, 0, 0, 0, 8.8006, 0, 0, 0, 8.8006, -89.91, -11.974447, -245.65)
-
-[node name="bg_166" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(8.422853, 0, 2.406532, 0, 8.7599, 0, -2.406532, 0, 8.422853, -75.84, -11.980138, -260.34)
+lean = Vector2(0.0104, 0.0179)
 
-[node name="bg_167" parent="BackgroundHouses" instance=ExtResource("100_town")]
+[node name="bg_165" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(4.625124, 0, -7.43936, 0, 8.7599, 0, 7.43936, 0, 4.625124, 153.87, -11.997952, -123.51)
+lean = Vector2(0.0006, -0.0284)
 
-[node name="bg_168" parent="BackgroundHouses" instance=ExtResource("103_town")]
+[node name="bg_166" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(2.502469, 0, 8.340365, 0, 8.7077, 0, -8.340365, 0, 2.502469, -91.49, -11.972654, -257.66)
+lean = Vector2(0.006, -0.0364)
 
-[node name="bg_169" parent="BackgroundHouses" instance=ExtResource("101_town")]
+[node name="bg_167" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(-8.8006, 0, 0.000065, 0, 8.8006, 0, -0.000065, 0, -8.8006, -72.82, -11.999813, -167.15)
+lean = Vector2(0.0131, 0.0341)
 
-[node name="bg_170" parent="BackgroundHouses" instance=ExtResource("100_town")]
+[node name="bg_168" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(2.770489, 0, -8.310249, 0, 8.7599, 0, 8.310249, 0, 2.770489, 270.65, -11.997692, -309.49)
+lean = Vector2(-0.0168, -0.0038)
+
+[node name="bg_169" parent="BackgroundHouses" instance=ExtResource("100_town")]
+transform = Transform3D(-7.128004, 0, 5.091896, 0, 8.7599, 0, -5.091896, 0, -7.128004, 272.39, -11.996232, -328.88)
+lean = Vector2(-0.0019, 0.015)
+
+[node name="bg_170" parent="BackgroundHouses" instance=ExtResource("101_town")]
+transform = Transform3D(8.500725, 0, -2.277768, 0, 8.8006, 0, 2.277768, 0, 8.500725, 181.17, -11.997514, -185.72)
+lean = Vector2(0.0055, -0.0303)
 
 [node name="bg_171" parent="BackgroundHouses" instance=ExtResource("100_town")]
-transform = Transform3D(-7.128004, 0, 5.091896, 0, 8.7599, 0, -5.091896, 0, -7.128004, 272.39, -11.996232, -328.88)
+transform = Transform3D(3.917928, 0, -7.834902, 0, 8.7599, 0, 7.834902, 0, 3.917928, 79.96, -12, -83.26)
+lean = Vector2(-0.0371, 0.0186)
 
 [node name="bg_172" parent="BackgroundHouses" instance=ExtResource("101_town")]
-transform = Transform3D(8.500725, 0, -2.277768, 0, 8.8006, 0, 2.277768, 0, 8.500725, 181.17, -11.997514, -185.72)
+transform = Transform3D(-8.712155, 0, -1.244554, 0, 8.8006, 0, 1.244554, 0, -8.712155, -75.9, -11.999815, -157.92)
+lean = Vector2(-0.024, -0.0089)
 
 [node name="bg_173" parent="BackgroundHouses" instance=ExtResource("100_town")]
-transform = Transform3D(3.917928, 0, -7.834902, 0, 8.7599, 0, 7.834902, 0, 3.917928, 79.96, -12, -83.26)
+transform = Transform3D(8.133384, 0, 3.253293, 0, 8.7599, 0, -3.253293, 0, 8.133384, 437.44, -10.859915, -62.54)
+lean = Vector2(0.0071, 0.0166)
 
 [node name="bg_174" parent="BackgroundHouses" instance=ExtResource("101_town")]
-transform = Transform3D(-8.712155, 0, -1.244554, 0, 8.8006, 0, 1.244554, 0, -8.712155, -75.9, -11.999815, -157.92)
-
-[node name="bg_175" parent="BackgroundHouses" instance=ExtResource("100_town")]
-transform = Transform3D(8.133384, 0, 3.253293, 0, 8.7599, 0, -3.253293, 0, 8.133384, 437.44, -10.859915, -62.54)
-
-[node name="bg_176" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(-5.433978, 0, -6.922604, 0, 8.8006, 0, 6.922604, 0, -5.433978, 168.81, -11.997893, -130.91)
+lean = Vector2(-0.0109, 0.0428)
 
-[node name="bg_177" parent="BackgroundHouses" instance=ExtResource("101_town")]
+[node name="bg_175" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(6.222953, 0, 6.222975, 0, 8.8006, 0, -6.222975, 0, 6.222953, -174.95, -12.207594, -177.55)
+lean = Vector2(-0.0237, -0.0064)
+
+[node name="bg_176" parent="BackgroundHouses" instance=ExtResource("100_town")]
+transform = Transform3D(-5.255958, 0, -7.007907, 0, 8.7599, 0, 7.007907, 0, -5.255958, -211.39, -12.481924, -142.55)
+lean = Vector2(0.0038, -0.0367)
+
+[node name="bg_177" parent="BackgroundHouses" instance=ExtResource("100_town")]
+transform = Transform3D(-0.000032, 0, 8.7599, 0, 8.7599, 0, -8.7599, 0, -0.000032, -89.58, -11.974519, -238.17)
+lean = Vector2(0.0293, 0.0248)
 
 [node name="bg_178" parent="BackgroundHouses" instance=ExtResource("100_town")]
-transform = Transform3D(-5.255958, 0, -7.007907, 0, 8.7599, 0, 7.007907, 0, -5.255958, -211.39, -12.481924, -142.55)
-
-[node name="bg_179" parent="BackgroundHouses" instance=ExtResource("100_town")]
-transform = Transform3D(-0.000032, 0, 8.7599, 0, 8.7599, 0, -8.7599, 0, -0.000032, -89.58, -11.974519, -238.17)
-
-[node name="bg_180" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-0.000032, 0, -8.7599, 0, 8.7599, 0, 8.7599, 0, -0.000032, -100.68, -11.987121, -155.28)
+lean = Vector2(-0.0026, 0.0271)
 
 [node name="plot_095" parent="." instance=ExtResource("3_r7nyf")]
 transform = Transform3D(0.968998, 0, -11.075693, 0, 11.118, 0, 11.075693, 0, 0.968998, 129.9, -12, -223.99)
@@ -1250,20 +1419,25 @@ metadata/building_design = "g"
 metadata/residential_plot = "plot_096"
 metadata/vacant = true
 
-[node name="bg_181" parent="BackgroundHouses" instance=ExtResource("103_town")]
+[node name="bg_179" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(6.670485, 0, 5.597202, 0, 8.7077, 0, -5.597202, 0, 6.670485, 162.75, -12, -224.23)
+lean = Vector2(-0.0164, 0.0205)
 
-[node name="bg_182" parent="BackgroundHouses" instance=ExtResource("101_town")]
+[node name="bg_180" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(5.047817, 0, 7.209029, 0, 8.8006, 0, -7.209029, 0, 5.047817, 35.87, -12, -211.96)
+lean = Vector2(-0.0048, -0.0139)
 
-[node name="bg_183" parent="BackgroundHouses" instance=ExtResource("102_town")]
+[node name="bg_181" parent="BackgroundHouses" instance=ExtResource("102_town")]
 transform = Transform3D(9.546049, 0, -4.451396, 0, 10.5329, 0, 4.451396, 0, 9.546049, 26.08, -12, -197.47)
+lean = Vector2(-0.0143, 0.0074)
 
-[node name="bg_184" parent="BackgroundHouses" instance=ExtResource("102_town")]
+[node name="bg_182" parent="BackgroundHouses" instance=ExtResource("102_town")]
 transform = Transform3D(10.492819, 0, -0.918003, 0, 10.5329, 0, 0.918003, 0, 10.492819, 40.81, -12, -162.53)
+lean = Vector2(-0.0107, 0.007)
 
-[node name="bg_185" parent="BackgroundHouses" instance=ExtResource("103_town")]
+[node name="bg_183" parent="BackgroundHouses" instance=ExtResource("103_town")]
 transform = Transform3D(-8.7077, 0, 0, 0, 8.7077, 0, 0, 0, -8.7077, 26.75, -12, -147.35)
+lean = Vector2(0.017, 0.0106)
 
 [node name="plot_097" parent="." instance=ExtResource("6_5w0v8")]
 transform = Transform3D(7.11617, 0, -5.971176, 0, 9.2895, 0, 5.971176, 0, 7.11617, 26.64, -12, -161.21)
@@ -1271,17 +1445,21 @@ metadata/building_design = "c"
 metadata/residential_plot = "plot_097"
 metadata/vacant = true
 
-[node name="bg_186" parent="BackgroundHouses" instance=ExtResource("102_town")]
+[node name="bg_184" parent="BackgroundHouses" instance=ExtResource("102_town")]
 transform = Transform3D(-10.5329, 0, 0, 0, 10.5329, 0, 0, 0, -10.5329, 78.22, -12, -176.66)
+lean = Vector2(-0.0336, -0.0116)
+
+[node name="bg_185" parent="BackgroundHouses" instance=ExtResource("102_town")]
+transform = Transform3D(10.492819, 0, -0.918003, 0, 10.5329, 0, 0.918003, 0, 10.492819, 23.34, -12, -115.27)
+lean = Vector2(0.0351, 0.0024)
+
+[node name="bg_186" parent="BackgroundHouses" instance=ExtResource("102_town")]
+transform = Transform3D(0.918003, 0, -10.492819, 0, 10.5329, 0, 10.492819, 0, 0.918003, -26.35, -12, -192.67)
+lean = Vector2(0.0253, 0.0064)
 
 [node name="bg_187" parent="BackgroundHouses" instance=ExtResource("102_town")]
-transform = Transform3D(10.492819, 0, -0.918003, 0, 10.5329, 0, 0.918003, 0, 10.492819, 23.34, -12, -115.27)
-
-[node name="bg_188" parent="BackgroundHouses" instance=ExtResource("102_town")]
-transform = Transform3D(0.918003, 0, -10.492819, 0, 10.5329, 0, 10.492819, 0, 0.918003, -26.35, -12, -192.67)
-
-[node name="bg_189" parent="BackgroundHouses" instance=ExtResource("102_town")]
 transform = Transform3D(6.770418, 0, -8.06867, 0, 10.5329, 0, 8.06867, 0, 6.770418, 50.77, -12, -260.6)
+lean = Vector2(-0.0074, -0.0128)
 
 [node name="plot_098" parent="." instance=ExtResource("3_r7nyf")]
 transform = Transform3D(0, 0, -11.118, 0, 11.118, 0, 11.118, 0, 0, 98.34, -12, -279.55)
@@ -1289,8 +1467,10 @@ metadata/building_design = "e"
 metadata/residential_plot = "plot_098"
 metadata/vacant = true
 
-[node name="bg_190" parent="BackgroundHouses" instance=ExtResource("101_town")]
+[node name="bg_188" parent="BackgroundHouses" instance=ExtResource("101_town")]
 transform = Transform3D(2.277763, 0, -8.500727, 0, 8.8006, 0, 8.500727, 0, 2.277763, 101.71, -12, -258.03)
+lean = Vector2(-0.0046, -0.0298)
 
-[node name="bg_191" parent="BackgroundHouses" instance=ExtResource("102_town")]
+[node name="bg_189" parent="BackgroundHouses" instance=ExtResource("102_town")]
 transform = Transform3D(10.49701, 0, -0.86877, 0, 10.5329, 0, 0.86877, 0, 10.49701, -10.4, -12, -140.85)
+lean = Vector2(0.0153, 0.0112)

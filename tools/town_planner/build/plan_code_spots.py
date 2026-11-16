@@ -87,7 +87,7 @@ def house_walls(h):
 
 
 buildings = fill([house_walls(h) for h in plan["houses"]] + [e["footprint"] for e in scen.values() if len(e.get("footprint") or []) >= 3 and e.get("class") in ("building", "box", "walk")])
-roads = lines([r for r in plan["roads"] if r.get("type") == "dirt"], lambda r: r["width"]) | lines([r for r in plan.get("railways", []) if not r.get("outside")], lambda r: 6.0)
+roads = lines([r for r in plan["roads"] if r.get("type") == "dirt"], lambda r: r["width"]) | lines([r for r in plan.get("railways", []) if not r.get("outside") and r.get("name") != "bunting"], lambda r: 6.0)
 from_building = ndimage.distance_transform_edt(~buildings)
 from_water = ndimage.distance_transform_edt(~water)
 from_road = ndimage.distance_transform_edt(~roads)

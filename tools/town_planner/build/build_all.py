@@ -33,6 +33,7 @@ todo = ORDER[ORDER.index(START):]
 py("reset_inputs.py", *todo)
 if "ground" in todo:
     py("apply_ground.py", PLAN)
+    py("bake_flow.py", PLAN)                 # which way the rivers run (world/water/ponyville_flow.json)
 if "paint" in todo:
     py("make_sage_texture.py")
     py("apply_paint.py", PLAN)

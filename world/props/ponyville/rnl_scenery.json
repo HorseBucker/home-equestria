@@ -6,12 +6,12 @@
 			"class": "walk",
 			"ends": [
 				[
-					249.73,
-					-309.99
+					250.48,
+					-309.9
 				],
 				[
-					241.78,
-					-310.91
+					241.04,
+					-311.0
 				]
 			],
 			"fit": "bridge",
@@ -19,19 +19,19 @@
 			"footprint": [
 				[
 					261.02,
-					-303.34
+					-303.32
 				],
 				[
-					229.27,
-					-307.01
+					229.28,
+					-307.02
 				],
 				[
-					230.49,
-					-317.56
+					230.5,
+					-317.58
 				],
 				[
 					262.24,
-					-313.89
+					-313.88
 				]
 			],
 			"ground": {
@@ -49,13 +49,13 @@
 			"model": "rnl_ponyville_bridge",
 			"moved_m": 5.1,
 			"position": [
-				245.755,
-				-12.647,
+				245.76,
+				-12.04,
 				-310.45
 			],
 			"roll": -0.0662,
 			"skin": 0.0,
-			"yaw": 3.02638,
+			"yaw": 3.02559,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -64,12 +64,12 @@
 			"class": "walk",
 			"ends": [
 				[
-					250.17,
-					-291.17
+					250.92,
+					-291.08
 				],
 				[
-					242.11,
-					-292.1
+					241.36,
+					-292.19
 				]
 			],
 			"fit": "bridge",
@@ -77,19 +77,19 @@
 			"footprint": [
 				[
 					261.4,
-					-284.53
+					-284.52
 				],
 				[
 					229.66,
-					-288.2
+					-288.21
 				],
 				[
 					230.88,
-					-298.74
+					-298.75
 				],
 				[
 					262.62,
-					-295.07
+					-295.06
 				]
 			],
 			"ground": {
@@ -107,13 +107,13 @@
 			"model": "rnl_ponyville_bridge",
 			"moved_m": 5.39,
 			"position": [
-				246.141,
-				-12.647,
-				-291.634
+				246.14,
+				-12.04,
+				-291.635
 			],
 			"roll": -0.03414,
 			"skin": 0.0,
-			"yaw": 3.02642,
+			"yaw": 3.026,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -122,32 +122,32 @@
 			"class": "walk",
 			"ends": [
 				[
-					191.88,
-					-223.06
+					191.1,
+					-224.34
 				],
 				[
-					197.15,
-					-214.42
+					198.58,
+					-212.08
 				]
 			],
 			"fit": "bridge",
 			"height_scale": 0.7,
 			"footprint": [
 				[
-					190.72,
-					-235.15
+					191.05,
+					-234.62
 				],
 				[
-					207.37,
-					-207.87
+					207.7,
+					-207.34
 				],
 				[
-					198.31,
-					-202.33
+					198.63,
+					-201.8
 				],
 				[
-					181.66,
-					-229.61
+					181.98,
+					-229.08
 				]
 			],
 			"ground": {
@@ -165,13 +165,13 @@
 			"model": "rnl_ponyville_bridge",
 			"moved_m": 3.61,
 			"position": [
-				194.515,
-				-12.736,
-				-218.742
+				194.84,
+				-12.038,
+				-218.21
 			],
 			"roll": 0.01648,
 			"skin": 0.0,
-			"yaw": -1.02285,
+			"yaw": -1.02297,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -180,32 +180,32 @@
 			"class": "walk",
 			"ends": [
 				[
-					162.96,
-					-177.7
+					161.48,
+					-177.97
 				],
 				[
-					175.75,
-					-175.4
+					177.23,
+					-175.13
 				]
 			],
 			"fit": "bridge",
 			"height_scale": 0.7,
 			"footprint": [
 				[
-					154.56,
-					-184.6
+					154.57,
+					-184.61
 				],
 				[
 					186.02,
-					-178.95
+					-178.94
 				],
 				[
-					184.15,
-					-168.5
+					184.14,
+					-168.49
 				],
 				[
 					152.69,
-					-174.15
+					-174.16
 				]
 			],
 			"ground": {
@@ -224,12 +224,12 @@
 			"moved_m": 1.0,
 			"position": [
 				169.355,
-				-12.625,
+				-12.039,
 				-176.55
 			],
 			"roll": -0.04701,
 			"skin": 0.0,
-			"yaw": -0.17793,
+			"yaw": -0.1784,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -511,30 +511,30 @@
 			"batch": false,
 			"class": "building",
 			"door": {
-				"floor": -11.88,
+				"floor": -11.89,
 				"ground": -12.0,
 				"point": [
-					-11.14,
-					-245.79
+					-8.56,
+					-252.09
 				]
 			},
 			"fit": "building",
 			"footprint": [
 				[
-					-31.34,
-					-236.52
+					-30.34,
+					-247.67
 				],
 				[
-					-32.0,
-					-253.45
+					-27.13,
+					-264.3
 				],
 				[
-					-14.47,
-					-254.14
+					-9.89,
+					-260.98
 				],
 				[
-					-13.8,
-					-237.22
+					-13.11,
+					-244.35
 				]
 			],
 			"ground": {
@@ -550,12 +550,12 @@
 			"model": "rnl_goldenoaklibrary",
 			"moved_m": 10.5,
 			"position": [
-				-23.8,
-				-11.613,
-				-245.3
+				-21.0,
+				-12.193,
+				-254.5
 			],
 			"skin": 0.0,
-			"yaw": 1.6101,
+			"yaw": 1.38,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -565,20 +565,20 @@
 			"fit": "flush",
 			"footprint": [
 				[
-					-35.46,
-					-255.17
+					-20.7,
+					-236.7
 				],
 				[
-					-31.16,
-					-256.79
+					-24.63,
+					-239.07
 				],
 				[
-					-30.18,
-					-254.19
+					-23.19,
+					-241.45
 				],
 				[
-					-34.48,
-					-252.56
+					-19.26,
+					-239.09
 				]
 			],
 			"ground": {
@@ -594,12 +594,12 @@
 			"model": "props_mlpprops__alicornstatue",
 			"moved_m": 3.0,
 			"position": [
-				-32.379,
+				-22.5,
 				-12.0,
-				-255.041
+				-239.2
 			],
 			"skin": 0.0,
-			"yaw": 6.64513,
+			"yaw": 2.6,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -609,20 +609,20 @@
 			"fit": "flush",
 			"footprint": [
 				[
-					-37.61,
-					-247.05
+					-34.05,
+					-259.35
 				],
 				[
-					-35.67,
-					-246.44
+					-32.3,
+					-258.32
 				],
 				[
-					-36.27,
-					-244.52
+					-33.32,
+					-256.59
 				],
 				[
-					-38.22,
-					-245.13
+					-35.08,
+					-257.62
 				]
 			],
 			"ground": {
@@ -638,12 +638,12 @@
 			"model": "rnl_plantpot2",
 			"moved_m": 0.0,
 			"position": [
-				-36.992,
+				-33.788,
 				-12.0,
-				-245.549
+				-257.751
 			],
 			"skin": 0.0,
-			"yaw": 5.97951,
+			"yaw": 5.74941,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -653,20 +653,20 @@
 			"fit": "flush",
 			"footprint": [
 				[
-					-41.26,
-					-231.78
+					-37.82,
+					-246.0
 				],
 				[
-					-39.62,
-					-232.97
+					-35.94,
+					-246.79
 				],
 				[
-					-38.44,
-					-231.34
+					-35.16,
+					-244.94
 				],
 				[
-					-40.08,
-					-230.15
+					-37.04,
+					-244.15
 				]
 			],
 			"ground": {
@@ -682,12 +682,12 @@
 			"model": "rnl_plantpot2",
 			"moved_m": 1.5,
 			"position": [
-				-39.692,
+				-36.376,
 				-12.0,
-				-231.384
+				-245.26
 			],
 			"skin": 0.0,
-			"yaw": 6.91057,
+			"yaw": 6.68047,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -695,30 +695,30 @@
 			"batch": false,
 			"class": "building",
 			"door": {
-				"floor": -11.88,
-				"ground": -12.0,
+				"floor": -11.81,
+				"ground": -11.93,
 				"point": [
-					51.36,
-					-67.98
+					43.43,
+					-50.0
 				]
 			},
 			"fit": "building",
 			"footprint": [
 				[
-					28.59,
-					-61.97
+					20.49,
+					-44.69
 				],
 				[
-					28.27,
-					-72.57
+					20.5,
+					-55.31
 				],
 				[
-					48.19,
-					-73.2
+					40.43,
+					-55.31
 				],
 				[
-					48.52,
-					-62.58
+					40.43,
+					-44.69
 				]
 			],
 			"ground": {
@@ -734,12 +734,12 @@
 			"model": "rnl_schoolhouse",
 			"moved_m": 12.0,
 			"position": [
-				38.43,
-				-13.161,
-				-67.58
+				30.5,
+				-13.089,
+				-50.0
 			],
 			"skin": 0.0,
-			"yaw": 1.6017,
+			"yaw": 1.5708,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -749,20 +749,20 @@
 			"fit": "flush",
 			"footprint": [
 				[
-					59.43,
-					-47.26
+					45.51,
+					-47.53
 				],
 				[
-					58.0,
-					-45.91
+					47.48,
+					-47.53
 				],
 				[
-					56.05,
-					-47.94
+					47.49,
+					-44.71
 				],
 				[
-					57.48,
-					-49.3
+					45.52,
+					-44.71
 				]
 			],
 			"ground": {
@@ -778,12 +778,12 @@
 			"model": "school_sign",
 			"moved_m": 0.0,
 			"position": [
-				57.741,
-				-11.961,
-				-47.602
+				46.5,
+				-11.926,
+				-46.12
 			],
 			"skin": 0.0,
-			"yaw": -2.37765,
+			"yaw": 0.0,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -846,20 +846,20 @@
 			"fit": "flush",
 			"footprint": [
 				[
-					37.18,
-					-32.03
-				],
-				[
-					33.64,
-					-33.66
-				],
-				[
-					35.24,
-					-37.17
-				],
-				[
-					38.79,
+					34.45,
 					-35.53
+				],
+				[
+					38.05,
+					-37.04
+				],
+				[
+					39.55,
+					-33.49
+				],
+				[
+					35.95,
+					-31.97
 				]
 			],
 			"ground": {
@@ -875,12 +875,12 @@
 			"model": "teatherpoll",
 			"moved_m": 1.5,
 			"position": [
-				36.216,
-				-11.898,
-				-34.605
+				37.0,
+				-11.916,
+				-34.5
 			],
 			"skin": 0.0,
-			"yaw": 2.71123,
+			"yaw": 0.4,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -890,20 +890,20 @@
 			"fit": "flush",
 			"footprint": [
 				[
-					39.02,
-					-35.33
+					41.25,
+					-35.64
 				],
 				[
-					40.41,
-					-35.45
+					42.64,
+					-35.75
 				],
 				[
-					40.52,
-					-34.05
+					42.74,
+					-34.36
 				],
 				[
-					39.14,
-					-33.94
+					41.36,
+					-34.25
 				]
 			],
 			"ground": {
@@ -919,12 +919,12 @@
 			"model": "teatherball",
 			"moved_m": 1.5,
 			"position": [
-				39.774,
-				-11.915,
-				-34.695
+				42.0,
+				-11.916,
+				-35.0
 			],
 			"skin": 0.0,
-			"yaw": 0.08466,
+			"yaw": 0.08,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -934,20 +934,20 @@
 			"fit": "flush",
 			"footprint": [
 				[
-					25.28,
-					-63.51
+					32.33,
+					-63.53
 				],
 				[
-					21.97,
-					-61.55
+					36.1,
+					-64.3
 				],
 				[
-					20.5,
-					-64.03
+					36.67,
+					-61.47
 				],
 				[
-					23.81,
-					-65.99
+					32.9,
+					-60.7
 				]
 			],
 			"ground": {
@@ -963,12 +963,12 @@
 			"model": "picnictable",
 			"moved_m": 0.0,
 			"position": [
-				22.89,
-				-11.999,
-				-63.771
+				34.5,
+				-11.93,
+				-62.5
 			],
 			"skin": 0.0,
-			"yaw": 3.67683,
+			"yaw": 0.2,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -978,20 +978,20 @@
 			"fit": "flush",
 			"footprint": [
 				[
-					24.12,
-					-51.98
+					39.1,
+					-62.03
 				],
 				[
-					22.01,
-					-48.76
+					40.12,
+					-65.74
 				],
 				[
-					19.6,
-					-50.35
+					42.9,
+					-64.97
 				],
 				[
-					21.71,
-					-53.57
+					41.88,
+					-61.26
 				]
 			],
 			"ground": {
@@ -1007,12 +1007,12 @@
 			"model": "picnictable",
 			"moved_m": 0.0,
 			"position": [
-				21.861,
+				41.0,
 				-11.93,
-				-51.164
+				-63.5
 			],
 			"skin": 0.0,
-			"yaw": 4.12965,
+			"yaw": 1.3,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -1074,20 +1074,20 @@
 			"fit": "flush",
 			"footprint": [
 				[
-					5.21,
-					-328.61
+					23.57,
+					-301.81
 				],
 				[
-					8.7,
-					-326.2
+					27.06,
+					-299.4
 				],
 				[
-					7.43,
-					-324.38
+					25.79,
+					-297.57
 				],
 				[
-					3.95,
-					-326.79
+					22.31,
+					-299.98
 				]
 			],
 			"ground": {
@@ -1103,12 +1103,12 @@
 			"model": "rnl_ponyville_general_hospital_sign",
 			"moved_m": 0.0,
 			"position": [
-				6.32,
-				-11.93,
-				-326.497
+				24.68,
+				-12.0,
+				-299.69
 			],
 			"skin": 0.0,
-			"yaw": 5.67813,
+			"yaw": 5.6781,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -1118,20 +1118,20 @@
 			"fit": "flush",
 			"footprint": [
 				[
-					30.23,
-					-323.57
+					21.27,
+					-299.66
 				],
 				[
-					31.73,
-					-321.84
+					21.43,
+					-297.38
 				],
 				[
-					29.39,
-					-319.81
+					18.34,
+					-297.16
 				],
 				[
-					27.89,
-					-321.53
+					18.18,
+					-299.44
 				]
 			],
 			"ground": {
@@ -1147,12 +1147,12 @@
 			"model": "props_mlpprops__lyrasbench",
 			"moved_m": 0.0,
 			"position": [
-				29.885,
-				-11.993,
-				-321.53
+				19.77,
+				-12.0,
+				-298.24
 			],
 			"skin": 0.0,
-			"yaw": 5.42898,
+			"yaw": -1.4992,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -1162,20 +1162,20 @@
 			"fit": "flush",
 			"footprint": [
 				[
-					-0.64,
-					-324.39
+					8.89,
+					-298.77
 				],
 				[
-					1.24,
-					-325.68
+					9.06,
+					-296.5
 				],
 				[
-					2.99,
-					-323.12
+					5.97,
+					-296.27
 				],
 				[
-					1.1,
-					-321.84
+					5.81,
+					-298.55
 				]
 			],
 			"ground": {
@@ -1191,12 +1191,12 @@
 			"model": "props_mlpprops__lyrasbench",
 			"moved_m": 0.0,
 			"position": [
-				1.341,
-				-11.936,
-				-323.813
+				7.4,
+				-12.0,
+				-297.35
 			],
 			"skin": 0.0,
-			"yaw": 0.59759,
+			"yaw": -1.4992,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -1206,20 +1206,20 @@
 			"fit": "flush",
 			"footprint": [
 				[
-					32.61,
-					-313.5
+					27.92,
+					-301.4
 				],
 				[
-					30.86,
-					-314.02
+					29.74,
+					-301.4
 				],
 				[
-					31.39,
-					-315.77
+					29.74,
+					-299.58
 				],
 				[
-					33.13,
-					-315.25
+					27.92,
+					-299.58
 				]
 			],
 			"ground": {
@@ -1235,12 +1235,12 @@
 			"model": "rnl_lamppost",
 			"moved_m": 0.0,
 			"position": [
-				31.996,
+				28.83,
 				-12.0,
-				-314.635
+				-300.49
 			],
 			"skin": 0.0,
-			"yaw": 2.8507,
+			"yaw": 0.0,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -1250,20 +1250,20 @@
 			"fit": "flush",
 			"footprint": [
 				[
-					-1.69,
-					-317.51
+					-2.56,
+					-298.61
 				],
 				[
-					-3.43,
-					-318.03
+					-0.74,
+					-298.61
 				],
 				[
-					-2.91,
-					-319.77
+					-0.74,
+					-296.79
 				],
 				[
-					-1.16,
-					-319.25
+					-2.56,
+					-296.79
 				]
 			],
 			"ground": {
@@ -1279,12 +1279,12 @@
 			"model": "rnl_lamppost",
 			"moved_m": 0.0,
 			"position": [
-				-2.296,
-				-11.976,
-				-318.638
+				-1.65,
+				-12.0,
+				-297.7
 			],
 			"skin": 0.0,
-			"yaw": 2.8507,
+			"yaw": 0.0,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -1543,7 +1543,7 @@
 			"model": "furniture__cloudsdale_hotdogstand",
 			"moved_m": 0.0,
 			"position": [
-				145.0,
+				145,
 				-12.0,
 				-272.75
 			],
@@ -2280,20 +2280,20 @@
 			"fit": "flush",
 			"footprint": [
 				[
-					156.13,
-					-205.37
+					150.93,
+					-209.37
 				],
 				[
-					154.25,
-					-203.76
+					149.06,
+					-207.76
 				],
 				[
-					151.56,
-					-206.9
+					146.36,
+					-210.9
 				],
 				[
-					153.43,
-					-208.51
+					148.24,
+					-212.51
 				]
 			],
 			"ground": {
@@ -2309,9 +2309,9 @@
 			"model": "rnl_plantpot",
 			"moved_m": 0.0,
 			"position": [
-				153.707,
+				148.511,
 				-12.0,
-				-206.049
+				-210.049
 			],
 			"skin": 0.0,
 			"yaw": 3.85128,
@@ -2359,314 +2359,6 @@
 			],
 			"skin": 0.0,
 			"yaw": 1.87276,
-			"moved_by": "tools/town_planner (Ponyville overhaul)"
-		},
-		{
-			"ai_label": "",
-			"batch": false,
-			"class": "box",
-			"fit": "flush",
-			"footprint": [
-				[
-					197.27,
-					34.04
-				],
-				[
-					192.88,
-					32.67
-				],
-				[
-					193.71,
-					30.02
-				],
-				[
-					198.1,
-					31.38
-				]
-			],
-			"ground": {
-				"max": -12.06,
-				"mean": -12.06,
-				"min": -12.06,
-				"road_overlap": 0.083
-			},
-			"group": "east/square",
-			"id": "alicornstatue_02",
-			"label": "",
-			"light": false,
-			"model": "props_mlpprops__alicornstatue",
-			"moved_m": 3.0,
-			"position": [
-				194.922,
-				-11.328,
-				32.04
-			],
-			"skin": 0.0,
-			"yaw": -3.44408,
-			"moved_by": "tools/town_planner (Ponyville overhaul)"
-		},
-		{
-			"ai_label": "",
-			"batch": false,
-			"class": "box",
-			"fit": "flush",
-			"footprint": [
-				[
-					181.35,
-					30.67
-				],
-				[
-					181.44,
-					28.39
-				],
-				[
-					184.54,
-					28.52
-				],
-				[
-					184.45,
-					30.8
-				]
-			],
-			"ground": {
-				"max": -12.06,
-				"mean": -12.06,
-				"min": -12.06,
-				"road_overlap": 0.167
-			},
-			"group": "east/square",
-			"id": "lyrasbench_07",
-			"label": "",
-			"light": false,
-			"model": "props_mlpprops__lyrasbench",
-			"moved_m": 0.0,
-			"position": [
-				182.998,
-				-10.906,
-				29.431
-			],
-			"skin": 0.0,
-			"yaw": 1.5301,
-			"moved_by": "tools/town_planner (Ponyville overhaul)"
-		},
-		{
-			"ai_label": "",
-			"batch": false,
-			"class": "box",
-			"fit": "flush",
-			"footprint": [
-				[
-					204.43,
-					29.0
-				],
-				[
-					204.34,
-					31.28
-				],
-				[
-					201.24,
-					31.14
-				],
-				[
-					201.33,
-					28.87
-				]
-			],
-			"ground": {
-				"max": -12.06,
-				"mean": -12.06,
-				"min": -12.06,
-				"road_overlap": 0.0
-			},
-			"group": "east/square",
-			"id": "lyrasbench_08",
-			"label": "",
-			"light": false,
-			"model": "props_mlpprops__lyrasbench",
-			"moved_m": 0.0,
-			"position": [
-				202.78,
-				-11.777,
-				30.237
-			],
-			"skin": 0.0,
-			"yaw": -1.61149,
-			"moved_by": "tools/town_planner (Ponyville overhaul)"
-		},
-		{
-			"ai_label": "",
-			"batch": false,
-			"class": "box",
-			"fit": "flush",
-			"footprint": [
-				[
-					190.58,
-					17.13
-				],
-				[
-					191.81,
-					18.47
-				],
-				[
-					190.47,
-					19.7
-				],
-				[
-					189.24,
-					18.36
-				]
-			],
-			"ground": {
-				"max": -12.06,
-				"mean": -12.06,
-				"min": -12.06,
-				"road_overlap": 0.0
-			},
-			"group": "east/square",
-			"id": "lamppost_09",
-			"label": "",
-			"light": true,
-			"model": "rnl_lamppost",
-			"moved_m": 0.0,
-			"position": [
-				190.523,
-				-11.676,
-				18.415
-			],
-			"skin": 0.0,
-			"yaw": -0.82609,
-			"moved_by": "tools/town_planner (Ponyville overhaul)"
-		},
-		{
-			"ai_label": "",
-			"batch": false,
-			"class": "box",
-			"fit": "flush",
-			"footprint": [
-				[
-					196.57,
-					39.16
-				],
-				[
-					197.81,
-					40.49
-				],
-				[
-					196.47,
-					41.73
-				],
-				[
-					195.23,
-					40.39
-				]
-			],
-			"ground": {
-				"max": -12.06,
-				"mean": -12.06,
-				"min": -12.06,
-				"road_overlap": 0.0
-			},
-			"group": "east/square",
-			"id": "lamppost_10",
-			"label": "",
-			"light": true,
-			"model": "rnl_lamppost",
-			"moved_m": 1.5,
-			"position": [
-				196.517,
-				-11.329,
-				40.444
-			],
-			"skin": 0.0,
-			"yaw": -0.82609,
-			"moved_by": "tools/town_planner (Ponyville overhaul)"
-		},
-		{
-			"ai_label": "",
-			"batch": false,
-			"class": "none",
-			"fit": "plane",
-			"footprint": [
-				[
-					188.62,
-					20.37
-				],
-				[
-					196.05,
-					19.51
-				],
-				[
-					196.89,
-					26.89
-				],
-				[
-					189.46,
-					27.74
-				]
-			],
-			"ground": {
-				"max": -12.06,
-				"mean": -12.06,
-				"min": -12.06,
-				"road_overlap": 0.265
-			},
-			"group": "east/square",
-			"id": "flower_cluster_01_medium_01",
-			"label": "",
-			"light": false,
-			"model": "nature__rnl_ponyville_flower_cluster_01_medium",
-			"moved_m": 1.5,
-			"position": [
-				192.78,
-				-11.508,
-				23.814
-			],
-			"skin": 0.0,
-			"yaw": 0.11404,
-			"moved_by": "tools/town_planner (Ponyville overhaul)"
-		},
-		{
-			"ai_label": "",
-			"batch": false,
-			"class": "none",
-			"fit": "plane",
-			"footprint": [
-				[
-					189.23,
-					45.59
-				],
-				[
-					183.59,
-					40.69
-				],
-				[
-					188.45,
-					35.08
-				],
-				[
-					194.1,
-					39.98
-				]
-			],
-			"ground": {
-				"max": -12.06,
-				"mean": -12.06,
-				"min": -12.06,
-				"road_overlap": 0.286
-			},
-			"group": "east/square",
-			"id": "flower_cluster_01_medium_02",
-			"label": "",
-			"light": false,
-			"model": "nature__rnl_ponyville_flower_cluster_01_medium",
-			"moved_m": 6.0,
-			"position": [
-				188.963,
-				-10.796,
-				40.196
-			],
-			"skin": 2.0,
-			"yaw": 2.42678,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -2722,246 +2414,26 @@
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
-			"ai_label": "",
-			"batch": false,
-			"class": "none",
-			"fit": "plane",
-			"footprint": [
-				[
-					423.17,
-					-235.58
-				],
-				[
-					421.3,
-					-235.03
-				],
-				[
-					420.92,
-					-236.34
-				],
-				[
-					422.79,
-					-236.89
-				]
-			],
-			"ground": {
-				"max": -12.555,
-				"mean": -12.628,
-				"min": -12.701,
-				"road_overlap": 0.5
-			},
-			"group": "east/boutique",
-			"id": "ponybush_01",
-			"label": "",
-			"light": false,
-			"model": "ponybush",
-			"moved_m": 4.5,
-			"position": [
-				421.977,
-				-11.992,
-				-236.057
-			],
-			"skin": 0.0,
-			"yaw": -2.85846,
-			"moved_by": "tools/town_planner (Ponyville overhaul)"
-		},
-		{
-			"ai_label": "",
-			"batch": false,
-			"class": "none",
-			"fit": "plane",
-			"footprint": [
-				[
-					437.65,
-					-252.73
-				],
-				[
-					438.04,
-					-251.64
-				],
-				[
-					436.24,
-					-250.99
-				],
-				[
-					435.84,
-					-252.07
-				]
-			],
-			"ground": {
-				"max": -12.565,
-				"mean": -12.622,
-				"min": -12.68,
-				"road_overlap": 0.5
-			},
-			"group": "east/boutique",
-			"id": "rosecluster_1_01",
-			"label": "",
-			"light": false,
-			"model": "props_mlpprops__rosecluster_1",
-			"moved_m": 4.5,
-			"position": [
-				436.853,
-				-11.503,
-				-251.773
-			],
-			"skin": 0.0,
-			"yaw": -1.2236,
-			"moved_by": "tools/town_planner (Ponyville overhaul)"
-		},
-		{
-			"ai_label": "",
-			"batch": false,
-			"class": "none",
-			"fit": "flush",
-			"footprint": [
-				[
-					405.49,
-					-251.32
-				],
-				[
-					404.65,
-					-250.37
-				],
-				[
-					403.24,
-					-251.63
-				],
-				[
-					404.08,
-					-252.57
-				]
-			],
-			"ground": {
-				"max": -13.03,
-				"mean": -13.03,
-				"min": -13.03,
-				"road_overlap": 0.5
-			},
-			"group": "east/boutique",
-			"id": "rosecluster_3_01",
-			"label": "",
-			"light": false,
-			"model": "props_mlpprops__rosecluster_3",
-			"moved_m": 3.0,
-			"position": [
-				404.14,
-				-11.84,
-				-251.749
-			],
-			"skin": 0.0,
-			"yaw": -2.2993,
-			"moved_by": "tools/town_planner (Ponyville overhaul)"
-		},
-		{
-			"ai_label": "",
-			"batch": false,
-			"class": "box",
-			"fit": "flush",
-			"footprint": [
-				[
-					418.09,
-					-267.7
-				],
-				[
-					416.9,
-					-269.35
-				],
-				[
-					418.53,
-					-270.52
-				],
-				[
-					419.72,
-					-268.88
-				]
-			],
-			"ground": {
-				"max": -12.583,
-				"mean": -12.651,
-				"min": -12.724,
-				"road_overlap": 0.0
-			},
-			"group": "east/boutique",
-			"id": "plantpot2_03",
-			"label": "",
-			"light": false,
-			"model": "rnl_plantpot2",
-			"moved_m": 0.0,
-			"position": [
-				418.492,
-				-11.052,
-				-269.271
-			],
-			"skin": 0.0,
-			"yaw": -4.08779,
-			"moved_by": "tools/town_planner (Ponyville overhaul)"
-		},
-		{
-			"ai_label": "",
-			"batch": false,
-			"class": "box",
-			"fit": "flush",
-			"footprint": [
-				[
-					426.2,
-					-255.46
-				],
-				[
-					424.21,
-					-255.9
-				],
-				[
-					424.64,
-					-257.87
-				],
-				[
-					426.63,
-					-257.44
-				]
-			],
-			"ground": {
-				"max": -12.872,
-				"mean": -12.899,
-				"min": -12.92,
-				"road_overlap": 0.0
-			},
-			"group": "east/boutique",
-			"id": "plantpot2_04",
-			"label": "",
-			"light": false,
-			"model": "rnl_plantpot2",
-			"moved_m": 4.5,
-			"position": [
-				425.447,
-				-11.566,
-				-256.906
-			],
-			"skin": 0.0,
-			"yaw": -3.3547,
-			"moved_by": "tools/town_planner (Ponyville overhaul)"
-		},
-		{
 			"ai_label": "hot-air balloon",
 			"batch": false,
 			"class": "box",
 			"fit": "flush",
 			"footprint": [
 				[
-					-16.45,
-					-266.88
+					-13.95,
+					-270.08
 				],
 				[
-					-14.05,
-					-273.48
+					-11.55,
+					-276.68
 				],
 				[
-					-7.55,
-					-271.12
+					-5.05,
+					-274.32
 				],
 				[
-					-9.95,
-					-264.52
+					-7.45,
+					-267.72
 				]
 			],
 			"ground": {
@@ -2977,9 +2449,9 @@
 			"model": "rnl_ponyville_airballoon",
 			"moved_m": 7.5,
 			"position": [
-				-12,
+				-9.5,
 				-12.0,
-				-269
+				-272.2
 			],
 			"skin": 0.0,
 			"yaw": 1.2223,
@@ -2992,20 +2464,20 @@
 			"fit": "flush",
 			"footprint": [
 				[
-					-22.6,
-					-260.59
+					-19.32,
+					-181.54
 				],
 				[
-					-24.78,
-					-263.77
+					-15.51,
+					-182.11
 				],
 				[
-					-22.4,
-					-265.4
+					-15.08,
+					-179.26
 				],
 				[
-					-20.22,
-					-262.23
+					-18.88,
+					-178.68
 				]
 			],
 			"ground": {
@@ -3021,12 +2493,12 @@
 			"model": "picnictable",
 			"moved_m": 1.5,
 			"position": [
-				-22.5,
+				-17.2,
 				-12.0,
-				-263
+				-180.4
 			],
 			"skin": 0.0,
-			"yaw": 2.1721,
+			"yaw": 0.15,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -3036,20 +2508,20 @@
 			"fit": "flush",
 			"footprint": [
 				[
-					-4.82,
-					-263.39
+					-2.82,
+					-263.89
 				],
 				[
-					-2.44,
-					-266.41
+					-0.44,
+					-266.91
 				],
 				[
-					-0.18,
-					-264.61
+					1.82,
+					-265.11
 				],
 				[
-					-2.56,
-					-261.59
+					-0.56,
+					-262.09
 				]
 			],
 			"ground": {
@@ -3065,9 +2537,9 @@
 			"model": "picnictable",
 			"moved_m": 1.5,
 			"position": [
-				-2.5,
+				-0.5,
 				-12.0,
-				-264
+				-264.5
 			],
 			"skin": 0.0,
 			"yaw": 0.9,
@@ -3168,138 +2640,6 @@
 			],
 			"skin": 0.0,
 			"yaw": -0.0012,
-			"moved_by": "tools/town_planner (Ponyville overhaul)"
-		},
-		{
-			"ai_label": "",
-			"batch": false,
-			"class": "none",
-			"fit": "plane",
-			"footprint": [
-				[
-					391.31,
-					-173.85
-				],
-				[
-					401.56,
-					-162.93
-				],
-				[
-					390.64,
-					-152.68
-				],
-				[
-					380.39,
-					-163.61
-				]
-			],
-			"ground": {
-				"max": -6.176,
-				"mean": -6.948,
-				"min": -7.689,
-				"road_overlap": 0.0
-			},
-			"group": "west/carrot-farm",
-			"id": "carrotfarm_01",
-			"label": "",
-			"light": false,
-			"model": "rnl_carrotfarm_revamp",
-			"moved_m": 4.5,
-			"position": [
-				390.698,
-				-10.965,
-				-163.244
-			],
-			"skin": 0.0,
-			"yaw": 5.46622,
-			"moved_by": "tools/town_planner (Ponyville overhaul)"
-		},
-		{
-			"ai_label": "",
-			"batch": false,
-			"class": "none",
-			"fit": "plane",
-			"footprint": [
-				[
-					372.1,
-					-199.32
-				],
-				[
-					382.44,
-					-210.17
-				],
-				[
-					393.27,
-					-199.85
-				],
-				[
-					382.95,
-					-189.0
-				]
-			],
-			"ground": {
-				"max": -4.52,
-				"mean": -4.52,
-				"min": -4.52,
-				"road_overlap": 0.0
-			},
-			"group": "west/carrot-farm",
-			"id": "cabbagefarm_01",
-			"label": "",
-			"light": false,
-			"model": "rnl_cabbagefarm_revamp",
-			"moved_m": 0.0,
-			"position": [
-				382.734,
-				-11.284,
-				-199.311
-			],
-			"skin": 0.0,
-			"yaw": 0.80993,
-			"moved_by": "tools/town_planner (Ponyville overhaul)"
-		},
-		{
-			"ai_label": "",
-			"batch": false,
-			"class": "none",
-			"fit": "plane",
-			"footprint": [
-				[
-					341.62,
-					-160.47
-				],
-				[
-					334.83,
-					-147.12
-				],
-				[
-					321.48,
-					-153.9
-				],
-				[
-					328.27,
-					-167.26
-				]
-			],
-			"ground": {
-				"max": -9.114,
-				"mean": -9.919,
-				"min": -10.55,
-				"road_overlap": 0.0
-			},
-			"group": "west/carrot-farm",
-			"id": "plantfarm_01",
-			"label": "",
-			"light": false,
-			"model": "rnl_plantfarm_revamp",
-			"moved_m": 12.0,
-			"position": [
-				331.43,
-				-10.196,
-				-157.439
-			],
-			"skin": 0.0,
-			"yaw": 4.24215,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -3586,8 +2926,8 @@
 			"batch": false,
 			"class": "building",
 			"door": {
-				"floor": -10.21,
-				"ground": -10.33,
+				"floor": -10.98,
+				"ground": -11.0,
 				"point": [
 					414.19,
 					-7.88
@@ -3626,7 +2966,7 @@
 			"moved_m": 0.0,
 			"position": [
 				407.9,
-				-10.21,
+				-10.98,
 				1.08
 			],
 			"skin": 0.0,
@@ -3643,30 +2983,30 @@
 			"batch": false,
 			"class": "building",
 			"door": {
-				"floor": -5.79,
-				"ground": -7.94,
+				"floor": -11.22,
+				"ground": -11.0,
 				"point": [
-					417.8,
-					25.12
+					431.61,
+					4.54
 				]
 			},
 			"fit": "building",
 			"footprint": [
 				[
-					420.23,
-					29.53
+					434.04,
+					8.96
 				],
 				[
-					416.82,
-					36.94
+					430.63,
+					16.37
 				],
 				[
-					409.46,
-					33.55
+					423.27,
+					12.98
 				],
 				[
-					412.87,
-					26.14
+					426.68,
+					5.57
 				]
 			],
 			"ground": {
@@ -3682,12 +3022,12 @@
 			"model": "rnl_henhouse",
 			"moved_m": 0.0,
 			"position": [
-				414.189,
-				-5.785,
-				32.071
+				428.0,
+				-11.22,
+				11.5
 			],
 			"skin": 0.0,
-			"yaw": -2.00261,
+			"yaw": -2.0026,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -3732,7 +3072,7 @@
 			"moved_m": 0.0,
 			"position": [
 				407.44,
-				-12.657,
+				-11.675,
 				-21.543
 			],
 			"skin": 0.0,
@@ -3781,7 +3121,7 @@
 			"moved_m": 0.0,
 			"position": [
 				427.522,
-				-10.497,
+				-11.202,
 				-7.806
 			],
 			"skin": 0.0,
@@ -3879,7 +3219,7 @@
 			"moved_m": 0.0,
 			"position": [
 				387.065,
-				-8.063,
+				-10.062,
 				19.892
 			],
 			"skin": 0.0,
@@ -4761,108 +4101,20 @@
 			"fit": "flush",
 			"footprint": [
 				[
-					147.08,
-					-186.16
+					19.84,
+					-161.26
 				],
 				[
-					149.54,
-					-182.42
+					21.97,
+					-160.04
 				],
 				[
-					148.9,
-					-182.01
+					20.9,
+					-158.17
 				],
 				[
-					146.44,
-					-185.75
-				]
-			],
-			"ground": {
-				"max": -11.769,
-				"mean": -11.783,
-				"min": -11.799,
-				"road_overlap": 0.25
-			},
-			"group": "town/town-hall",
-			"id": "banner_pink_10",
-			"label": "",
-			"light": false,
-			"model": "rnl_ponyville_banner_pink",
-			"moved_m": 3.0,
-			"position": [
-				147.988,
-				-12.0,
-				-184.086
-			],
-			"skin": 0.0,
-			"yaw": -0.98999,
-			"moved_by": "tools/town_planner (Ponyville overhaul)"
-		},
-		{
-			"ai_label": "",
-			"batch": false,
-			"class": "none",
-			"fit": "flush",
-			"footprint": [
-				[
-					144.99,
-					-161.16
-				],
-				[
-					140.94,
-					-159.24
-				],
-				[
-					140.62,
-					-159.92
-				],
-				[
-					144.66,
-					-161.84
-				]
-			],
-			"ground": {
-				"max": -12.272,
-				"mean": -12.394,
-				"min": -12.512,
-				"road_overlap": 0.0
-			},
-			"group": "town/town-hall",
-			"id": "banner_blue_15",
-			"label": "",
-			"light": false,
-			"model": "rnl_ponyville_banner_blue",
-			"moved_m": 0.0,
-			"position": [
-				142.802,
-				-12.0,
-				-160.538
-			],
-			"skin": 0.0,
-			"yaw": -2.6976,
-			"moved_by": "tools/town_planner (Ponyville overhaul)"
-		},
-		{
-			"ai_label": "",
-			"batch": false,
-			"class": "none",
-			"fit": "flush",
-			"footprint": [
-				[
-					22.84,
-					-157.8
-				],
-				[
-					24.97,
-					-156.57
-				],
-				[
-					23.9,
-					-154.71
-				],
-				[
-					21.77,
-					-155.93
+					18.77,
+					-159.4
 				]
 			],
 			"ground": {
@@ -4878,9 +4130,9 @@
 			"model": "props_mlpprops__partyballoons",
 			"moved_m": 4.5,
 			"position": [
-				23.501,
+				20.501,
 				-12.0,
-				-156.185
+				-159.649
 			],
 			"skin": 0.0,
 			"yaw": -6.80449,
@@ -4893,20 +4145,20 @@
 			"fit": "flush",
 			"footprint": [
 				[
-					29.53,
-					-156.14
+					21.0,
+					-141.34
 				],
 				[
-					31.14,
-					-153.34
+					24.23,
+					-141.33
 				],
 				[
-					29.24,
-					-152.25
+					24.22,
+					-139.15
 				],
 				[
-					27.63,
-					-155.05
+					21.0,
+					-139.14
 				]
 			],
 			"ground": {
@@ -4922,12 +4174,12 @@
 			"model": "props_mlpprops__partycannon_large",
 			"moved_m": 0.0,
 			"position": [
-				29.646,
+				23.14,
 				-12.0,
-				-153.741
+				-140.24
 			],
 			"skin": 0.0,
-			"yaw": -1.04717,
+			"yaw": 0.0,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -4937,20 +4189,20 @@
 			"fit": "flush",
 			"footprint": [
 				[
-					29.5,
-					-132.21
+					26.13,
+					-137.04
 				],
 				[
-					27.82,
-					-130.41
+					24.45,
+					-135.24
 				],
 				[
-					26.25,
-					-131.88
+					22.88,
+					-136.71
 				],
 				[
-					27.92,
-					-133.68
+					24.55,
+					-138.51
 				]
 			],
 			"ground": {
@@ -4966,9 +4218,9 @@
 			"model": "props_mlpprops__partyballoons",
 			"moved_m": 4.5,
 			"position": [
-				27.771,
+				24.405,
 				-12.0,
-				-131.93
+				-136.76
 			],
 			"skin": 0.0,
 			"yaw": -2.31862,
@@ -4981,20 +4233,20 @@
 			"fit": "plane",
 			"footprint": [
 				[
-					23.75,
-					-153.84
+					21.25,
+					-149.51
 				],
 				[
-					24.8,
-					-153.01
+					22.3,
+					-148.68
 				],
 				[
-					24.26,
-					-152.34
+					21.76,
+					-148.01
 				],
 				[
-					23.22,
-					-153.17
+					20.72,
+					-148.84
 				]
 			],
 			"ground": {
@@ -5010,9 +4262,9 @@
 			"model": "beverages__ss_cloudsdale_pinkie_soda_case",
 			"moved_m": 1.5,
 			"position": [
-				23.967,
+				21.467,
 				-12.0,
-				-153.038
+				-148.707
 			],
 			"skin": 0.0,
 			"yaw": -6.95434,
@@ -5069,20 +4321,20 @@
 			"fit": "flush",
 			"footprint": [
 				[
-					33.62,
-					-132.8
+					25.69,
+					-138.53
 				],
 				[
-					31.19,
-					-129.03
+					23.26,
+					-134.76
 				],
 				[
-					30.56,
-					-129.44
+					22.63,
+					-135.17
 				],
 				[
-					32.99,
-					-133.21
+					25.06,
+					-138.94
 				]
 			],
 			"ground": {
@@ -5098,9 +4350,9 @@
 			"model": "rnl_ponyville_banner_pink",
 			"moved_m": 1.5,
 			"position": [
-				32.089,
+				24.16,
 				-12.0,
-				-131.123
+				-136.855
 			],
 			"skin": 0.0,
 			"yaw": -2.14445,
@@ -5425,7 +4677,7 @@
 			"batch": false,
 			"class": "building",
 			"door": {
-				"floor": -10.58,
+				"floor": -10.23,
 				"ground": -10.75,
 				"point": [
 					-17.13,
@@ -5465,7 +4717,7 @@
 			"moved_m": 6.0,
 			"position": [
 				-27.4,
-				-12.906,
+				-12.556,
 				51.52
 			],
 			"skin": 0.0,
@@ -5653,7 +4905,7 @@
 			"batch": false,
 			"class": "building",
 			"door": {
-				"floor": -11.4,
+				"floor": -11.62,
 				"ground": -11.51,
 				"point": [
 					35.19,
@@ -5693,7 +4945,7 @@
 			"moved_m": 0.0,
 			"position": [
 				39.767,
-				-11.409,
+				-11.629,
 				-3.098
 			],
 			"skin": 0.0,
@@ -7126,30 +6378,30 @@
 			"batch": false,
 			"class": "building",
 			"door": {
-				"floor": -11.09,
-				"ground": -11.21,
+				"floor": -10.32,
+				"ground": -10.44,
 				"point": [
-					14.62,
-					-21.88
+					-35.29,
+					-10.79
 				]
 			},
 			"fit": "building",
 			"footprint": [
 				[
-					8.03,
-					-10.9
+					-47.4,
+					-6.61
 				],
 				[
-					3.64,
-					-15.3
+					-47.94,
+					-12.8
 				],
 				[
-					10.31,
-					-21.96
+					-38.54,
+					-13.62
 				],
 				[
-					14.7,
-					-17.57
+					-38.0,
+					-7.43
 				]
 			],
 			"ground": {
@@ -7165,12 +6417,12 @@
 			"model": "rnl_cutiemarkcrusaders_clubhouse",
 			"moved_m": 0.0,
 			"position": [
-				8.9,
-				-11.338,
-				-13.69
+				-44.94,
+				-10.561,
+				-8.19
 			],
 			"skin": 0.0,
-			"yaw": 2.3562,
+			"yaw": 1.65807,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -7180,20 +6432,20 @@
 			"fit": "plane",
 			"footprint": [
 				[
-					20.57,
-					-19.76
+					-32.62,
+					-2.38
 				],
 				[
-					21.08,
-					-16.57
+					-34.28,
+					0.38
 				],
 				[
-					19.6,
-					-16.34
+					-35.56,
+					-0.38
 				],
 				[
-					19.1,
-					-19.52
+					-33.9,
+					-3.14
 				]
 			],
 			"ground": {
@@ -7209,12 +6461,137 @@
 			"model": "street__cloudsdale_scooter",
 			"moved_m": 0.0,
 			"position": [
-				20.091,
-				-11.216,
-				-18.003
+				-34.116,
+				-10.416,
+				-1.346
 			],
 			"skin": 0.0,
-			"yaw": 4.8701,
+			"yaw": 4.17197,
+			"moved_by": "tools/town_planner (Ponyville overhaul)"
+		},
+		{
+			"ai_label": "",
+			"batch": false,
+			"class": "none",
+			"fit": "flush",
+			"ground": {
+				"max": 7.919,
+				"mean": 7.902,
+				"min": 7.882,
+				"road_overlap": 0.0
+			},
+			"group": "town/town-hall",
+			"id": "hall_banner_01",
+			"light": false,
+			"model": "rnl_ponyville_banner_pink",
+			"moved_m": 0.0,
+			"position": [
+				124.26,
+				-11.966,
+				-148.77
+			],
+			"skin": 0.0,
+			"yaw": 2.7487,
+			"moved_by": "tools/town_planner (Ponyville overhaul)"
+		},
+		{
+			"ai_label": "",
+			"batch": false,
+			"class": "none",
+			"fit": "flush",
+			"ground": {
+				"max": 7.92,
+				"mean": 7.92,
+				"min": 7.92,
+				"road_overlap": 1.0
+			},
+			"group": "town/town-hall",
+			"id": "hall_banner_02",
+			"light": false,
+			"model": "rnl_ponyville_banner_blue",
+			"moved_m": 0.0,
+			"position": [
+				148.75,
+				-12.33,
+				-149.57
+			],
+			"skin": 0.0,
+			"yaw": -2.6752,
+			"moved_by": "tools/town_planner (Ponyville overhaul)"
+		},
+		{
+			"ai_label": "",
+			"batch": false,
+			"class": "none",
+			"fit": "flush",
+			"ground": {
+				"max": 7.92,
+				"mean": 7.92,
+				"min": 7.92,
+				"road_overlap": 0.5
+			},
+			"group": "town/town-hall",
+			"id": "hall_banner_03",
+			"light": false,
+			"model": "rnl_ponyville_banner_green",
+			"moved_m": 1.5,
+			"position": [
+				159.31,
+				-12.403,
+				-166.02
+			],
+			"skin": 0.0,
+			"yaw": -1.9638,
+			"moved_by": "tools/town_planner (Ponyville overhaul)"
+		},
+		{
+			"ai_label": "",
+			"batch": false,
+			"class": "none",
+			"fit": "flush",
+			"ground": {
+				"max": 7.919,
+				"mean": 7.902,
+				"min": 7.882,
+				"road_overlap": 0.0
+			},
+			"group": "town/town-hall",
+			"id": "hall_banner_04",
+			"light": false,
+			"model": "rnl_ponyville_banner_pink",
+			"moved_m": 0.0,
+			"position": [
+				162.92,
+				-12.437,
+				-188.23
+			],
+			"skin": 0.0,
+			"yaw": -1.1479,
+			"moved_by": "tools/town_planner (Ponyville overhaul)"
+		},
+		{
+			"ai_label": "",
+			"batch": false,
+			"class": "none",
+			"fit": "flush",
+			"ground": {
+				"max": 7.92,
+				"mean": 7.92,
+				"min": 7.92,
+				"road_overlap": 1.0
+			},
+			"group": "town/town-hall",
+			"id": "hall_banner_05",
+			"light": false,
+			"model": "rnl_ponyville_banner_blue",
+			"moved_m": 0.0,
+			"position": [
+				126,
+				-12.005,
+				-192.37
+			],
+			"skin": 0.0,
+			"yaw": 0.5229,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -8354,6 +7731,231 @@
 				"road_overlap": 0.107
 			},
 			"group": "river/springs",
+			"id": "spring_08_boulder_large_0",
+			"light": false,
+			"model": "nature__rnl_ponyville_boulder_large",
+			"moved_m": 0.0,
+			"position": [
+				456.159,
+				-12.957,
+				-19.005
+			],
+			"skin": 0.0,
+			"yaw": 1.034,
+			"moved_by": "tools/town_planner (Ponyville overhaul)"
+		},
+		{
+			"ai_label": "",
+			"batch": false,
+			"class": "box",
+			"fit": "rock",
+			"ground": {
+				"max": -18.535,
+				"mean": -22.482,
+				"min": -26.066,
+				"road_overlap": 0.0
+			},
+			"group": "river/springs",
+			"id": "spring_08_boulder_medium_1",
+			"light": false,
+			"model": "nature__rnl_ponyville_boulder_medium",
+			"moved_m": 0.0,
+			"position": [
+				446.133,
+				-13.345,
+				-10.759
+			],
+			"skin": 0.0,
+			"yaw": 3.334,
+			"moved_by": "tools/town_planner (Ponyville overhaul)"
+		},
+		{
+			"ai_label": "",
+			"batch": false,
+			"class": "box",
+			"fit": "rock",
+			"ground": {
+				"max": -18.535,
+				"mean": -22.482,
+				"min": -26.066,
+				"road_overlap": 0.0
+			},
+			"group": "river/springs",
+			"id": "spring_08_boulder_medium_2",
+			"light": false,
+			"model": "nature__rnl_ponyville_boulder_medium",
+			"moved_m": 0.0,
+			"position": [
+				448.288,
+				-12.936,
+				-31.011
+			],
+			"skin": 0.0,
+			"yaw": 5.634,
+			"moved_by": "tools/town_planner (Ponyville overhaul)"
+		},
+		{
+			"ai_label": "",
+			"batch": false,
+			"class": "box",
+			"fit": "rock",
+			"ground": {
+				"max": -17.022,
+				"mean": -17.13,
+				"min": -17.241,
+				"road_overlap": 0.3
+			},
+			"group": "river/springs",
+			"id": "spring_08_boulder_small_3",
+			"light": false,
+			"model": "nature__rnl_ponyville_boulder_small",
+			"moved_m": 0.0,
+			"position": [
+				438.125,
+				-12.921,
+				-7.47
+			],
+			"skin": 0.0,
+			"yaw": 1.651,
+			"moved_by": "tools/town_planner (Ponyville overhaul)"
+		},
+		{
+			"ai_label": "",
+			"batch": false,
+			"class": "box",
+			"fit": "rock",
+			"ground": {
+				"max": -17.022,
+				"mean": -17.13,
+				"min": -17.241,
+				"road_overlap": 0.3
+			},
+			"group": "river/springs",
+			"id": "spring_08_boulder_small_4",
+			"light": false,
+			"model": "nature__rnl_ponyville_boulder_small",
+			"moved_m": 0.0,
+			"position": [
+				441.708,
+				-12.833,
+				-36.709
+			],
+			"skin": 0.0,
+			"yaw": 3.951,
+			"moved_by": "tools/town_planner (Ponyville overhaul)"
+		},
+		{
+			"ai_label": "",
+			"batch": false,
+			"class": "box",
+			"fit": "rock",
+			"ground": {
+				"max": -6.952,
+				"mean": -9.494,
+				"min": -12.117,
+				"road_overlap": 0.19
+			},
+			"group": "river/springs",
+			"id": "spring_08_boulder_large_5",
+			"light": false,
+			"model": "nature__rnl_ponyville_boulder_large",
+			"moved_m": 0.0,
+			"position": [
+				453.691,
+				-12.569,
+				-12.881
+			],
+			"skin": 0.0,
+			"yaw": 6.251,
+			"moved_by": "tools/town_planner (Ponyville overhaul)"
+		},
+		{
+			"ai_label": "",
+			"batch": false,
+			"class": "none",
+			"fit": "rock",
+			"ground": {
+				"max": -16.678,
+				"mean": -19.093,
+				"min": -23.994,
+				"road_overlap": 0.358
+			},
+			"group": "river/springs",
+			"id": "spring_08_pebbles_large_6",
+			"light": false,
+			"model": "nature__rnl_ponyville_pebbles_large",
+			"moved_m": 0.0,
+			"position": [
+				451.949,
+				-13.065,
+				-25.097
+			],
+			"skin": 0.0,
+			"yaw": 2.268,
+			"moved_by": "tools/town_planner (Ponyville overhaul)"
+		},
+		{
+			"ai_label": "",
+			"batch": false,
+			"class": "none",
+			"fit": "rock",
+			"ground": {
+				"max": -23.889,
+				"mean": -25.261,
+				"min": -26.004,
+				"road_overlap": 0.0
+			},
+			"group": "river/springs",
+			"id": "spring_08_pebbles_medium_7",
+			"light": false,
+			"model": "nature__rnl_ponyville_pebbles_medium",
+			"moved_m": 0.0,
+			"position": [
+				441.568,
+				-13.245,
+				-9.348
+			],
+			"skin": 0.0,
+			"yaw": 4.568,
+			"moved_by": "tools/town_planner (Ponyville overhaul)"
+		},
+		{
+			"ai_label": "",
+			"batch": false,
+			"class": "none",
+			"fit": "rock",
+			"ground": {
+				"max": -17.898,
+				"mean": -18.593,
+				"min": -19.389,
+				"road_overlap": 0.0
+			},
+			"group": "river/springs",
+			"id": "spring_08_pebbles_small_8",
+			"light": false,
+			"model": "nature__rnl_ponyville_pebbles_small",
+			"moved_m": 0.0,
+			"position": [
+				445.188,
+				-13.248,
+				-33.602
+			],
+			"skin": 0.0,
+			"yaw": 0.585,
+			"moved_by": "tools/town_planner (Ponyville overhaul)"
+		},
+		{
+			"ai_label": "",
+			"batch": false,
+			"class": "box",
+			"fit": "rock",
+			"ground": {
+				"max": -18.797,
+				"mean": -25.326,
+				"min": -26.731,
+				"road_overlap": 0.107
+			},
+			"group": "river/springs",
 			"id": "spring_09_boulder_large_0",
 			"light": false,
 			"model": "nature__rnl_ponyville_boulder_large",
@@ -8798,12 +8400,12 @@
 			"class": "walk",
 			"ends": [
 				[
-					-51.34,
-					-174.94
+					-50.62,
+					-175.14
 				],
 				[
-					-59.35,
-					-172.75
+					-60.07,
+					-172.55
 				]
 			],
 			"fit": "bridge",
@@ -8824,12 +8426,12 @@
 			"moved_m": 5.1,
 			"position": [
 				-55.345,
-				-12.662,
+				-12.04,
 				-173.845
 			],
-			"roll": -0.02123,
+			"roll": 0.0,
 			"skin": 0.0,
-			"yaw": -2.87471,
+			"yaw": -2.87409,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -8838,12 +8440,12 @@
 			"class": "walk",
 			"ends": [
 				[
-					-50.84,
-					-141.96
+					-50.09,
+					-142.05
 				],
 				[
-					-59.2,
-					-140.98
+					-59.94,
+					-140.89
 				]
 			],
 			"fit": "bridge",
@@ -8863,13 +8465,13 @@
 			"model": "rnl_ponyville_bridge",
 			"moved_m": 5.1,
 			"position": [
-				-55.019,
-				-12.647,
+				-55.015,
+				-12.04,
 				-141.47
 			],
 			"roll": 0.0,
 			"skin": 0.0,
-			"yaw": -3.02487,
+			"yaw": -3.02437,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -8878,12 +8480,12 @@
 			"class": "walk",
 			"ends": [
 				[
-					135.33,
-					-140.52
+					134.98,
+					-141.18
 				],
 				[
-					141.45,
-					-129.05
+					141.8,
+					-128.39
 				]
 			],
 			"fit": "bridge",
@@ -8904,12 +8506,12 @@
 			"moved_m": 5.1,
 			"position": [
 				138.39,
-				-12.538,
+				-12.04,
 				-134.785
 			],
-			"roll": -0.00562,
+			"roll": 0.0,
 			"skin": 0.0,
-			"yaw": -1.08066,
+			"yaw": -1.08092,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -8918,12 +8520,12 @@
 			"class": "walk",
 			"ends": [
 				[
-					-4.59,
-					-101.71
+					-4.3,
+					-102.12
 				],
 				[
-					-9.4,
-					-94.64
+					-9.82,
+					-94.02
 				]
 			],
 			"fit": "bridge",
@@ -8943,13 +8545,13 @@
 			"model": "rnl_ponyville_bridge",
 			"moved_m": 5.1,
 			"position": [
-				-6.993,
-				-12.662,
-				-98.175
+				-7.06,
+				-12.04,
+				-98.07
 			],
-			"roll": -0.02061,
+			"roll": 0.0,
 			"skin": 0.0,
-			"yaw": -2.16867,
+			"yaw": -2.16899,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -8958,12 +8560,12 @@
 			"class": "walk",
 			"ends": [
 				[
-					50.99,
-					-90.89
+					51.01,
+					-91.14
 				],
 				[
-					50.38,
-					-82.02
+					50.36,
+					-81.77
 				]
 			],
 			"fit": "bridge",
@@ -8983,13 +8585,13 @@
 			"model": "rnl_ponyville_bridge",
 			"moved_m": 5.1,
 			"position": [
-				50.684,
-				-12.534,
-				-86.456
+				50.685,
+				-12.035,
+				-86.455
 			],
-			"roll": -0.00727,
+			"roll": 0.0,
 			"skin": 0.0,
-			"yaw": -1.63922,
+			"yaw": -1.64006,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		},
 		{
@@ -8998,12 +8600,12 @@
 			"class": "walk",
 			"ends": [
 				[
-					402.38,
-					-26.87
+					402.1,
+					-27.57
 				],
 				[
-					405.09,
-					-20.09
+					405.37,
+					-19.39
 				]
 			],
 			"fit": "bridge",
@@ -9024,12 +8626,132 @@
 			"moved_m": 5.1,
 			"position": [
 				403.735,
-				-11.793,
+				-11.14,
 				-23.48
 			],
-			"roll": 0.19172,
+			"roll": 0.0,
 			"skin": 0.0,
-			"yaw": -1.19054,
+			"yaw": -1.1905,
+			"moved_by": "tools/town_planner (Ponyville overhaul)"
+		},
+		{
+			"ai_label": "bridge",
+			"batch": false,
+			"class": "walk",
+			"ends": [
+				[
+					95.7,
+					-13.89
+				],
+				[
+					87.2,
+					-14.11
+				]
+			],
+			"fit": "bridge",
+			"height_scale": 0.7,
+			"ground": {
+				"channel_floor": -26.56,
+				"end_a": -16.7,
+				"end_b": -18.68,
+				"fit_score": 3.5,
+				"skew_deg": 0.0,
+				"road_m": 0.3
+			},
+			"group": "bridges",
+			"id": "bridge_11",
+			"label": "Bridge 11",
+			"light": false,
+			"model": "rnl_ponyville_bridge",
+			"moved_m": 5.1,
+			"position": [
+				91.45,
+				-12.013,
+				-14.0
+			],
+			"roll": 0.0,
+			"skin": 0.0,
+			"yaw": 3.11572,
+			"moved_by": "tools/town_planner (Ponyville overhaul)"
+		},
+		{
+			"ai_label": "bridge",
+			"batch": false,
+			"class": "walk",
+			"ends": [
+				[
+					179.61,
+					-52.37
+				],
+				[
+					172.3,
+					-47.56
+				]
+			],
+			"fit": "bridge",
+			"height_scale": 0.7,
+			"ground": {
+				"channel_floor": -26.56,
+				"end_a": -16.7,
+				"end_b": -18.68,
+				"fit_score": 3.5,
+				"skew_deg": 0.0,
+				"road_m": 0.3
+			},
+			"group": "bridges",
+			"id": "bridge_12",
+			"label": "Bridge 12",
+			"light": false,
+			"model": "rnl_ponyville_bridge",
+			"moved_m": 5.1,
+			"position": [
+				175.955,
+				-12.082,
+				-49.965
+			],
+			"roll": 0.0,
+			"skin": 0.0,
+			"yaw": -2.55961,
+			"moved_by": "tools/town_planner (Ponyville overhaul)"
+		},
+		{
+			"ai_label": "bridge",
+			"batch": false,
+			"class": "walk",
+			"ends": [
+				[
+					260.22,
+					-37.39
+				],
+				[
+					263.46,
+					-45.78
+				]
+			],
+			"fit": "bridge",
+			"height_scale": 0.7,
+			"ground": {
+				"channel_floor": -26.56,
+				"end_a": -16.7,
+				"end_b": -18.68,
+				"fit_score": 3.5,
+				"skew_deg": 0.0,
+				"road_m": 0.3
+			},
+			"group": "bridges",
+			"id": "bridge_13",
+			"label": "Bridge 13",
+			"light": false,
+			"model": "rnl_ponyville_bridge",
+			"moved_m": 5.1,
+			"position": [
+				261.84,
+				-11.86,
+				-41.585
+			],
+			"roll": 0.0,
+			"skin": 0.0,
+			"yaw": 1.20227,
 			"moved_by": "tools/town_planner (Ponyville overhaul)"
 		}
 	],

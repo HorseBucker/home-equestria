@@ -1,4 +1,5 @@
 extends Node3D
+const HOUSE_CEILINGS := preload("res://world/buildings/house_ceilings.gd")
 const HOUSE_SHELL_OPS := preload("res://world/buildings/house_shell_ops.gd")
 const HOUSE_FLOOR_FIT := preload("res://world/buildings/house_floor_fit.gd")
 const HOUSE_BEDS := preload("res://world/buildings/house_beds.gd")
@@ -172,6 +173,9 @@ func _ready() -> void:
 	_clear_ramp(house, terrain_ramp)
 	_place_bed.call_deferred()
 	INTERIOR_RANGE.start_door_detail(self)
+	# Roof, attic and porch roof count as ceilings for the walk grid, so it sees the room and the doorstep
+	# under them (house_ceilings.gd, from modChad's Pathfinding Fix). Plain town houses only.
+	if HOUSE_CEILINGS.is_town_house(self): HOUSE_CEILINGS.apply(self)
 	# The authored roof already has inward-facing surfaces. An extra flat sheet sampled
 	# above the floor cut through the sloping eaves and appeared as a blank slab indoors.
 

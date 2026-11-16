@@ -9,7 +9,7 @@ FILES = {
     "paint": ["world/biomes/authored/surface_index.json"],
     "houses": ["world/towns/ponyville/town.tscn"],
     "scenery": ["world/props/ponyville/rnl_scenery.json", "world/props/ponyville/rnl_scenery.scn", "world/props/ponyville/rnl_scenery_defaults.tscn",
-                "world/navigation/river_crossings.gd", "world/towns/ponyville/pad_lifts.json"],
+                "world/towns/ponyville/pad_lifts.json"],          # (river_crossings.gd is not reset: only its bridge list is rewritten)
     "props": ["world/biomes/authored/index.json", "world/props/ponyville_kit/placements.json", "world/props/ponyville/farm_layout.json",
               "world/props/ponyville/town_trees.scn", "world/props/ponyville/outdoor_props.scn"],
 }

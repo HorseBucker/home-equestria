@@ -80,6 +80,8 @@ for h, sh in zip(H, shapes):
     if w > 0:
         say("house in or at the water", f"{label(h)}: roof within {0.5 - w:.1f} m of the water" if w < 0.5 else f"{label(h)}: roof over the water", (h["x"], h["z"]))
     for r in plan.get("railways", []):
+        if r.get("name") == "bunting":
+            continue
         if min(line_dist(p, r["points"]) for p in pr) < 3.0:
             say("house on the railway", label(h), (h["x"], h["z"]))
     for b in plan.get("bridges", []):

@@ -7,7 +7,8 @@ Every square metre inside the plan's edge gets a texture (world/terrain/textures
 - the town: the show's sage packed earth (22, no grass blades, a path for ponies) along every town street
   (roof line to roof line), over the squares and as a short path from each front door to its street; everything
   else in the village is lawn (grass under the rows of houses and in the blocks behind them), with a ring of
-  grass round the fountain
+  grass round the fountain and a band of grass along the Town Hall's walls (not before its steps); a landmark by
+  a street gets a path to its door too
 - dirt roads: the game's dirt trail (1); the railway runs on gravel (5)
 - water: river bed (18) under every river and lake and up its first metre of bank
 - fields: carrots and vegetable rows on field dirt (3), wheat on light grass (2), the Sweet Apple Acres
@@ -138,6 +139,23 @@ for h in plan["houses"]:
     if 0.5 < dist <= 9.0:
         cv2.line(paths, tuple(px([door])[0]), tuple(px([[float(tx[at] + X0), float(ty[at] + Z0)]])[0]), 1, 2, cv2.LINE_AA, 3)
         doorways += 1
+# and from each landmark's door that stands by a street (their doors are in the game's scenery list as it shipped;
+# each goes with its building to the plan's spot)
+import subprocess
+shipped = {e["id"]: e for e in json.loads(subprocess.run(["git", "-C", ROOT, "show", "6b17658:world/props/ponyville/rnl_scenery.json"],
+                                                          capture_output=True, text=True, encoding="utf-8", check=True).stdout)["entries"]}
+for l in plan["landmarks"]:
+    e = shipped.get(l["id"])
+    if tree is None or not e or not isinstance(e.get("door"), dict) or "point" not in e["door"]:
+        continue
+    q = turn([[e["door"]["point"][0] - e["position"][0], e["door"]["point"][1] - e["position"][2]]], l["yaw"] - e.get("yaw", 0.0))[0]
+    door = [l["x"] + q[0], l["z"] + q[1]]
+    dist, at = tree.query(door)
+    if 0.5 < dist <= 12.0:
+        inner = [l["x"] + q[0] * 0.8, l["z"] + q[1] * 0.8]          # from the doorstep itself, not only the point before it
+        cv2.line(paths, tuple(px([inner])[0]), tuple(px([door])[0]), 1, 2, cv2.LINE_AA, 3)
+        cv2.line(paths, tuple(px([door])[0]), tuple(px([[float(tx[at] + X0), float(ty[at] + Z0)]])[0]), 1, 2, cv2.LINE_AA, 3)
+        doorways += 1
 paths = paths.astype(bool)
 tex[paths] = SAGE; mix[paths] = 0.0
 town_all = town | paths
@@ -149,14 +167,31 @@ if fountain:
     r = np.hypot(*np.meshgrid(np.arange(NX) + X0 - fountain["x"], np.arange(NZ) + Z0 - fountain["z"]))
     ring = (r < reach + 2.2) & town
     tex[ring] = GRASS; second[ring] = BRIGHT; mix[ring] = 0.15
+# grass round the Town Hall, to break up the square: an uneven band along its walls, not before its steps (the
+# front third of the way round stays town ground) and not where a street runs through the square
+hall = next((h for h in plan["houses"] if h["design"] == "town_hall"), None)
+if hall:
+    d = TOWN["designs"]["town_hall"]; kk = hall.get("scale") or d["scale"]
+    outline = [[hall["x"] + p[0], hall["z"] + p[1]] for p in turn([[p[0] * kk, p[1] * kk] for p in d["footprint"]], hall["yaw"])]
+    from_hall = ndimage.distance_transform_edt(~fill([outline]))
+    gx_, gz_ = np.meshgrid(np.arange(NX) + X0 - hall["x"], np.arange(NZ) + Z0 - hall["z"])
+    # which way each spot lies from the hall, against the way its steps face
+    off = np.abs((np.arctan2(gx_, gz_) - hall["yaw"] + np.pi) % (2 * np.pi) - np.pi)
+    width = 3.6 + 1.5 * noise(7, 21)
+    through = lines(streets, lambda r: r["width"] + 1.0)
+    band = (from_hall > 0.4) & (from_hall < np.clip(width, 2.2, 5.6)) & (off > math.radians(62)) & squares & ~through & ~paths
+    band = ndimage.binary_opening(band, iterations=1)
+    tex[band] = GRASS; second[band] = BRIGHT; mix[band] = 0.15
+    print(f"grass round the Town Hall: {int(band.sum())} m2")
 skirted = doorways
 
 # ---- roads and railway ----
-dirt = lines([r for r in plan.get("roads", []) if r.get("type") == "dirt"], lambda r: r["width"]) & ~town
+# (a path is drawn at least 3 m wide: at 2 m every cell of it is an edge cell, half grass, and the path all but vanishes)
+dirt = lines([r for r in plan.get("roads", []) if r.get("type") == "dirt"], lambda r: max(3.0, r["width"] + 0.5)) & ~town
 tex[dirt] = TRAIL; mix[dirt] = 0.0
 inside = lines([r for r in plan.get("roads", []) if r.get("type") == "dirt"], lambda r: r["width"]) & town
 tex[inside] = SAGE                                             # roads running into town become town ground
-rail = lines([r for r in plan.get("railways", []) if not r.get("outside")], lambda r: 4.0)
+rail = lines([r for r in plan.get("railways", []) if not r.get("outside") and r.get("name") != "bunting"], lambda r: 4.0)
 tex[rail] = GRAVEL; mix[rail] = 0.0
 
 # ---- water: river bed under it and up the first metre of bank ----
@@ -179,6 +214,7 @@ for t in np.unique(tex):
     other[near] = t
 edge = np.isfinite(dist_other)
 fade = np.clip(0.5 * (1.0 - (dist_other - 1.0) / EDGE), 0.0, 0.5)
+fade[base == TRAIL] *= 0.5            # a dirt road keeps its own colour to its edge; the grass beside it fades into it
 overlay[edge] = other[edge]
 blend[edge] = fade[edge]
 # where there is no neighbour, the overlay is the drift texture at its mix

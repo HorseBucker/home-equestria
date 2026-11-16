@@ -14,7 +14,8 @@ make_background_houses.gd)
   house and pony_households.gd brings the family in. A vacant one carries `vacant`, and no reservation,
   so a pony can give it to the player.
 - Every background house is the merged, outside-only house (background/house_X_bg.scn) under
-  BackgroundHouses, named bg_NNN.
+  BackgroundHouses, named bg_NNN, leaning a little its own way as the show's houses do (`lean`,
+  plan_geometry.house_leans: never far enough to touch a neighbour; its foot and its collision stay put).
 - Sugarcube Corner and the Town Hall move to the plan's spots (the Town Hall 4 cm proud of the ground, so its
   lowest step does not flicker against it).
 Props, scenery, the kit and the market stalls are left for later steps. Run it on the town.tscn from
@@ -22,6 +23,8 @@ git (it refuses a town it has already built).
 """
 import json, math, os, re, statistics, sys
 import numpy as np
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import plan_geometry as G
 
 ROOT, PLAN = sys.argv[1], sys.argv[2]
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -140,7 +143,8 @@ def gd_str(v):
 # ---- the new houses ----
 nodes = []
 real = vacant = bg = 0
-for h in plan["houses"]:
+leans = G.house_leans(plan)
+for h_index, h in enumerate(plan["houses"]):
     design = h["design"]
     if len(design) != 1:
         continue
@@ -163,8 +167,10 @@ for h in plan["houses"]:
     else:
         bg += 1
         rid = ext_id(f"res://world/towns/ponyville/background/house_{design}_bg.scn")
+        lean = leans[h_index]
         nodes.append(nl.join([f'[node name="bg_{bg:03d}" parent="BackgroundHouses" instance=ExtResource("{rid}")]',
-                              f"transform = {transform(h['yaw'], scale, h['x'], y, h['z'])}"]) + nl + nl)
+                              f"transform = {transform(h['yaw'], scale, h['x'], y, h['z'])}"]
+                             + ([f"lean = Vector2({lean[0]}, {lean[1]})"] if lean != (0.0, 0.0) else [])) + nl + nl)
 holder = f'[node name="BackgroundHouses" type="Node3D" parent="."]{nl}{nl}'
 
 # ---- Sugarcube Corner and the Town Hall ----
@@ -180,7 +186,8 @@ for h in plan["houses"]:
             scale = math.sqrt(vals[0] ** 2 + vals[3] ** 2 + vals[6] ** 2)
             y = ground_under(h["design"], scale, h)
             if h["design"] == "town_hall":
-                y += 0.04          # its lowest step lay exactly in the ground's plane and flickered against it
+                # on its plinth (elevation.py `plinths`): its floor on the plinth's top, its steps down to the square
+                y = float(ground[min(NZ - 1, max(0, round(h["z"]) - Z0)), min(NX - 1, max(0, round(h["x"]) - X0))]) + 0.06
             kept[i] = s[:m.start()] + "transform = " + transform(h["yaw"], scale, h["x"], y, h["z"]) + s[m.end():]
             moved.append(target)
 

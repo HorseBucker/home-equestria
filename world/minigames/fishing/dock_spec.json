@@ -1,14 +1,14 @@
 {
   "id": "ponyville_river_fishing",
   "origin": [
-    235.5,
+    222.73,
     -12.2,
-    -112.13
+    -112.97
   ],
   "bank_direction": [
-    0.854,
+    0.64,
     0.0,
-    0.52
+    0.768
   ],
   "width": 3.6,
   "length": 8.0,

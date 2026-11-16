@@ -18,8 +18,8 @@ const COVER := preload("res://world/ui/loading_cover.gd")
 ## front door once it is streamed in: back/side metres from the handle, lift of the look point}
 const VIEWS := {
 	"above_ponyville": {"stand": Vector2(30.5, -80.9), "height": 38.0, "look": Vector3(100.5, 0.0, -205.89)},
-	"golden_oak": {"door": Vector3(-11.936, -10.017, -248.494), "back": 21.0, "side": 6.0, "lift": 7.0},
-	"fluttershy_cottage": {"door": Vector3(409.967, -9.357, -4.033), "back": 13.0, "side": -4.0, "lift": 2.5},
+	"golden_oak": {"door": Vector3(-8.72, -10.597, -254.904), "back": 21.0, "side": 6.0, "lift": 7.0},
+	"fluttershy_cottage": {"door": Vector3(409.967, -10.127, -4.033), "back": 13.0, "side": -4.0, "lift": 2.5},
 	"zecora_hut": {"door": Vector3(-34.5, -37.4, 993.9), "back": 9.0, "side": 3.0, "lift": 1.8},
 	"town_square": {"stand": Vector2(101.3, -197.4), "height": 1.2, "look": Vector3(114.0, 1.5, -189.4)},
 	"sweet_apple_acres": {"stand": Vector2(-1.7, 48.4), "look": Vector3(-27.74, 4.0, 51.781)},

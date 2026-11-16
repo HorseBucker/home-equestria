@@ -11,7 +11,8 @@ extends SceneTree
 ##   the front door shut for good;
 ## - no rooms (floors, room faces, light seals) and no interior script, so it is never in the
 ##   house_interiors group: residents, beds, furniture and the player's home grant all pass it by;
-## - collision: a box over each of its floor rectangles (layout.json), walls high.
+## - collision: a box over each of its floor rectangles (layout.json), walls high;
+## - a small script (background/background_house.gd) that leans what is drawn by the house's own `lean`.
 ##   godot --headless --xr-mode off --path <project> --script res://tools/town_planner/build/make_background_houses.gd
 
 const OUT := "res://world/towns/ponyville/background"
@@ -85,6 +86,7 @@ func _init() -> void:
 		var lod_at := Time.get_ticks_msec()
 		var mesh := importer.get_mesh()
 		var out := Node3D.new(); out.name = "BackgroundHouse" + key.to_upper()
+		out.set_script(load("res://world/towns/ponyville/background/background_house.gd"))     # its lean (build_town.py sets each house's)
 		out.set_meta("background_house", true)
 		out.set_meta("building_design", key)
 		var body := MeshInstance3D.new(); body.name = "Exterior"; body.mesh = mesh

@@ -14,6 +14,48 @@ const MEASURED_RADIUS := {"cypress": 1.0}
 const RANGE_SMALL := 45.0
 const RANGE_MEDIUM := 90.0
 const RANGE_TALL := 160.0
+const FIELD_RANGE := 170.0
+## The far look of a flower-meadow clump: [colour, radius, height of its middle].
+const FIELD_DOT := {"lupin_clump": [Color(0.63, 0.42, 0.87), 0.3, 0.36], "daisy_clump": [Color(0.98, 0.97, 0.88), 0.22, 0.2],
+	"sunflower_clump": [Color(0.98, 0.8, 0.18), 0.34, 1.35], "rose_bed": [Color(0.9, 0.24, 0.36), 0.5, 0.2],
+	"flowering_shrub": [Color(0.96, 0.55, 0.76), 0.55, 0.5]}
+var _dot_meshes: Dictionary = {}
+
+## One eight-triangle dot per clump of a meadow cell, shown from where the clumps themselves stop being drawn: a
+## meadow of nine thousand clumps is millions of triangles if all of it draws in full, and bare beyond 45 m if not.
+func _field_dots(kind: String, rows: Array) -> void:
+	if not FIELD_DOT.has(kind): return
+	var look: Array = FIELD_DOT[kind]
+	if not _dot_meshes.has(kind):
+		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var r: float = look[1]
+		var tips := [Vector3(r, 0, 0), Vector3(0, 0, r), Vector3(-r, 0, 0), Vector3(0, 0, -r)]
+		var top := Vector3(0, r * 0.7, 0); var bottom := Vector3(0, -r * 0.7, 0)
+		for i in 4:
+			var a: Vector3 = tips[i]; var b: Vector3 = tips[(i + 1) % 4]
+			for tri: Array in [[top, b, a], [bottom, a, b]]:
+				var n := (Vector3(tri[1]) - Vector3(tri[0])).cross(Vector3(tri[2]) - Vector3(tri[0])).normalized()
+				if n.dot(Vector3(tri[0]) + Vector3(tri[1]) + Vector3(tri[2])) > 0.0: tri.reverse()
+				else: n = -n
+				for v: Vector3 in tri: st.set_normal(n); st.add_vertex(v)
+		var paint := StandardMaterial3D.new()
+		paint.albedo_color = look[0]; paint.roughness = 1.0
+		st.set_material(paint)
+		var mesh: Mesh = st.commit()
+		_dot_meshes[kind] = _season_mesh(mesh) if LOOK_SEASON_PLANTS else mesh
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = _dot_meshes[kind]
+	mm.instance_count = rows.size()
+	for i in rows.size():
+		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, _placement(rows[i]).origin + Vector3.UP * float(look[2])))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.visibility_range_begin = (RANGE_SMALL if kind in SMALL else RANGE_MEDIUM) - 4.0
+	mmi.visibility_range_end = FIELD_RANGE
+	mmi.visibility_range_end_margin = 10.0
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mmi)
 ## Low or thin props whose shadow is barely visible but costs a shadow pass per cell; trees,
 ## well, carts, barrels and benches keep theirs. October 13 also removes bush,
 ## flowering-shrub, log-pile and crop-row shadows, including bush proxy meshes.
@@ -35,7 +77,10 @@ func _ready() -> void:
 	if not (parsed is Dictionary): return
 	var groups := {}
 	for row: Dictionary in (parsed as Dictionary).get("entries", []):
-		var key := "%s|%d|%d" % [row.kind, floori(float(row.x) / CELL), floori(float(row.z) / CELL)]
+		# The flower meadow's rows (group "flower-meadow", Ponyville overhaul) are batched apart from the gardens': they
+		# are seen as a field of colour from the road, so past a clump's own range each is drawn as a dot of its
+		# flower's colour, out to FIELD_RANGE (_field_dots).
+		var key := "%s|%d|%d%s" % [row.kind, floori(float(row.x) / CELL), floori(float(row.z) / CELL), "|field" if str(row.get("group", "")) == "flower-meadow" else ""]
 		if not groups.has(key): groups[key] = []
 		(groups[key] as Array).append(row)
 	var parts := {}
@@ -66,6 +111,7 @@ func _ready() -> void:
 			add_child(mmi)
 			if kind in ACTIVITY_STATE.GARDEN:
 				for i: int in rows.size(): _remember_garden(str(rows[i].id), mm, i, _placement(rows[i]).origin)
+		if key.ends_with("|field"): _field_dots(kind, rows)
 		for row: Dictionary in rows:
 			if bool(row.get("blocking", false)): _collider(body, row, kind)
 	# The town's own trees answer "where are the trees" (falling leaves, leaf piles, birds).

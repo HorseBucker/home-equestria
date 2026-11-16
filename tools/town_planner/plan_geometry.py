@@ -157,3 +157,32 @@ def front_of(landmark_id):
 def facing(dx, dz):
     """The angle of a direction on the map: 0 south (+z), pi/2 east (+x), pi north, -pi/2 west."""
     return math.atan2(dx, dz)
+
+
+# ---- the lean of the background houses (the show draws Ponyville's houses a little askew) ----
+# where a bunting line can be tied to each design: the heart on design c's roof ridge (model units), else the roof's top
+ROOF_TIE = {"c": (0.275, 0.93, -0.098)}
+HOUSE_TOP = {"a": 0.95, "b": 0.95, "c": 0.97, "d": 0.95, "e": 0.9, "f": 0.9, "g": 0.95, "h": 0.95}
+
+
+def house_leans(plan):
+    """For each of the plan's houses, how its walls lean: (lx, lz), the sideways shift per unit of height in the
+    house's own space (a shear, so its foot stays where it is and flat). Background houses only; each its own
+    amount and direction (0.7 to 2.6 degrees), the same every run; never more than would carry its roof 45% of
+    the way to its nearest neighbour's."""
+    import hashlib
+    shapes = [shape(h) for h in plan["houses"]]
+    others = [shape(l) for l in plan.get("landmarks", []) if l["id"] in SCEN and SCEN[l["id"]].get("footprint")]
+    out = []
+    for n, h in enumerate(plan["houses"]):
+        if not h.get("filler", True) or len(h["design"]) != 1:
+            out.append((0.0, 0.0)); continue
+        key = hashlib.md5(f"lean {h['x']:.1f},{h['z']:.1f},{h['design']}".encode()).hexdigest()
+        amount = 0.012 + int(key[:4], 16) / 65535.0 * 0.033
+        angle = int(key[4:8], 16) / 65535.0 * math.tau
+        room = min([gap(shapes[n], shapes[m]) for m, o in enumerate(plan["houses"]) if m != n and abs(o["x"] - h["x"]) + abs(o["z"] - h["z"]) < 40]
+                   + [gap(shapes[n], s) for s in others if abs(s[0][0] - h["x"]) + abs(s[0][1] - h["z"]) < 60] + [9.0])
+        height = HOUSE_TOP.get(h["design"], 0.95) * house_scale(h)
+        amount = min(amount, max(0.0, room) * 0.45 / height)
+        out.append((round(math.cos(angle) * amount, 4), round(math.sin(angle) * amount, 4)))
+    return out

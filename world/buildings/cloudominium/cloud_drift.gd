@@ -159,12 +159,14 @@ func _update_riders() -> void:
 	_update_loose()
 	# Untyped: a rider freed while aboard (despawned with the player far away) cannot be assigned to a typed
 	# loop variable, and the error then repeated every physics frame (found by the Ponyville overhaul's lab).
-	for pony in _riders.duplicate():
-		if not is_instance_valid(pony):
-			_riders.erase(pony)
-		elif pony.moving_support != frame or not holds(pony.global_position):
+	# (A freed rider cannot be erased from the typed list either: the riders still aboard are kept instead.)
+	var aboard: Array[Node] = []
+	for pony in _riders:
+		if not is_instance_valid(pony): continue
+		if pony.moving_support != frame or not holds(pony.global_position):
 			if pony.moving_support == frame: pony.set_moving_support(null)
-			_riders.erase(pony)
+		else: aboard.append(pony)
+	_riders = aboard
 	for navigator: Node in get_tree().get_nodes_in_group("pony_navigators"):
 		var pony: Node3D = navigator.get("pony") as Node3D
 		if pony == null or not pony.has_method("set_moving_support") or pony.moving_support != null: continue
