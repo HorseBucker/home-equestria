@@ -33,7 +33,13 @@ func _ground(x: float, z: float) -> float:
 
 
 func _service(at: Vector3) -> Node:
-	return PLACEMENT.select_service(get_tree().get_nodes_in_group("pony_navigation"), at)
+	var found: Node = PLACEMENT.select_service(get_tree().get_nodes_in_group("pony_navigation"), at)
+	if found != null: return found
+	# outside every region's box (the plan's west edge lies 86 m beyond Ponyville's): a resident keeps her region's
+	# service there, whose bounds are "a streaming footprint, not an invisible fence" and grow where there is ground
+	for s in get_tree().get_nodes_in_group("pony_navigation"):
+		if str(s.get("zone_id")) == "ponyville" or str(s.get_path()).contains("ResidentNavigation_ponyville"): return s
+	return null
 
 
 func _stand(x: float, z: float) -> void:
@@ -145,11 +151,19 @@ func _go() -> void:
 	# ---- doors ----
 	var homes: Array = get_tree().get_nodes_in_group("house_interiors")
 	var skip_doors := OS.get_cmdline_user_args().has("--nav-skip-doors")
+	for s in get_tree().get_nodes_in_group("pony_navigation"): print("NAV service ", s.get_path(), " zone ", s.get("zone_id"), " bounds ", s.get("bounds"))
+	# `--nav-doors plot_052,town_hall`: only these houses' doors (and no trips after them)
+	var only_doors := PackedStringArray()
+	var lab_args := OS.get_cmdline_user_args()
+	for i in lab_args.size():
+		if lab_args[i] == "--nav-doors" and i + 1 < lab_args.size(): only_doors = lab_args[i + 1].split(",")
 	var sunk := 0; var blocked := 0; var walked := 0
 	var again: Array = []
 	for home: Node3D in homes:
 		if skip_doors or not home.is_inside_tree() or not home.has_method("outside") or not home.has_method("inside"): continue
+		if not only_doors.is_empty() and not only_doors.has(str(home.get_parent().name)): continue
 		var out: Vector3 = home.outside()
+		if not only_doors.is_empty(): print("NAV door %s: outside %s, inside %s, service %s" % [home.get_parent().name, out, home.inside(), _service(out)])
 		var h := _ground(out.x, out.z)
 		var off := out.y - h if is_finite(h) else 0.0
 		if off > 30.0: continue                                  # a sky home's door is not on the ground
@@ -177,6 +191,8 @@ func _go() -> void:
 			_why_not(out2)
 	print("NAV walk-in houses: ", homes.size(), "; a pony walks up to the door of ", walked, "; cannot: ", blocked, "; door spots more than 0.5 m off the ground: ", sunk, "; asked twice: ", again.size())
 	# ---- routes ----
+	if not only_doors.is_empty():
+		print("NAV done"); get_tree().quit(); return
 	var fountain := Vector2(108.0, -183.0)
 	var trips: Array = []
 	var population: Variant = game.get("population")

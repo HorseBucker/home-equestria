@@ -377,7 +377,15 @@ func _reach_squared() -> float:
 		_reach_sq=(r*r+h*h)*k*k+.01
 	return _reach_sq
 func inside() -> Vector3:return to_global(Vector3(doorway.x,floor_y,doorway.z-maxf(.20,door_width+.06)))
-func outside() -> Vector3:return to_global(approach)
+## The spot a pony goes in from. Where a building stands down in the ground (the Town Hall flat on its square, the
+## barn with its foundation buried: play test 2026-11-16) the toe of its ramp is under the grass, and ponies could
+## not go in from a spot under the ground: it is lifted onto the ground there.
+func outside() -> Vector3:
+	var at := to_global(approach)
+	if is_instance_valid(WorldTerrain.instance):
+		var ground: float = WorldTerrain.instance.height_at(at)
+		if is_finite(ground) and ground > at.y and ground - at.y < 1.5: at.y = ground
+	return at
 func center() -> Vector3:
 	var rect:Rect2=floors[0];var mid:=rect.get_center()
 	return to_global(Vector3(mid.x,floor_y,mid.y))

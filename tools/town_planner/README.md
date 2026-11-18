@@ -149,6 +149,75 @@ python tools/town_planner/detour_check.py tools/town_planner/ponyville_planV8.js
   `build/qc/town_lab.gd` (things off the ground, pictures of 50 views in `build/out/lab`) and
   `build/qc/nav_lab.gd` (a pony's route over every bridge, every doorstep, routes to a spread of doors).
 
+## The third play test (plan V10)
+
+`ponyville_planV9.json` is V8 as edited in the planner after the second play test (the paths to the three
+footbridges redrawn); `ponyville_planV10.json` is V9 after `playtest_fixes2.py`, and is what is built:
+
+```
+python tools/town_planner/playtest_fixes2.py tools/town_planner/ponyville_planV9.json tools/town_planner/ponyville_planV10.json tools/town_planner/ponyville_planV8.json
+python tools/town_planner/elevation.py tools/town_planner/ponyville_planV10.json
+```
+
+- The Town Hall stands flat on the square: no plinth; its node 4 cm under the ground, so the cobble foundation
+  and the stone ramp before its steps are buried (`build_town.py`), and `hall_interior.gd` lifts the spot a pony
+  goes in from onto the ground.
+- The Golden Oak at (-15.5, -267), its door to the bend of Library Street, with its path; the fountain's four
+  lamps spread over the Town Square; the plan key `wells` (a list of [x, z]) places a well exactly
+  (`plan_props.py` keeps trees, bushes and gardens off it, and gives that square no other).
+- `plan_props.py`: six benches against the Town Hall's sides and back, facing away from it; flowerbeds and garden
+  flowers never in a street.
+- `plan_scenery.py` `DROP`: the bush clump on the slope behind Fluttershy's cottage and the plant pot in the
+  middle of the Town Square are left out.
+- The brook is heard from the bank (`world/audio/soundscape.gd`: `STREAM_UNIT`, `STREAM_DB`, `STREAM_REACH`).
+- V9 had lost its three `bunting` lines; the script carries them over from V8 (third argument).
+
+Fourth round, same day (still V9 to V10 by `playtest_fixes2.py`):
+
+- A whole ring of grass round the Town Hall, open only for a walk as wide as its steps (`apply_paint.py`).
+- A dirt road marked `"narrow": true` is painted its own width (the library's path from its ramp's foot, the
+  station's path from its steps to West Row); the plan key `no_door_path` lists landmarks that get no strip of
+  town ground to their door.
+- `plan_scenery.py` `SEAT`: the barn and the stage by Trixie's wagon stand down in the ground so their cobble
+  foundations do not show; `HouseInterior.outside()` lifts any spot before a door that lies under the ground
+  onto it (this replaces the Town Hall's own override).
+- Game code, by hand: the Cloudominium's door faces the town as it drifts (`cloud_drift.gd`, `FACE_TOWN`); no
+  apples while the crowns are bare (`season_state.gd` `crowns_out`, `harvest_state.gd`); the boutique's doorstep
+  and furniture (`world/buildings/boutique/`); still water in the Town Square fountain, made at run time
+  (`world/water/fountain_water.gd`), its sound very soft and placed at the fountain; the brook loop without
+  its bubbling (`make_stream_sound.py`); a day step `drink_fountain` (`world/life/day/actions/drink_at_fountain.gd`,
+  `day_tables.json`).
+- `qc/probe_scene.gd`, `qc/probe_low.gd`: what a building scene is made of; where a scenery model's steps are.
+
+## Better houses for the real homes (plans V11 to V14)
+
+`ponyville_planV11.json` is V10 as edited in the planner (two kiosks and the party cannon). Designs b and c have
+little more than a bed inside, so the real homes become designs g, h, f and a wherever one fits:
+
+```
+python tools/town_planner/redesign_homes.py tools/town_planner/ponyville_planV11.json tools/town_planner/ponyville_planV12.json tools/town_planner/ponyville_planV8.json
+python tools/town_planner/finish_homes.py tools/town_planner/ponyville_planV13.json tools/town_planner/ponyville_planV14.json tools/town_planner/ponyville_planV8.json tools/town_planner/ponyville_planV12.json
+python tools/town_planner/elevation.py tools/town_planner/ponyville_planV14.json
+```
+
+- `redesign_homes.py` (V11 to V12, a proposal): each real b or c home becomes a bigger design with its door where
+  the old door was; households first, the best-loved ponies with the biggest designs (the `TIER` table); a
+  background house in the way goes.
+- `ponyville_planV13.json` is V12 as edited in the planner: houses added back so the streets stay full, ponies
+  moved between homes, four new residents named on their houses.
+- `finish_homes.py` (V13 to V14, what is built): the planner edits a house's name, not its residents, so each
+  home's `residents` are read from its name ("Linky" is the pony the game calls shoeshine); houses added or moved
+  since V12 that overlap something are slid clear (a neighbour gives way to a hemmed-in home); the library's and
+  the station's paths start under their ramp and steps.
+- Build steps changed with it: a `narrow` dirt road is laid by distance from its line (`apply_paint.py`: a line
+  two cells thick lay half a cell to one side); `plan_scenery.py` `SEAT` lowers the boutique onto its foundation
+  and `SINK` sets the fountain on the ground; `make_background_houses.gd` finishes each door as the game does for
+  a real house (cleaned door panel, arched doors set back with a jamb) and keeps parts of different vertex
+  layouts in separate surfaces.
+- Game data, by hand: Cloudchaser, Thunderlane, Sunshower Raindrops and White Lightning live in Ponyville
+  (`default_assignments.json`, and a one-time move for existing worlds in `pony_population_config.gd`); Linky is
+  named just Linky; Amethyst Star talks at length (her prompt).
+
 ## Building it into the game
 
 Each step writes game data from `ponyville_planV8.json`. One command runs them all, in order:
@@ -248,6 +317,39 @@ Step 7, pathing and the code's own spots (`plan_navigation.py`, `plan_code_spots
   plan's own line still has to be laid: the track's builder is not in the source release.
 - `world/mechanics/jobs/cider_stand.gd` now stays hidden until the farm stall it lines up with exists (the stall
   is only built once the player is near the farm; until then the stand, keg and all, stood at the world's origin).
+
+Step 8, the town at each density (`build_density.py`, after the full build of the high plan):
+
+```
+python tools/town_planner/make_density_plans.py tools/town_planner/ponyville_planV14.json                  # plans for each setting
+python tools/town_planner/fill_vacant_homes.py tools/town_planner/ponyville_planV14_{minimum,low,medium,high}.json
+python tools/town_planner/build/build_density.py . tools/town_planner/ponyville_planV14.json tools/town_planner/ponyville_planV15_{minimum,low,medium}.json
+```
+
+- Settings > Graphics > Town density (`video/town_density`: Follow preset, Minimum, Low, Medium, High; Follow preset
+  is Minimum on Very Low, Low, Medium, then High): 75, 130, 190 or 260 houses. High is `town.tscn` as built; the
+  others are `town_<setting>.tscn`, `town.tscn` with that plan's houses: a house the full town has as the same
+  kind and size is its node as built, one that changed is made as `build_town.py` makes it. A house has one name
+  at every setting (the full town's; `plot_5NN` / `bg_5NN` for those real or background only below High).
+- The gardens of each lower town (`world/props/ponyville_kit/density/<setting>.json`, plan_props.py's gardens step
+  run on that plan, nothing else of it): they replace `placements.json`'s garden rows (group `house:*`, id
+  `*_ovNNNN`) when the town loads at that setting (`town_density.gd kit_entries`, read by `kit_dressing.gd` and
+  `kit_spots.gd`). Trees, street furniture, bunting, farm and vegetation are the full town's everywhere.
+- `world/towns/ponyville/density/houses.json`: every house that is a real home at some setting, and each design's
+  footprint, for keeping the player's home.
+- The game: `main.tscn` no longer holds the town; `game.gd` instances the chosen one first thing
+  (`town_density.gd instance_town`), and the title screen loads it alongside `main.tscn`. A change applies at the
+  next world load (Settings > Reload world now saves and reloads the world). The walk grid keys itself on the
+  colliders, so each density has its own cache.
+- The player's home is kept at every density: `arrival_story.gd` remembers each world's home in
+  `user://town_homes.json` (scene, name, transform) whenever it is found; when a town is instanced, every
+  remembered home this setting lacks as a real home is put back, and the background houses its footprint stands
+  on are taken out (never a pony's home or another remembered one). A world's home from before this setting is
+  found once from its saved `arrival.home` against `houses.json`. The setting's note warns about any world whose
+  home could not be remembered (none, unless the file cannot be written).
+- Checks: `build/qc/lab_density.gd` (the loaded town, its houses, gardens and kept homes; `--grant` gives a home
+  and shows it remembered) with `[video] town_density` set in the scratch settings.cfg; `perf_lab.gd` the same way.
+- After a rebuild of the high plan, run the three commands again: the density plans come from the built plan.
 
 Checking the build:
 

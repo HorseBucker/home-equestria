@@ -146,8 +146,8 @@ shipped = {e["id"]: e for e in json.loads(subprocess.run(["git", "-C", ROOT, "sh
                                                           capture_output=True, text=True, encoding="utf-8", check=True).stdout)["entries"]}
 for l in plan["landmarks"]:
     e = shipped.get(l["id"])
-    if tree is None or not e or not isinstance(e.get("door"), dict) or "point" not in e["door"]:
-        continue
+    if tree is None or not e or not isinstance(e.get("door"), dict) or "point" not in e["door"] or l["id"] in plan.get("no_door_path", []):
+        continue                                                # (no_door_path: it has a dirt path of its own)
     q = turn([[e["door"]["point"][0] - e["position"][0], e["door"]["point"][1] - e["position"][2]]], l["yaw"] - e.get("yaw", 0.0))[0]
     door = [l["x"] + q[0], l["z"] + q[1]]
     dist, at = tree.query(door)
@@ -177,17 +177,33 @@ if hall:
     gx_, gz_ = np.meshgrid(np.arange(NX) + X0 - hall["x"], np.arange(NZ) + Z0 - hall["z"])
     # which way each spot lies from the hall, against the way its steps face
     off = np.abs((np.arctan2(gx_, gz_) - hall["yaw"] + np.pi) % (2 * np.pi) - np.pi)
-    width = 3.6 + 1.5 * noise(7, 21)
-    through = lines(streets, lambda r: r["width"] + 1.0)
-    band = (from_hall > 0.4) & (from_hall < np.clip(width, 2.2, 5.6)) & (off > math.radians(62)) & squares & ~through & ~paths
-    band = ndimage.binary_opening(band, iterations=1)
+    # (fourth round: a whole ring of grass round the hall, under it too, so no town ground shows at its foot; open
+    # only before the steps, a walk as wide as they are from the square to their foot)
+    reach = 13.0 + 0.9 * noise(9, 21)
+    fx, fz = math.sin(hall["yaw"]), math.cos(hall["yaw"])
+    ahead = gx_ * fx + gz_ * fz; aside = np.abs(gx_ * fz - gz_ * fx)
+    walk = (ahead > 0) & (aside < 2.3)
+    band = (np.hypot(gx_, gz_) < np.clip(reach, 11.5, 14.5)) & ~walk
     tex[band] = GRASS; second[band] = BRIGHT; mix[band] = 0.15
     print(f"grass round the Town Hall: {int(band.sum())} m2")
 skirted = doorways
 
 # ---- roads and railway ----
 # (a path is drawn at least 3 m wide: at 2 m every cell of it is an edge cell, half grass, and the path all but vanishes)
-dirt = lines([r for r in plan.get("roads", []) if r.get("type") == "dirt"], lambda r: max(3.0, r["width"] + 0.5)) & ~town
+# (a road marked "narrow" is drawn its own width: a path that should be no wider than the door ramp it leads to)
+# A narrow one is laid by distance from its line, not drawn as a line: a line 2 cells thick lies half a cell to
+# one side of where it should (the library's and the station's paths missed their ramp and steps by that).
+dirt = lines([r for r in plan.get("roads", []) if r.get("type") == "dirt" and not r.get("narrow")], lambda r: max(3.0, r["width"] + 0.5))
+for r_ in plan.get("roads", []):
+    if r_.get("type") == "dirt" and r_.get("narrow") and len(r_["points"]) > 1:
+        gx2, gz2 = np.meshgrid(np.arange(NX) + X0, np.arange(NZ) + Z0)
+        near_ = np.full((NZ, NX), 1e9)
+        for a_, b_ in zip(r_["points"][:-1], r_["points"][1:]):
+            dx_, dz_ = b_[0] - a_[0], b_[1] - a_[1]
+            t_ = np.clip(((gx2 - a_[0]) * dx_ + (gz2 - a_[1]) * dz_) / ((dx_ * dx_ + dz_ * dz_) or 1.0), 0.0, 1.0)
+            near_ = np.minimum(near_, np.hypot(gx2 - (a_[0] + t_ * dx_), gz2 - (a_[1] + t_ * dz_)))
+        dirt |= near_ <= max(1.0, r_["width"] / 2 + 0.2)
+dirt &= ~town
 tex[dirt] = TRAIL; mix[dirt] = 0.0
 inside = lines([r for r in plan.get("roads", []) if r.get("type") == "dirt"], lambda r: r["width"]) & town
 tex[inside] = SAGE                                             # roads running into town become town ground

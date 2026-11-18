@@ -27,9 +27,9 @@ const BRIDGE_ENDS := {
 	"bridge_08": [Vector2(-4.30, -102.12), Vector2(-9.82, -94.02)],
 	"bridge_09": [Vector2(51.01, -91.14), Vector2(50.36, -81.77)],
 	"bridge_10": [Vector2(402.10, -27.57), Vector2(405.37, -19.39)],
-	"bridge_11": [Vector2(95.70, -13.89), Vector2(87.20, -14.11)],
-	"bridge_12": [Vector2(179.61, -52.37), Vector2(172.30, -47.56)],
-	"bridge_13": [Vector2(260.22, -37.39), Vector2(263.46, -45.78)],
+	"bridge_11": [Vector2(95.84, -14.39), Vector2(86.99, -14.34)],
+	"bridge_12": [Vector2(180.07, -52.56), Vector2(172.18, -47.80)],
+	"bridge_13": [Vector2(260.32, -37.29), Vector2(263.56, -45.68)],
 }
 ## Approach pairs walked end to end by a pony, used instead of the computed ones. The South
 ## bridge's old skewed placement put its computed south point beside the ramp rail

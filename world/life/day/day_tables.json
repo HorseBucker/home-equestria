@@ -417,6 +417,21 @@
       "phrase": "go fishing at the {target}",
       "reasons": "fish"
     },
+    "drink_fountain": {
+      "weight": 1.2,
+      "handler": "drink_at_fountain",
+      "hours": [
+        9,
+        18.5
+      ],
+      "target": "fountain",
+      "minutes": [
+        3,
+        6
+      ],
+      "phrase": "have a drink at the {target}",
+      "reasons": "drink"
+    },
     "cook": {
       "weight": 1.2,
       "handler": "cook_at_home",
@@ -710,6 +725,11 @@
         "station:fishing_dock"
       ]
     },
+    "fountain": {
+      "places": [
+        "landmark:fountain_01"
+      ]
+    },
     "kitchen": {
       "places": [
         "home"
@@ -898,6 +918,12 @@
       "to catch something for dinner",
       "because the river is calm today",
       "to practise her casting"
+    ],
+    "drink": [
+      "because she is thirsty",
+      "on her way through the square",
+      "because the water looks so cool",
+      "after a long walk"
     ],
     "cook": [
       {

@@ -65,6 +65,7 @@ kbd { background:#111; border:1px solid var(--line); border-radius:3px; padding:
 	<small>Or hold <kbd>Alt</kbd>: drag moves the map, wheel resizes it, <kbd>Shift</kbd>+wheel turns it.</small>
 
 	<div id="counts"></div>
+	<div id="density"></div>
 	<h2>Keys</h2>
 	<small>
 	Drag with the right or middle button (or hold <kbd>Space</kbd>) to pan; wheel zooms.<br>
@@ -355,6 +356,17 @@ function draw() {
 	}
 	document.getElementById("counts").textContent = `${plan.houses.filter(x => !x.filler).length} real homes (${plan.houses.filter(x => !x.filler && (x.residents || []).length).length} lived in, ${plan.houses.filter(x => !x.filler && !(x.residents || []).length && x.design.length === 1).length} vacant), ${plan.houses.filter(x => x.filler).length} background houses, ` +
 		`${plan.roads.filter(r => (r.type || "town") === "town").length} town streets, ${plan.roads.filter(r => r.type === "dirt").length} dirt roads, ${plan.rivers.length} rivers, ${plan.lakes.length} lakes, ${plan.bridges.length} bridges`;
+	// Town density plans (make_density_plans.py): how many vacant real homes this setting's plan has against its target
+	const density = document.getElementById("density");
+	if (density) {
+		if (plan.density) {
+			const vacant = plan.houses.filter(x => !x.filler && !(x.residents || []).length && x.design.length === 1).length;
+			const target = plan.density.vacant_target;
+			density.innerHTML = `<b>${plan.density.setting} density</b>: ${vacant} vacant real homes, target ${target} ` +
+				(vacant === target ? "&#10003;" : vacant < target ? `(add ${target - vacant})` : `(${vacant - target} over)`);
+			density.style.color = vacant === target ? "#3a7d2c" : "#b5651d";
+		} else density.textContent = "";
+	}
 }
 function toWorldPixel(x, y) { return {x: (x - canvas.width / 2) / (view.scale * devicePixelRatio) + view.x, z: (y - canvas.height / 2) / (view.scale * devicePixelRatio) + view.z}; }
 function label(text, x, z, colour) {
@@ -418,6 +430,23 @@ function drawPlan() {
 		if (r.name && (view.scale > 2.2 || chosen("roads", i))) { const m = r.points[r.points.length >> 1]; label(r.name, m[0], m[1], kind === "dirt" ? "#5a4320" : "#2f4a3c"); }
 	});
 	plan.railways.forEach((r, i) => {
+		if (r.name === "bunting") {
+			// a line named "bunting" is a string of pennants, not track (the build hangs bunting along it): a thin
+			// cord with little flags in turn, so it does not read as a railway across the square
+			ctx.strokeStyle = chosen("railways", i) ? "#fff" : "#7a5a8c"; ctx.lineWidth = Math.max(1, px(0.25)); ctx.lineCap = "round";
+			path(r.points); ctx.stroke();
+			const flags = ["#e8554e", "#f2b632", "#58b368", "#4a90d9", "#b06fd0"];
+			let n = 0;
+			for (let k = 1; k < r.points.length; k++) {
+				const a = r.points[k - 1], b = r.points[k], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+				for (let d = 0.8; d < len; d += 1.6, n++) {
+					const x = a[0] + (b[0] - a[0]) * d / len, z = a[1] + (b[1] - a[1]) * d / len;
+					ctx.fillStyle = flags[n % flags.length]; ctx.beginPath(); ctx.arc(sx(x), sy(z), Math.max(1.5, px(0.45)), 0, 6.283); ctx.fill();
+				}
+			}
+			if (chosen("railways", i)) handles(r.points);
+			return;
+		}
 		ctx.strokeStyle = chosen("railways", i) ? "#fff" : (r.outside ? "#a0602f" : "#6b3f22"); ctx.lineWidth = Math.max(3, px(3.2)); ctx.lineCap = "butt";
 		path(r.points); ctx.stroke();
 		ctx.strokeStyle = "#e9dcc0"; ctx.lineWidth = Math.max(1, px(0.5)); ctx.setLineDash([Math.max(2, px(0.6)), Math.max(2, px(0.9))]);

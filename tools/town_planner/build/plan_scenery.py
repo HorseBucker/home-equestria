@@ -72,10 +72,20 @@ FLOOR_CLEAR = 0.12            # a building's floor above the highest ground unde
 # henhouse's fence feet
 # The barn's floor stands half a metre over the ground, its ramp's toe on the ground: 12 cm clear, the toe (where a
 # pony stands to go in) lay 0.33 m under the grass, and going in or out never finished.
-SEAT = {"goldenoaklibrary_01": -0.46, "henhouse_02": -0.22, "henhouse_01": -0.1, "appleacres_barned_01": 0.47}
+# Fourth round: the barn and the stage by Trixie's wagon stand down in the ground until their cobble foundations
+# (top 5 cm over the node) do not show; the barn's ramp toe is then under the grass, and house_interior.gd lifts
+# the spot a pony goes in from onto the ground.
+SEAT = {"goldenoaklibrary_01": -0.46, "henhouse_02": -0.22, "henhouse_01": -0.1, "appleacres_barned_01": -0.07, "schoolhouse_theatre_01": -0.07,
+        "rarityboutique_01": -0.07}                    # (fifth round: the boutique's foundation showed too)
+# pieces that are not buildings and whose model stands over its own node: the Town Square fountain's base is
+# 0.18 m above it, and floated
+SINK = {"fountain_01": 0.2}
 # what the old dressing groups leave behind: the round crop patches (14 m discs of soil that stood on the new
 # ground like mounds; the fields get rows of crops instead, plan_props.py)
-DROP = {"carrotfarm_01", "cabbagefarm_01", "plantfarm_01"}
+# and the 12 x 9 m bush clump behind Fluttershy's cottage: one piece, it hung in the air over the mound's side, and
+# there is no ground level enough for it near the cottage
+# and the spa's plant pot that came to stand in the middle of the Town Square
+DROP = {"carrotfarm_01", "cabbagefarm_01", "plantfarm_01", "bush1_small_01", "plantpot_01"}
 DOOR_STEP = {"goldenoaklibrary_01": 0.57}      # its door sill above its node (old floor -12.59, node -13.16)
 BANNER_SIZE = 1.45            # the Town Hall's street banners, taller than the old ones (bunting hangs from their tops)
 
@@ -228,7 +238,7 @@ def place(i, x, z, yaw, old=None):
     elif e.get("fit") == "sky":
         y = g_new(x, z) + (node_y - g_old(ox, oz))
     else:
-        y = g_new(x, z) + (node_y - oy)               # the list's height is the ground it was set on
+        y = g_new(x, z) + (node_y - oy) - SINK.get(i, 0.0)   # the list's height is the ground it was set on
     moves[i] = {"action": "move", "x": round(x, 3), "z": round(z, 3), "y": round(y, 3), "yaw": round(yaw, 5), "list_y": round(y - (node_y - oy), 3)}
     if i == "appleacres_barned_01" and isinstance(e.get("door"), dict):
         # "the barn" as a place to meet is the farmyard before its door, not its middle (place_directory.gd reads a

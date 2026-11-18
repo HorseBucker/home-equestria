@@ -31,8 +31,13 @@ const STEP := 0.5
 const SILENT := -60.0
 
 ## Placed loops: name -> [file, world x, world z, volume dB, unit size, max distance].
+## The fountain's row position is only a placeholder: it plays at the Town Square fountain's water
+## (world/water/fountain_water.gd sound_point, found at run time since a town build may move it) and
+## is silent until that is found. Play test 2026-11-16 ("this water should be much quieter, or make
+## no sound, since it's not flowing like the rivers"): 10 dB down from -9 and a short reach (unit 5 -> 2,
+## gone by 14 m instead of 55), so it is only just heard beside the basin.
 const PLACED := {
-	"fountain": ["fountain", 244.0, -262.0, -9.0, 5.0, 55.0],
+	"fountain": ["fountain", 114.0, -189.4, -19.0, 2.0, 14.0],
 	"windmill": ["windmill", -190.0, -335.0, -10.0, 7.0, 70.0],
 	"chickens_barn": ["chickens", 20.0, -430.0, -13.0, 5.0, 45.0],
 	"chickens_cottage": ["chickens", 158.0, -4.0, -15.0, 5.0, 40.0],
@@ -60,10 +65,19 @@ const SPARROW_APART := 9.0
 ## (WorldWater.flow_streams, from world/water/ponyville_flow.json) within STREAM_NEAR metres of the
 ## listener, at least STREAM_APART apart. Small sources: heard close, gone by STREAM_REACH.
 const STREAM_VOICES := 3
-const STREAM_NEAR := 25.0
-const STREAM_APART := 10.0
-const STREAM_REACH := 22.0
-const STREAM_DB := -22.0
+## Third play test (2026-11-16): "only audible if you're standing in it". The first voices (unit 2.8 m,
+## -22 dB, gone by 22 m) were 11 dB down at 10 m from the bank. Now a wider source: full level out
+## to 6 m, about 5 dB down at 10 m and 12 dB at 20 m, never louder than its level when one stands in it.
+const STREAM_NEAR := 42.0
+const STREAM_APART := 14.0
+const STREAM_REACH := 40.0
+const STREAM_UNIT := 6.0
+## Play test 2026-11-16 ("decrease the volume of water just a bit"): 3 dB down from -17, same reach.
+## The loop was resynthesised the same day without its bubbles, at the same RMS.
+const STREAM_DB := -20.0
+## How far over its level a brook voice may rise close up (the bank at 4 m is 3.5 dB over; a bridge deck 2 m
+## above the water was 9.5 dB over, and three voices can be that near at a confluence).
+const STREAM_NEAR_GAIN_DB := 3.0
 
 var _ambience: Node3D
 var _rng := RandomNumberGenerator.new()
@@ -86,6 +100,7 @@ var _drip_wait := 8.0
 var _last_hour := -1
 var _weather: Node
 var _seasons: Node
+var _fountain: Node3D
 
 
 func _ready() -> void:
@@ -123,8 +138,14 @@ func _ready() -> void:
 		# noon is at least as present as a field at night.
 		_register("sparrows_%d" % index, group, -12.0 - 2.0 * index)
 	for index: int in STREAM_VOICES:
-		var voice := _spatial("stream", true, bus, 2.8, STREAM_REACH)
+		var voice := _spatial("stream", true, bus, STREAM_UNIT, STREAM_REACH)
 		if voice == null: continue
+		# Never louder than its own level (play test 2026-11-16: "too loud when going over it on a bridge"). The
+		# engine's cap, max_db, is on the level after distance: at 0 dB it let a voice 2 m under a bridge play
+		# 9 dB over its level (inverse distance: unit 6 m / 2 m). _process keeps the cap STREAM_NEAR_GAIN_DB over the
+		# voice's level: flat from about 4 m inward; beyond that nothing changes.
+		voice.set_meta("flat_near", true)
+		voice.max_db = SILENT
 		# One loop three times over must not sound like one: its own pitch and its own place in the loop.
 		voice.pitch_scale = [0.95, 1.03, 1.1][index % 3]
 		voice.set_meta("spread_start", true)
@@ -200,6 +221,7 @@ func _process(delta: float) -> void:
 			var spread := player.has_meta("spread_start") and stream != null and stream.get_length() > 1.0
 			player.call("play", _rng.randf() * (stream.get_length() - 0.5 if spread else 4.0))
 		player.set("volume_db", level)
+		if player.has_meta("flat_near"): player.set("max_db", level + STREAM_NEAR_GAIN_DB)
 
 
 func _listener() -> Node3D:
@@ -257,7 +279,7 @@ func _decide() -> void:
 		if placed == null: continue
 		if placed.position.y == 0.0: placed.position = _ground(placed.position)
 		placed.max_distance = float((PLACED[name] as Array)[5]) * lerpf(1.0, 0.7, muffle)
-	_want("fountain", outdoor * hush * (1.0 - smoothstep(0.3, 0.7, ice)))
+	_want("fountain", outdoor * hush * (1.0 - smoothstep(0.3, 0.7, ice)) * (1.0 if _place_fountain() else 0.0))
 	_want("windmill", outdoor * hush * clampf(0.35 + gust, 0.0, 1.0))
 	var hens := outdoor * hush * smoothstep(0.25, 0.6, daylight) * (1.0 if dry else 0.0) * (0.6 if season == "winter" else 1.0)
 	_want("chickens_barn", hens); _want("chickens_cottage", hens)
@@ -425,6 +447,16 @@ func _place_streams(at: Vector3) -> void:
 		best.set_meta("spot", spot)
 	for voice: AudioStreamPlayer3D in free:
 		voice.remove_meta("spot")
+
+
+## The fountain sound at the real fountain's water; false (silent) while no fountain is loaded.
+func _place_fountain() -> bool:
+	var placed := _loops.get("fountain") as AudioStreamPlayer3D
+	if placed == null: return false
+	if not is_instance_valid(_fountain): _fountain = get_tree().get_first_node_in_group("town_fountains") as Node3D
+	if not is_instance_valid(_fountain) or not _fountain.is_inside_tree() or not _fountain.has_method("sound_point"): return false
+	placed.global_position = _fountain.call("sound_point")
+	return true
 
 
 func _place_frogs(at: Vector3) -> void:

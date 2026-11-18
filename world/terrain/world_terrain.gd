@@ -103,6 +103,11 @@ func _ready() -> void:
 	for overhaul: String in ["res://world/towns/ponyville/town.tscn", "res://world/biomes/authored/bundle.json",
 			"res://world/props/ponyville/farm_layout.json", "res://world/props/ponyville/farm_dressing.gd"]:
 		if FileAccess.file_exists(overhaul): navigation_revision += ":overhaul:" + FileAccess.get_md5(overhaul)
+	# The town at its density (town_density.gd): its own scene and gardens.
+	var density: String = preload("res://world/towns/ponyville/town_density.gd").current()
+	if density != "high":
+		for path: String in ["res://world/towns/ponyville/town_%s.tscn" % density, "res://world/props/ponyville_kit/density/%s.json" % density]:
+			if FileAccess.file_exists(path): navigation_revision += ":density:" + FileAccess.get_md5(path)
 	for design: String in ["a", "b", "c", "d", "e", "f", "g", "h"]:
 		var background := "res://world/towns/ponyville/background/house_%s_bg.scn" % design
 		if FileAccess.file_exists(background): navigation_revision += ":background:" + FileAccess.get_md5(background)

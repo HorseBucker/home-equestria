@@ -147,7 +147,7 @@ static func _shape(faces: PackedVector3Array, two_sided: bool) -> ConcavePolygon
 	# nothing else is refused by the physics engine ("Need triangles to create a mesh shape").
 	var solid := PackedVector3Array()
 	for i in range(0, faces.size() - 2, 3):
-		if (faces[i + 1] - faces[i]).cross(faces[i + 2] - faces[i]).length_squared() > 1e-16:
+		if (faces[i + 1] - faces[i]).cross(faces[i + 2] - faces[i]).length_squared() > 1e-10:      # (the engine's own test is 1e-12 on this cross product)
 			solid.append(faces[i]); solid.append(faces[i + 1]); solid.append(faces[i + 2])
 	if solid.is_empty(): return null
 	var shape := ConcavePolygonShape3D.new()

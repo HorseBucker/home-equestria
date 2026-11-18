@@ -207,6 +207,9 @@ func sample(id: String, observer: Node3D, characters: Dictionary, player: Node3D
 		"asleep": observer.get("sleeping") == true,
 		"cradle": CRADLE_REST.situation(observer),
 		"riding": observer.has_meta("balloon_passenger"),
+		# Flying it herself (world/vehicles/balloon/pony_pilot.gd), with or without Anon aboard.
+		"piloting": observer.has_meta("balloon_pilot"),
+		"anon_aboard": observer.has_meta("balloon_passenger") and is_instance_valid(observer.get_meta("balloon_passenger")) and observer.get_meta("balloon_passenger").has_method("holds_player") and bool(observer.get_meta("balloon_passenger").holds_player(observer.get_meta("balloon_passenger").get("_player"))),
 		"aloft": observer.has_meta("balloon_passenger") and is_instance_valid(observer.get_meta("balloon_passenger")) and not bool(observer.get_meta("balloon_passenger").get("landed"))}
 	var previous: Dictionary = _observations.get(id, {})
 	var named: Array = []
@@ -404,6 +407,9 @@ func footing(observer: Node3D, position: Vector3) -> String:
 	var node := collider as Node
 	for i in 10:
 		if node == null: break
+		# The balloon's basket floor is not the "top of" the balloon (play test 2026-11-16).
+		if node.is_in_group("hot_air_balloons"):
+			return "in the basket of the hot-air balloon, about %d m above the ground" % roundi(height) if height > 2.0 else "in the basket of the hot-air balloon"
 		var interior := node.get_node_or_null("HouseInterior")
 		if interior != null:
 			what = "the roof of " + str(PLACES.find(observer.get_tree(), interior.place_id()).get("label", "a house"))
@@ -440,7 +446,10 @@ func describe(sample: Dictionary, player_name: String, now: float) -> PackedStri
 		# The older wording ("if someone needs to get through") had ponies hearing knocks at the door
 		# in every indoor chat (2026-10-28 player report). Nobody is at the door unless an event says so.
 		lines.append("- You are standing in a doorway. If somepony walks up to pass, step out of the way with [step: aside]; nobody is at the door otherwise.")
-	if sample.get("riding", false):
+	if sample.get("piloting", false):
+		# Her own flight (play test 2026-11-16): she is the pilot, Anon at most a passenger.
+		lines.append("- You are flying Ponyville's hot-air balloon yourself, standing at the helm in its basket; you look after this balloon. " + ("It is up in the air; you will bring it back down onto its pad yourself." if sample.get("aloft", false) else "It is resting on the ground at its pad.") + (" Anon is aboard as your passenger." if sample.get("anon_aboard", false) else ""))
+	elif sample.get("riding", false):
 		lines.append("- You are riding in Anon's hot-air balloon, in its basket with him. " + ("It is up in the air, drifting over Equestria; you step off once it lands with the gate open." if sample.get("aloft", false) else "It is resting on the ground with the gate open."))
 	if sample.get("asleep", false):
 		if sample.get("cradle", "") == "asleep": lines.append(CRADLE_REST.ASLEEP_LINE)

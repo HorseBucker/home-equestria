@@ -10,11 +10,15 @@ start or `godot --headless --path <project> --import`; soundscape.gd turns loopi
 The sound, quietest last:
 - the body: noise band-passed 250-1100 Hz, swelling and settling slowly (several minutes of no two
   seconds alike would need a recording; slow random swells keep 30 s from sounding like a loop);
-- the trickle: noise band-passed 1.2-3.5 kHz, gated in short random puffs (water over stones);
-- bubbles: sparse soft chirps, a sine gliding up an octave or so in 15-50 ms (what makes a brook a brook);
+- the wash: noise band-passed 1.1-3 kHz, a soft continuous sheen that breathes over a few seconds;
 - a faint low murmur under it all (90-260 Hz).
-No broadband hiss: every layer is band-limited and the top above 5 kHz is rolled off. The last two
-seconds are crossfaded (equal power) into the first two so the loop has no seam.
+Play test 2026-11-16 ("a bubbling kind of water droplet sound, which I don't really like"): the
+bubbles (short sine chirps gliding up an octave) are gone, and the trickle is no longer gated into
+short puffs (each puff read as a plink); the wash replaces it, moving only on slow envelopes (nothing
+faster than about one change a second), so the brook is a smooth flowing hiss.
+No broadband hiss: every layer is band-limited and the top above 4.5 kHz is rolled off. The last two
+seconds are crossfaded (equal power) into the first two so the loop has no seam. RMS is set to the
+same -28 dBFS as before, so the in-game level is STREAM_DB in world/audio/soundscape.gd alone.
 """
 import os, sys
 import numpy as np
@@ -51,32 +55,13 @@ def unit(x: np.ndarray) -> np.ndarray:
     return x / (np.sqrt((x ** 2).mean()) + 1e-12)
 
 
-body = unit(band(250, 1100)) * drift(0.25, 0.35) * drift(1.2, 0.25)
-# the trickle: short puffs, a few per second
-gate = np.clip(drift(5.0, 1.0) - 0.7, 0.0, None) ** 1.5
-trickle = unit(band(1200, 3500)) * unit(gate) * drift(0.3, 0.4)
+body = unit(band(250, 1100)) * drift(0.25, 0.35) * drift(0.8, 0.2)
+# the wash: continuous, breathing slowly (a gate of short puffs here read as droplets)
+wash = unit(band(1100, 3000)) * drift(0.3, 0.35) * drift(0.9, 0.15)
 murmur = unit(band(90, 260)) * drift(0.2, 0.3)
 
-bubbles = np.zeros(M)
-count = int(LOOP * 9)
-for _ in range(count):
-    start = rng.uniform(0, M / SR - 0.1)
-    dur = rng.uniform(0.015, 0.05)
-    f0 = rng.uniform(350, 1100) * (1.0 if rng.random() > 0.2 else 1.8)
-    rise = rng.uniform(0.5, 1.4)                       # octaves over the chirp
-    n = int(dur * SR * 1.5)
-    tt = np.arange(n) / SR
-    freq = f0 * 2.0 ** (rise * np.clip(tt / dur, 0, 1))
-    phase = 2 * np.pi * np.cumsum(freq) / SR
-    env = (1 - np.exp(-tt / 0.002)) * np.exp(-tt / (dur * 0.45))
-    i = int(start * SR)
-    bubbles[i:i + n] += np.sin(phase) * env * rng.uniform(0.2, 1.0) ** 2
-# bubbles come in little runs, not evenly: follow a slow envelope
-bubbles *= drift(0.6, 0.8)
-bubbles = unit(bubbles)
-
-mix = 1.0 * body + 0.32 * trickle + 0.45 * murmur + 0.38 * bubbles
-mix = signal.sosfiltfilt(signal.butter(2, 5000, btype="lowpass", fs=SR, output="sos"), mix)
+mix = 1.0 * body + 0.28 * wash + 0.5 * murmur
+mix = signal.sosfiltfilt(signal.butter(2, 4500, btype="lowpass", fs=SR, output="sos"), mix)
 mix = signal.sosfiltfilt(signal.butter(2, 70, btype="highpass", fs=SR, output="sos"), mix)
 
 # seamless: the tail beyond LOOP fades into the head (equal power for uncorrelated noise)

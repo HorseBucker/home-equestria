@@ -944,8 +944,13 @@ const DAWDLE_SECONDS := Vector2(8.0, 22.0)
 ## Chance per pace pick (every 3-7 s) of starting a dawdle, from a lazy hour to a busy one.
 const DAWDLE_CHANCE := Vector2(0.09, 0.03)
 var _dawdle_seconds := 0.0
+## A full sprint on a trot route (play test 2026-11-17: the Crusaders "should full sprint to their clubhouse
+## and to wherever they're crusading to"): the pace is drawn from the gallop band, so the locomotion picks the
+## gallop from the speed as it does when a pony catches up. The step that sets it clears it again.
+var sprint := false
 func _pick_pace(restart: bool = true) -> void:
 	_pace_band = pony.profile.walk_speed if _route_gait == Gait.WALK else pony.profile.trot_speed
+	if sprint and _route_gait == Gait.TROT and pony.profile.get("gallop_speed") is Vector2: _pace_band = pony.profile.gallop_speed
 	if _route_gait == Gait.WALK and (_wandering or autonomous_command()):
 		# Everyday strolling outdoors is the trot clip, not the 0.3 m/s four-beat walk (dev
 		# 2026-10-14). The walk stays for indoors and for slowing to a stop; speed alone picks

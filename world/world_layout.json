@@ -302,7 +302,7 @@
       "lighting": "default",
       "name": "Ponyville",
       "radius": 350.0,
-      "spawn": [122.0, -154.0]
+      "spawn": [124.0, -154.0]
     },
     {
       "_note": "placed in tools/layout_lab.gd",

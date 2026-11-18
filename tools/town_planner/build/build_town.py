@@ -186,8 +186,10 @@ for h in plan["houses"]:
             scale = math.sqrt(vals[0] ** 2 + vals[3] ** 2 + vals[6] ** 2)
             y = ground_under(h["design"], scale, h)
             if h["design"] == "town_hall":
-                # on its plinth (elevation.py `plinths`): its floor on the plinth's top, its steps down to the square
-                y = float(ground[min(NZ - 1, max(0, round(h["z"]) - Z0)), min(NX - 1, max(0, round(h["x"]) - X0))]) + 0.06
+                # flat on the square (third play test): its node 4 cm under the ground, so its cobble foundation and
+                # the stone ramp before its steps (both below the node) stay buried and the steps rise straight from
+                # the square; hall_interior.gd puts the spot a pony goes in from on the ground
+                y = float(ground[min(NZ - 1, max(0, round(h["z"]) - Z0)), min(NX - 1, max(0, round(h["x"]) - X0))]) - 0.04
             kept[i] = s[:m.start()] + "transform = " + transform(h["yaw"], scale, h["x"], y, h["z"]) + s[m.end():]
             moved.append(target)
 

@@ -15,6 +15,56 @@ const OUT := "res://tools/town_planner/build/out/lab"
 ## the ground there, z)
 const VIEWS := [
 	["marigold_townhall", Vector2(232, -98), 22.0, Vector3(135, 3, -176)],
+	# fifth round (plan V14)
+	["r5_bg_h_door", Vector2(49.5, -223.4), 1.7, Vector3(54.2, 1.6, -231.1)],
+	["r5_bg_h_close", Vector2(51.6, -226.8), 1.5, Vector3(54.2, 1.3, -231.1)],
+	["r5_real_h_door", Vector2(69.3, -233.2), 1.7, Vector3(63.3, 1.6, -239.9)],
+	["r5_boutique", Vector2(96, -110), 1.7, Vector3(106, 1.5, -96)],
+	["r5_fountain", Vector2(119.5, -193.5), 1.2, Vector3(114, 0.3, -189.4)],
+	["r5_library_path", Vector2(-5.5, -246.5), 7.0, Vector3(-8.5, 0, -257)],
+	["r5_station_path", Vector2(-41, -250), 4.0, Vector3(-52, 0.5, -254)],
+	["r5_bridge_house", Vector2(244, -316), 8.0, Vector3(236, 0, -326)],
+	["r5_town_air", Vector2(20, -110), 70.0, Vector3(95, 0, -215)],
+	["r5_crops", Vector2(300, -182), 7.0, Vector3(288, 0, -196)],
+	["r5_street", Vector2(88, -186), 1.7, Vector3(20, 2, -177)],
+	["r5_dirt_road", Vector2(250, -300), 3.0, Vector3(262, 0, -322)],
+	["r5_mayor", Vector2(100, -160), 9.0, Vector3(90, 1, -147)],
+	["r5_bg_a_door", Vector2(79.7, -183.6), 1.7, Vector3(78.8, 1.5, -193.6)],
+	["r5_bg_b_door", Vector2(43.9, -183.9), 1.7, Vector3(45.5, 1.5, -174.0)],
+	["r5_bg_c_door", Vector2(18.5, -180.0), 1.7, Vector3(20.3, 1.5, -170.1)],
+	["r5_bg_e_door", Vector2(50.9, -225.6), 1.7, Vector3(45.6, 1.5, -217.1)],
+	["r5_bg_f_door", Vector2(172.0, -258.1), 1.7, Vector3(172.0, 1.5, -248.1)],
+	["r5_bg_g_door", Vector2(35.1, -262.5), 1.7, Vector3(42.0, 1.5, -255.3)],
+	["r7_bg_g_front", Vector2(36.8, -260.7), 1.5, Vector3(39.9, 1.2, -257.5)],
+	["r7_bg_g_angle", Vector2(35.0, -256.9), 1.5, Vector3(39.9, 1.2, -257.5)],
+	["r7_bg_e_front", Vector2(49.6, -223.5), 1.5, Vector3(47.2, 1.2, -219.7)],
+	["r7_bg_e_angle", Vector2(45.4, -224.3), 1.5, Vector3(47.2, 1.2, -219.7)],
+	# fourth round
+	["r4_hall_above", Vector2(118, -182), 20.0, Vector3(133, 0, -177)],
+	["r4_hall_walk", Vector2(117, -182.5), 1.7, Vector3(135.5, 2, -175.9)],
+	["r4_library_path", Vector2(-4, -239), 6.0, Vector3(-9, 0, -257)],
+	["r4_station", Vector2(-41, -250), 1.7, Vector3(-55, 2, -247)],
+	["r4_station_above", Vector2(-44, -247), 18.0, Vector3(-51, 0, -247)],
+	["r4_barn", Vector2(-8, 34), 1.7, Vector3(-27.4, 3, 51.5)],
+	["r4_barn_side", Vector2(-48, 40), 1.7, Vector3(-27.4, 2, 51.5)],
+	["r4_stage", Vector2(226, -168), 1.7, Vector3(214.2, 1.5, -161.8)],
+	["r4_stage_back", Vector2(204, -152), 1.7, Vector3(214.2, 1.5, -161.8)],
+	# third play test
+	["r3_hall_front", Vector2(119.5, -181.6), 1.7, Vector3(135.5, 3, -175.9)],
+	["r3_hall_steps", Vector2(125.5, -180.5), 2.2, Vector3(132, 0.3, -177.2)],
+	["r3_hall_side", Vector2(141, -154), 1.7, Vector3(135.5, 2, -175.9)],
+	["r3_hall_back", Vector2(158, -168), 1.7, Vector3(135.5, 2, -175.9)],
+	["r3_plaza_above", Vector2(128, -148), 48.0, Vector3(128, 0, -172)],
+	["r3_library", Vector2(-4, -245), 1.7, Vector3(-15.5, 5, -267)],
+	["r3_library_above", Vector2(-6, -248), 26.0, Vector3(-13, 0, -261)],
+	["r3_well", Vector2(81, -219), 1.7, Vector3(74, 1, -228)],
+	["r3_c_house", Vector2(31, -150), 3.0, Vector3(26.6, 0, -158.5)],
+	["r3_lake_street_bush", Vector2(123, -224), 1.7, Vector3(117, 0.5, -217.5)],
+	["r3_spa_pot", Vector2(151, -203), 1.7, Vector3(146, 0.5, -209)],
+	["r3_cottage_behind", Vector2(392, 32), 6.0, Vector3(404, 1, 6)],
+	["r3_bridge_west", Vector2(102, -9), 3.0, Vector3(91, 0, -14.4)],
+	["r3_bridge_mid", Vector2(187, -58), 3.0, Vector3(176, 0, -50.3)],
+	["r3_bridge_east", Vector2(255, -30), 3.0, Vector3(262, 0, -41.5)],
 	["town_square", Vector2(118, -160), 1.7, Vector3(135, 5, -176)],
 	["hall_bunting", Vector2(150, -132), 13.0, Vector3(136, 7, -176)],
 	["hall_grass", Vector2(110, -172), 10.0, Vector3(135, 0, -176)],
@@ -121,6 +171,17 @@ func _go() -> void:
 	game.add_child(cam)
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	var first := true
+	# `--lab-winter`: the views in winter (the season stepped on until it is winter, as F1 does; a preview snow lies)
+	var winter_tag := ""
+	if OS.get_cmdline_user_args().has("--lab-winter"):
+		var season_node: Node = get_tree().get_first_node_in_group("season_state")
+		for step in 4:
+			if season_node == null or str(season_node.call("season")) == "winter": break
+			season_node.call("step_season", 1)
+		print("LAB season: ", season_node.call("season") if season_node != null else "none", ", snow cover ", season_node.call("snow_cover") if season_node != null else 0.0)
+		await _wait(10.0)
+		winter_tag = "winter_"
+
 	for view: Array in VIEWS:
 		if not only.is_empty() and not only.has(str(view[0])): continue
 		var at: Vector2 = view[1]
@@ -140,7 +201,7 @@ func _go() -> void:
 			_checks()
 		await RenderingServer.frame_post_draw
 		var image := get_viewport().get_texture().get_image()
-		image.save_png(ProjectSettings.globalize_path(OUT).path_join(str(view[0]) + ".png"))
+		image.save_png(ProjectSettings.globalize_path(OUT).path_join(winter_tag + str(view[0]) + ".png"))
 		var rid := get_viewport().get_viewport_rid()
 		print("LAB VIEW %s: %d draw calls, %d triangles, gpu %.1f ms, cpu render %.1f ms, fps %d" % [view[0],
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),

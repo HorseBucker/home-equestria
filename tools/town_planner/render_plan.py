@@ -71,7 +71,9 @@ for r in plan.get("roads", []):
     if r.get("type") != "dirt": line(r["points"], (200, 215, 185), r.get("width", 4))
 for r in plan.get("rivers", []): line(r["points"], (230, 150, 70), r["width"])
 for l in plan.get("lakes", []): cv2.fillPoly(img, [P(l["points"])], (210, 120, 40) if l.get("spring") else (230, 150, 70))
-for r in plan.get("railways", []): line(r["points"], (60, 60, 70), 2.0)
+for r in plan.get("railways", []):
+    if r.get("name") == "bunting": line(r["points"], (200, 110, 170), 0.5)      # a string of pennants, not track
+    else: line(r["points"], (60, 60, 70), 2.0)
 for b in plan.get("bridges", []): line([b["a"], b["b"]], (220, 170, 210), b.get("width", 3))
 for h in plan["houses"]:
     filler = h.get("filler")

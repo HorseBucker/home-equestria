@@ -198,7 +198,7 @@ func _info(id: String, actor: Node3D, day: int, mech: Variant = null) -> Diction
 			if float(weights[f]) > 0.0 and population.config.assignments.has(f): friends.append(f)
 	var others: Array = population.config.assignments.keys()
 	var traits := _traits(id, actor)
-	var info := {"spots": ACTION.SPOTS.available(population, id), "wings": traits.wings, "horn": traits.horn, "friends": friends, "others": others, "bed": bed, "wake": NIGHT_REST.bedtime(id, day - 1).y}
+	var info := {"spots": ACTION.SPOTS.available(population, id), "wings": traits.wings, "horn": traits.horn, "filly": bool(traits.get("filly", false)), "friends": friends, "others": others, "bed": bed, "wake": NIGHT_REST.bedtime(id, day - 1).y}
 	info.merge(mech if mech is Dictionary else _mechanics_info(day))
 	return info
 
@@ -240,9 +240,10 @@ func _traits(id: String, actor: Node3D) -> Dictionary:
 	var identity = actor.get("identity") if actor != null else null
 	if identity != null:
 		var can_fly: bool = identity.get("can_fly") if identity.get("can_fly") != null else true
-		_traits_cache[id] = {"wings": identity.has_wings() and can_fly, "horn": identity.has_method("has_horn") and identity.has_horn()}
+		_traits_cache[id] = {"wings": identity.has_wings() and can_fly, "horn": identity.has_method("has_horn") and identity.has_horn(),
+			"filly": identity.get("filly") == true}
 	if _traits_cache.has(id): return _traits_cache[id]
-	var result := {"wings": false, "horn": false}
+	var result := {"wings": false, "horn": false, "filly": false}
 	var scene: String = population.available.get(id, "")
 	if FileAccess.file_exists(scene):
 		var text := FileAccess.get_file_as_string(scene)
@@ -254,7 +255,9 @@ func _traits(id: String, actor: Node3D) -> Dictionary:
 				var race_match := RegEx.create_from_string("(?m)^race = (\\d+)").search(tres)
 				var race := int(race_match.get_string(1)) if race_match != null else 1
 				var grounded := RegEx.create_from_string("(?m)^can_fly = false").search(tres) != null
-				result = {"wings": race in [1, 3] and not grounded, "horn": race in [2, 3]}
+				# A foal (filly or colt) goes to school (play test 2026-11-16, tables/routines.json).
+				var young := RegEx.create_from_string("(?m)^filly = true").search(tres) != null
+				result = {"wings": race in [1, 3] and not grounded, "horn": race in [2, 3], "filly": young}
 	_traits_cache[id] = result
 	return result
 
@@ -351,7 +354,8 @@ func _idle_ok(id: String, card: Dictionary) -> bool:
 ## Rolled once per step: true when she stays with her friends for now (the step waits 45 game
 ## minutes, up to its deadline).
 func _sidetracked(id: String, card: Dictionary, step: Dictionary) -> bool:
-	if card.sidetracked or bool(step.get("fixed", false)): return false   # an agreed meeting is kept
+	# An agreed meeting is kept, and so is a routine (school, the clubhouse, the fields).
+	if card.sidetracked or bool(step.get("fixed", false)) or bool(step.get("routine", false)): return false
 	card.sidetracked = true
 	var roll := float(absi(hash("%s:%d:%d:side" % [id, card.day, card.index])) % 1000) / 1000.0
 	if roll < float(PLANNER.tables().get("day", {}).get("sidetrack_chance", 0.35)):
@@ -425,6 +429,8 @@ func _essence_run(id: String, resident: Dictionary, step: Dictionary) -> Diction
 	var here := ESSENCE.position(resident)
 	var wings: bool = _traits(id, null).wings
 	var run := {"phase": "travel", "host": "", "stay": ACTION.new().duration(float(step.minutes)), "left": 0.0}
+	# A routine lasts until its hour (school lets out at 14:45), however late she set off.
+	if step.has("end"): run.stay = ACTION.new().duration(maxf(5.0, (float(step.end) - _card_hours()) * 60.0))
 	match str(step.handler):
 		"joyride":
 			run.to = here   # off flying loops somewhere nopony is looking
@@ -433,6 +439,12 @@ func _essence_run(id: String, resident: Dictionary, step: Dictionary) -> Diction
 			run.to = _pony_position(run.host)
 		_:
 			run.to = _place(id, str(step.target))
+			# A routine handler may name a better spot than the place's anchor (school.gd: the
+			# schoolyard, not the middle of the schoolhouse; play test 2026-11-16).
+			var action: RefCounted = _handler(str(step.handler)) if bool(step.get("routine", false)) else null
+			if action != null and action.has_method("essence_point"):
+				var point: Vector3 = action.call("essence_point", get_tree(), step)
+				if point.is_finite(): run.to = point
 	if not (run.to as Vector3).is_finite(): return {}
 	var far := Vector2(run.to.x - here.x, run.to.z - here.z).length() > 120.0 or absf(run.to.y - here.y) > 15.0
 	run.speed = ESSENCE.FLY_SPEED if wings and far else ESSENCE.WALK_SPEED

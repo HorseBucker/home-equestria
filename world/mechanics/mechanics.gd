@@ -19,6 +19,10 @@ const CALENDAR := preload("res://world/mechanics/calendar/town_calendar.gd")
 const SAA_SITES := preload("res://world/mechanics/stations/saa_sites.gd")
 const ITEM_CATALOG := preload("res://world/inventory/item_catalog.gd")
 const AI_CACHE_S := 2.0
+## Balloon rides ([use: balloon_ride]): the pilots and the ids that mean it (fly_balloon.gd).
+const FLY_BALLOON := "res://world/life/day/actions/fly_balloon.gd"
+const BALLOON_PILOTS := ["cherry_berry"]
+const BALLOON_RIDE_IDS := ["balloon_ride", "balloon"]
 const NOTE_CHARS := 400
 const GROUP := "mechanics"
 var game: Node
@@ -122,6 +126,20 @@ func _ai_row(id: String, actor: Node3D) -> Dictionary:
 		if not station_ids.is_empty():
 			row.caps.append("use"); row.keys["stations"] = station_ids
 			row.lines.append("- Stations you could work: %s ([use: ID])." % ", ".join(PackedStringArray(station_ids.slice(0, 4))))
+	# [use: balloon_ride] (world/life/day/actions/fly_balloon.gd, play test 2026-11-17: "give Cherry
+	# the ability to give rides when asked"): the balloon's pilot takes Anon up when he asks. When she
+	# cannot (weather, dark, bedtime, the balloon away or in use) she is told why, to say no kindly.
+	if is_instance_valid(actor) and id in BALLOON_PILOTS and is_inside_tree():
+		var flying: Script = load(FLY_BALLOON)
+		var why: String = flying.call("ride_refusal", get_tree(), id)
+		if why.is_empty():
+			if "use" not in row.caps: row.caps.append("use")
+			var listed: Array = (row.keys.get("stations", []) as Array).duplicate()
+			listed.append_array(BALLOON_RIDE_IDS)
+			row.keys["stations"] = listed
+			row.lines.append("- You fly Ponyville's hot-air balloon: if Anon asks for a ride and you agree, use [use: balloon_ride]. You walk to it, he climbs into the basket after you, and you fly him over Ponyville and land again.")
+		else:
+			row.lines.append("- No balloon ride is possible right now (%s); if Anon asks for one, tell him kindly." % why)
 	# [ask] (asks/asks.gd): one open favour at a time; her open one is her line.
 	if asks != null:
 		var open_line: String = asks.prompt_note(id)
@@ -166,7 +184,9 @@ func dispatch(id: String, actor: Node3D, action: Dictionary) -> Dictionary:
 		"offer_job":
 			if jobs != null: result = jobs.hire(str(action.get("job_id", "")), id)
 		"use":
-			if stations != null: result = stations.request_use(id, str(action.get("station_id", "")))
+			if str(action.get("station_id", "")) in BALLOON_RIDE_IDS and id in BALLOON_PILOTS:
+				result = (load(FLY_BALLOON) as Script).call("request_ride", get_tree(), id)
+			elif stations != null: result = stations.request_use(id, str(action.get("station_id", "")))
 		"ask":
 			if asks != null: result = _dispatch_ask(id, action)
 		"invite":

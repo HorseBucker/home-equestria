@@ -44,7 +44,8 @@ func _init() -> void:
 		if not only.is_empty() and not only.has(key): continue
 		var started := Time.get_ticks_msec()
 		var house: Node3D = (load("res://world/towns/ponyville/" + SCENES[key]) as PackedScene).instantiate()
-		var tools := {}                 # material -> SurfaceTool
+		_dress_doors(house, SCENES[key].get_basename())
+		var tools := {}                 # [material, vertex layout] -> SurfaceTool
 		var order: Array = []
 		var source_tris := 0
 		var far: Node3D = house.find_child("ExtremelyDistant", true, false) as Node3D
@@ -72,17 +73,31 @@ func _init() -> void:
 				if "Glass" in n: mat = pane
 				if is_lining: mat = lining
 				mat = _shared(mat)
-				if not tools.has(mat):
+				# One surface per material AND per kind of vertex (which of normals, tangents, colours, UVs, UV2 it
+				# carries): a SurfaceTool takes its vertex layout from the first mesh given to it, and parts of another
+				# layout joined to it lose what it lacks. Design h's front door shares the walls' material but not
+				# their layout, and came out with the wrong piece of the texture on it (play test 2026-11-16).
+				var layout_bits: int = mi.mesh.surface_get_format(s) & (Mesh.ARRAY_FORMAT_NORMAL | Mesh.ARRAY_FORMAT_TANGENT | Mesh.ARRAY_FORMAT_COLOR
+					| Mesh.ARRAY_FORMAT_TEX_UV | Mesh.ARRAY_FORMAT_TEX_UV2 | Mesh.ARRAY_FORMAT_CUSTOM0)
+				var slot := [mat, layout_bits]
+				if not tools.has(slot):
 					var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); st.set_material(mat)
-					tools[mat] = st; order.append(mat)
-				(tools[mat] as SurfaceTool).append_from(mi.mesh, s, xf)
+					tools[slot] = st; order.append(slot)
+				(tools[slot] as SurfaceTool).append_from(mi.mesh, s, xf)
 				source_tris += maxi(mi.mesh.surface_get_array_index_len(s), mi.mesh.surface_get_array_len(s)) / 3
 		print("  %s: gathered parts in %.1f s" % [key, (Time.get_ticks_msec() - started) / 1000.0])
 		var merged_at := Time.get_ticks_msec()
 		var importer := ImporterMesh.new()
-		for mat in order:
-			var st: SurfaceTool = tools[mat]
-			importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, st.commit_to_arrays(), [], {}, mat)
+		for slot: Array in order:
+			var st: SurfaceTool = tools[slot]
+			st.index()      # the LOD generator works on indexed surfaces only
+			importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, st.commit_to_arrays(), [], {}, slot[0])
+		# Simpler versions for distance, chosen by the renderer as the house gets smaller on screen, as the real
+		# houses' imported meshes have (2026-11-17: without them a background house drew more triangles than the
+		# real house beside it; perf_lab.gd measured the town's street views up to a quarter heavier).
+		importer.generate_lods(60.0, 25.0, [])
+		var lods := 0
+		for s in importer.get_surface_count(): lods = maxi(lods, importer.get_surface_lod_count(s))
 		var lod_at := Time.get_ticks_msec()
 		var mesh := importer.get_mesh()
 		var out := Node3D.new(); out.name = "BackgroundHouse" + key.to_upper()
@@ -112,10 +127,79 @@ func _init() -> void:
 		var tris := 0
 		for s in mesh.get_surface_count(): tris += mesh.surface_get_array_index_len(s) / 3
 		print("  times: merge %.1f s, lods %.1f s" % [(merged_at - started) / 1000.0, (lod_at - merged_at) / 1000.0])
-		print("BG ", key, ": ", order.size(), " surfaces, ", tris, " triangles (from ", source_tris, "), far copy ", far != null, ", walls ", rects.size(), ", save ", err)
+		print("BG ", key, ": ", order.size(), " surfaces, up to ", lods, " LODs, ", tris, " triangles (from ", source_tris, "), far copy ", far != null, ", walls ", rects.size(), ", save ", err)
 		house.free()
 		out.free()
 	quit()
+
+
+## A real house's doors are finished when the game runs (hinged_door.gd _ready): the door's artwork, cut out of
+## the shell as it was drawn, is swapped for a cleaned panel (door_panels/replacements.json), and an arched door
+## is set back into its frame with a jamb lining the gap (ARCH_INSETS, door_frames/). A background house never
+## runs that script, so the same is done here before its parts are merged: without it design h showed the raw
+## cut-out, a tangle of overlapping wall triangles, where its front door should be (play test 2026-11-16).
+func _dress_doors(house: Node3D, scene_name: String) -> void:
+	var hinged: Script = load("res://world/buildings/hinged_door.gd")
+	var insets: Dictionary = hinged.get_script_constant_map().get("ARCH_INSETS", {})
+	var panels: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://world/buildings/door_panels/replacements.json"))
+	for door: Node in house.find_children("*", "AnimatableBody3D", true, false):
+		if door.get_script() != hinged: continue
+		var leaf := door as Node3D
+		var art := leaf.get_node_or_null("OriginalDoorArtwork") as MeshInstance3D
+		if art != null and art.mesh != null and panels.has(art.mesh.resource_path):
+			for s in art.mesh.get_surface_count(): art.set_surface_override_material(s, null)
+			art.material_override = null
+			art.mesh = load(panels[art.mesh.resource_path])
+		var inset_key := scene_name + ":" + str(leaf.name)
+		_back_door(leaf, insets.get(inset_key, 0.0))
+		if not insets.has(inset_key): continue
+		leaf.position += leaf.transform.basis * Vector3(0, 0, -float(insets[inset_key]))
+		var reveal_name := "DoorReveal" if str(leaf.name) == "FrontDoor" else str(leaf.name) + "Reveal"
+		var path := "res://world/buildings/door_frames/" + inset_key.replace(":", "_") + ".res"
+		var parent := leaf.get_parent() as Node3D
+		if parent == null or not ResourceLoader.exists(path): continue
+		var jamb := MeshInstance3D.new(); jamb.name = reveal_name + "Inset"; jamb.mesh = load(path)
+		var reveal := parent.get_node_or_null(reveal_name) as MeshInstance3D
+		if reveal != null and reveal.mesh != null:
+			jamb.material_override = reveal.get_active_material(0)
+			jamb.visibility_range_end = reveal.visibility_range_end
+		parent.add_child(jamb)
+		print("  ", scene_name, ": ", leaf.name, " set back ", insets[inset_key], ", jamb ", path.get_file())
+
+
+## A real house has a floor and a room behind its front door; a background house has neither, so wherever the
+## door does not quite fill its opening (the cleaned panels leave slivers, and an arched leaf set back into its
+## frame leaves a gap round its top and foot) one looked through the house onto the grass under it (play test
+## 2026-11-17: "Background G and E homes ... allowing you to see through it"). A dark board fills the opening
+## just behind the leaf, as the dim hall behind a real door would.
+var _backing_material: StandardMaterial3D
+func _back_door(leaf: Node3D, inset: float) -> void:
+	var parent := leaf.get_parent() as Node3D
+	var reveal_name := "DoorReveal" if str(leaf.name) == "FrontDoor" else str(leaf.name) + "Reveal"
+	var reveal := parent.get_node_or_null(reveal_name) as MeshInstance3D if parent != null else null
+	if reveal == null or reveal.mesh == null: return
+	var box: AABB = reveal.transform * reveal.mesh.get_aabb()
+	if _backing_material == null:
+		_backing_material = StandardMaterial3D.new()
+		_backing_material.resource_name = "Background door backing (dim hall)"
+		_backing_material.albedo_color = Color(0.23, 0.18, 0.2)
+		_backing_material.roughness = 1.0
+		_backing_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var quad := QuadMesh.new()
+	# down past the sill to below the ground (a background house has no floor: under the leaf's foot one saw
+	# the grass beneath the house, design g)
+	var bottom := box.position.y - 0.04
+	var top := box.end.y + box.size.y * 0.02
+	quad.size = Vector2(box.size.x * 1.08, top - bottom)
+	quad.material = _backing_material
+	# (an ArrayMesh, not the QuadMesh itself: the merge reads each part's surface format)
+	var flat := ArrayMesh.new()
+	flat.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, quad.get_mesh_arrays())
+	flat.surface_set_material(0, _backing_material)
+	var board := MeshInstance3D.new(); board.name = "DoorBacking"; board.mesh = flat
+	# just behind the leaf (the leaf's own front is at the reveal's back; an arched one is set back by its inset)
+	board.position = Vector3(box.get_center().x, (top + bottom) * 0.5, box.position.z - inset - 0.012)
+	parent.add_child(board)
 
 
 var _by_signature := {}

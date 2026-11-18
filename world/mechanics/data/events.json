@@ -30,7 +30,7 @@
    {"id": "garland_arch", "scene": "res://world/props/rnl/rnl_wirearch_v2/prefab.scn", "at": [51.05, -12.00, -96.63], "yaw": -0.1097, "scale": 1.25,
     "ground": [[-2.78, 0.0], [2.78, 0.0]]},
    {"id": "square_tree", "scene": "res://world/props/ponyville_kit/tiered_fir.scn", "scale": 1.5, "range": 160.0, "clear": 2.4, "height": 5.0, "trunk": 1.2,
-    "spots": [[113.0, -12.00, -162.0, 0.4], [134.0, -12.00, -154.0, 1.1], [146.0, -12.00, -194.0, 1.8], [134.0, -12.00, -195.0, 2.5]]},
+    "spots": [[114.0, -12.00, -169.0, 0.4], [138.0, -12.00, -195.0, 1.1], [136.0, -12.00, -152.0, 1.8], [118.0, -12.00, -143.0, 2.5]]},
    {"id": "door_lanterns", "kind": "door_lanterns"}],
   "copper": {"takes": [], "makes": [], "facts": ["event_started", "attended"], "verbs": ["invite", "ask"],
    "plans": [], "consumers": ["invite", "ask", "gossip"]}}

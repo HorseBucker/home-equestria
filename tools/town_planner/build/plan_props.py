@@ -129,6 +129,8 @@ for i, e in scen.items():
         reach = 7.0; at = tuple(e["door"]["point"])
     if reach:
         clear_spots |= np.hypot(_xx0 + X0 - at[0], _yy0 + Z0 - at[1]) <= reach
+for wx_, wz_ in plan.get("wells", []):                      # a well the plan places: no tree or bush on it
+    clear_spots |= np.hypot(_xx0 + X0 - wx_, _yy0 + Z0 - wz_) <= 5.0
 bare = town | village | roads | water | near_water | crops | orchard | near_building | steep | clear_spots
 FOREST, EVERFREE, MEADOW = 2, 3, 1
 bundle_path = os.path.join(ROOT, "world/biomes/authored/bundle.json")
@@ -220,6 +222,8 @@ def take(x, z, gap):
 
 
 rng = np.random.default_rng(1114)
+for wx_, wz_ in plan.get("wells", []):
+    take(wx_, wz_, 4.0)
 # clearance from buildings, in metres (1 m grid)
 from_building = ndimage.distance_transform_edt(~buildings)
 from_road = ndimage.distance_transform_edt(~roads)
@@ -264,11 +268,16 @@ fr = max(math.dist(p, (scen["fountain_01"]["position"][0], scen["fountain_01"]["
 # (the fountain keeps its own benches from the town scenery, their backs to it: plan_scenery.py)
 hall = next(h for h in plan["houses"] if h["design"] == "town_hall")
 for k in range(6):
-    a = rng.uniform(0, 6.283); dist = rng.uniform(14, 22)
-    x, z = hall["x"] + math.cos(a) * dist, hall["z"] + math.sin(a) * dist
-    r, c = round(z) - Z0, round(x) - X0
-    if 0 <= r < NZ and 0 <= c < NX and squares[r, c] and from_building[r, c] > 3 and free(x, z, 6.0):
-        put("bench", x, z, math.atan2(hall["x"] - x, hall["z"] - z), 6.0)
+    rng.uniform(0, 6.283); rng.uniform(14, 22)          # (the draws the old scattered benches took: the rest of the town's dressing stays where it was)
+# benches against the Town Hall's walls, their backs to it: at its sides and behind, not before its steps
+_hk = hall.get("scale") or DESIGNS["town_hall"]["scale"]
+_hf = [[p[0] * _hk, p[1] * _hk] for p in DESIGNS["town_hall"]["footprint"]]
+_hx0, _hx1 = min(p[0] for p in _hf), max(p[0] for p in _hf); _hz0, _hz1 = min(p[1] for p in _hf), max(p[1] for p in _hf)
+for lx, lz, out in ((_hx1 + 1.0, _hz0 + (_hz1 - _hz0) * 0.3, (1, 0)), (_hx1 + 1.0, _hz0 + (_hz1 - _hz0) * 0.72, (1, 0)),
+                    (_hx0 - 1.0, _hz0 + (_hz1 - _hz0) * 0.3, (-1, 0)), (_hx0 - 1.0, _hz0 + (_hz1 - _hz0) * 0.72, (-1, 0)),
+                    (_hx0 + (_hx1 - _hx0) * 0.28, _hz0 - 1.0, (0, -1)), (_hx0 + (_hx1 - _hx0) * 0.72, _hz0 - 1.0, (0, -1))):
+    (dx, dz), (ox_, oz_) = turn([[lx, lz], list(out)], hall["yaw"])
+    put("bench", hall["x"] + dx, hall["z"] + dz, math.atan2(ox_, oz_), 2.0)
 # lamps: along street edges that front doors face
 door_spots = []
 for h in plan["houses"]:
@@ -375,7 +384,8 @@ for h in plan["houses"]:
         dx, dz = turn([[lx, lz]], h["yaw"])[0]
         x, z = h["x"] + dx, h["z"] + dz
         r, c = round(z) - Z0, round(x) - X0
-        if 0 <= r < NZ and 0 <= c < NX and not water[r, c] and free(x, z, 1.2):
+        # (not in a street: a house whose front wall stands at the street's edge had its bed in the roadway)
+        if 0 <= r < NZ and 0 <= c < NX and not water[r, c] and from_street[r, c] >= 0.8 and free(x, z, 1.2):
             put("flowerbed", x, z, h["yaw"], 1.2); break
 daisy_spots = np.argwhere(lawns & (from_building > 1.2) & (from_water > 3) & (from_sage > 1.0))
 rng.shuffle(daisy_spots)
@@ -399,6 +409,7 @@ rows = []
 RADIUS = {"cypress": 0.5, "rose_bed": 0.6, "daisy_clump": 0.35, "lupin_clump": 0.35, "sunflower_clump": 0.35, "grass_tuft_a": 0.3, "grass_tuft_b": 0.3, "mailbox": 0.3}
 BLOCKING = {"cypress": True, "rose_bed": False, "mailbox": True}
 garden_houses = 0
+mailboxes_moved = 0
 real_number = 0           # build_town.py names the real homes plot_001.. in the plan's order
 
 
@@ -409,6 +420,10 @@ def kit_row(kind, x, z, yaw, group):
     if near_doors[r, c] < 1.6 or from_way[r, c] < (2.6 if kind == "cypress" else 1.2):
         return False
     if kind in ("cypress", "mailbox") and street_room[r, c] < 6.5:
+        return False
+    if kind not in ("cypress", "mailbox") and from_street[r, c] < 0.8:       # flowers grow on the lawn, not in the street
+        return False
+    if any(math.dist((x, z), w) < 3.0 for w in plan.get("wells", [])):
         return False
     rows.append({"blocking": BLOCKING.get(kind, False), "group": group, "id": f"{kind}_ov{len(rows):04d}", "kind": kind,
                  "origin": "base", "radius": RADIUS.get(kind, 0.35), "x": round(x, 3), "y": round(g(x, z), 3), "yaw": round(yaw, 4), "z": round(z, 3)})
@@ -449,8 +464,24 @@ for n, h in enumerate(plan["houses"]):
         local.append(("mailbox", x1 + 0.4, z1 + 2.2))
     placed = 0
     for kind, lx, lz in local:
-        dx, dz = turn([[lx, lz]], h["yaw"])[0]
-        placed += kit_row(kind, h["x"] + dx, h["z"] + dz, h["yaw"] + float(hr.uniform(-0.3, 0.3)), group)
+        turn_by = float(hr.uniform(-0.3, 0.3))
+        spots = [(lx, lz)]
+        if kind == "mailbox":
+            # A mailbox stands off the street (sixth round: "move some of the mailboxes off of the road ... to keep
+            # the walk path clearer"): where its usual spot, 2.2 m before the front wall, is on the town ground, it
+            # comes in toward its house, and failing that goes round the front corner onto the lawn, either side.
+            spots = [(lx, lz), (lx, z1 + 1.3), (lx, z1 + 0.6), (x1 + 0.8, z1 - 0.2), (x0 - 0.8, z1 - 0.2), (x1 + 0.8, z1 - 1.4), (x0 - 0.8, z1 - 1.4)]
+        for sx, sz in spots:
+            dx, dz = turn([[sx, sz]], h["yaw"])[0]
+            if kind == "mailbox":
+                r_, c_ = round(h["z"] + dz) - Z0, round(h["x"] + dx) - X0
+                if not (0 <= r_ < NZ and 0 <= c_ < NX) or from_street[r_, c_] < 0.7:
+                    continue
+            if kit_row(kind, h["x"] + dx, h["z"] + dz, h["yaw"] + turn_by, group):
+                placed += 1
+                if kind == "mailbox" and (sx, sz) != spots[0]:
+                    mailboxes_moved += 1
+                break
     garden_houses += 1 if placed else 0
 def row(kind, x, z, yaw, group, blocking=False, radius=0.35, origin="base"):
     rows.append({"blocking": blocking, "group": group, "id": f"{kind}_ov{len(rows):04d}", "kind": kind, "origin": origin, "radius": radius,
@@ -553,9 +584,15 @@ if meadow.any():
 
 # the town's wells (ponies draw water for their gardens at one): in the open corners of the squares
 wells = 0
+for wx_, wz_ in plan.get("wells", []):                      # the plan's own wells (third play test: not beside the Town Hall)
+    rows.append({"blocking": True, "group": "plaza", "id": f"well_ov{len(rows):04d}", "kind": "well", "origin": "base", "radius": 1.1,
+                 "x": round(wx_, 3), "y": round(g(wx_, wz_), 3), "yaw": round(float(rng.uniform(0, 6.283)), 4), "z": round(wz_, 3)})
+    wells += 1
 for sq in plan["grounds"]:
     pts = np.array(sq["points"], float); c0 = pts.mean(0)
     best = None
+    if any(math.dist(w, c0) < 150 for w in plan.get("wells", [])):
+        continue                                             # this square's well is one of the plan's
     for q in pts:
         at = q + (c0 - q) * 0.16
         r, c = round(at[1]) - Z0, round(at[0]) - X0
@@ -684,5 +721,6 @@ from collections import Counter
 print("vegetation tiles:", ", ".join(f"{k} ({n} cells)" for k, n in written))
 print(f"town trees: {len(props['trees'])}; street furniture: {dict(Counter(p['kind'] for p in props['outdoor']))}")
 print(f"gardens: {len(rows)} kit rows beside {garden_houses} houses ({dict(Counter(r['kind'] for r in rows))}); old kit rows kept outside: {len(kept)}")
+print(f"mailboxes moved off the street: {mailboxes_moved}")
 print(f"school fence: {fence_bays} bays; crop beds: {crop_beds}; meadow flowers: {flowers}; bunting strings: {len(strings)}")
 print(f"Sweet Apple Acres: {len(runs)} fence runs, orchard {farm['orchard']['x']} x {farm['orchard']['z']}")

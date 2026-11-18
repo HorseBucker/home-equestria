@@ -105,8 +105,11 @@ func _ready() -> void:
 	SOUNDS.setup(self)
 	WorldWater.use_fft_ocean = true
 	Settings.changed.connect(_on_setting_changed)
-	# Colliders, special homes, Hayburger, balloon and render budget on the town (game_town_adapters.gd).
-	var town:=get_node_or_null("Zones/PonyvilleTown")
+	# The town at the chosen density, the player's home kept in it (town_density.gd; not in main.tscn, which
+	# would load the full town first). Then colliders, special homes, Hayburger, balloon and render budget on
+	# it (game_town_adapters.gd).
+	var town:Node=get_node_or_null("Zones/PonyvilleTown")
+	if town==null and get_node_or_null("Zones")!=null:town=preload("res://world/towns/ponyville/town_density.gd").instance_town(get_node("Zones"))
 	if town!=null: TOWN_ADAPTERS.attach(self, town)
 	# AI playtester (tools/playtest/): drives the real inputs over a local socket.
 	if "--playtest-bridge" in preload("res://world/dev_tools.gd").user_args():
