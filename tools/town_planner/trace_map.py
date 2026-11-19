@@ -83,7 +83,7 @@ def blob_at(px, py, reach=22):
 
 # ---- landmarks: the game's buildings at the map's labelled places ----
 # (map label, scenery id, or "design:<name>" for a town building placed as a house, picture position, snap to the
-#  drawn building there). Places confirmed by Jacob 2026-11-13.
+#  drawn building there). Places confirmed by HorseBucker 2026-11-13.
 MARKS = [
     ("R1", "trainstation_01", (738, 1050), True),
     ("R2", "goldenoaklibrary_01", (848, 1035), True),
@@ -100,7 +100,7 @@ MARKS = [
     ("S3", "cutiemarkcrusaders_clubhouse_01", (949, 1714), True),
     ("E4", "sweetappleacres_carrot_farmhouse_01", (1971, 1214), True),
     ("E5", "windmill_01", (1827, 1180), True),
-    ("S1", "windmill_02", (906, 1507), True),        # Jacob 2026-11-13: a second windmill by Tranquility Lake
+    ("S1", "windmill_02", (906, 1507), True),        # HorseBucker 2026-11-13: a second windmill by Tranquility Lake
 ]
 NAMES = {"sugarcube": "Sugarcube Corner", "town_hall": "Town Hall"}
 # the market just east of the spa (D2): tents first, then the stalls, nearest free spot to each aim (pixels)

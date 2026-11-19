@@ -14,6 +14,9 @@ var water: Node3D
 var runner: Node
 var population: Node
 var player: Node3D
+## `--film` (with Godot's `--write-movie <file>.avi --fixed-fps 30`): a camera follows each drink from her side,
+## and LAB film lines give each drink's first and last frame for cutting clips (2026-11-18 play test round 2).
+var film := false
 
 
 func _ready() -> void:
@@ -99,6 +102,7 @@ func _go() -> void:
 		population.live[id].get("region"), population.call("residence_region", id) if population.has_method("residence_region") else "?"])
 	var only: PackedStringArray = []
 	var args := OS.get_cmdline_user_args()
+	film = "--film" in args
 	if "--sizes" in args: only = args[args.find("--sizes") + 1].split(",")
 	for size: Array in SIZES:
 		if not only.is_empty() and not only.has(str(size[0])): continue
@@ -120,6 +124,19 @@ func _go() -> void:
 	await _drink(id, "winter", "")
 	print("LAB done")
 	get_tree().quit()
+
+
+## The film camera: three-quarters from her side, a little above her, looking at her and the rim.
+var _film_side := Vector3.ZERO
+func _film(body: Node3D) -> void:
+	var c := water.global_position
+	var out := Vector3(body.global_position.x - c.x, 0.0, body.global_position.z - c.z).normalized()
+	if _film_side == Vector3.ZERO: _film_side = out.cross(Vector3.UP).normalized()
+	var s := float(body.get("body_scale"))
+	var middle := body.global_position - out * 0.35 * s + Vector3.UP * 0.55 * s
+	var eye := middle + _film_side * 2.6 * s + out * 1.6 * s + Vector3.UP * 0.5 * s
+	cam.look_at_from_position(eye, middle, Vector3.UP)
+	cam.make_current()
 
 
 func _body(id: String) -> Node3D:
@@ -190,6 +207,12 @@ func _drink(id: String, label: String, cut: String) -> void:
 		if pose == null: continue
 		var rear := float(drinker.get("_rear"))
 		var hoof1: float = (drinker.get("_hooves") as Array)[1]
+		if film:
+			if not shots.has("film"):
+				shots.film = true
+				print("LAB film [%s] start frame %d" % [label, Engine.get_frames_drawn()])
+			_film(body)
+			continue
 		if stage == "up" and hoof1 >= 0.5 and not shots.has("up"):
 			shots.up = true; await _pictures(label + "_stepup", body, pose, false)
 		if stage == "sip" and not shots.has("sip"):
@@ -205,6 +228,11 @@ func _drink(id: String, label: String, cut: String) -> void:
 		if cut == "chat" and cut_at > 0 and Time.get_ticks_msec() - cut_at > 4000 and body.get("conversation_target") != null:
 			print("LAB [chat] stage during chat: %s, eyes touch %s" % [stage, _eyes(body)])
 			body.set("conversation_target", null)
+	if film:
+		for i in 45:
+			await get_tree().process_frame
+			if is_instance_valid(_body(id)): _film(_body(id))
+		print("LAB film [%s] end frame %d" % [label, Engine.get_frames_drawn()])
 	await _wait(3.0)
 	body = _body(id)
 	if not is_instance_valid(body): print("LAB [%s] body gone after" % label); return

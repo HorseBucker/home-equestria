@@ -1,4 +1,4 @@
-"""The plan changes of the second play test (2026-11-15), made to Jacob's V7: writes V8.
+"""The plan changes of the second play test (2026-11-15), made to HorseBucker's V7: writes V8.
 
 usage: python tools/town_planner/playtest_fixes.py <planV7.json> <planV8.json>
 (then elevation.py on the result, as for any plan whose buildings or water moved)

@@ -1,4 +1,4 @@
-"""Town density plans (2026-11-17): a starting plan for each density setting, for Jacob to arrange in the planner.
+"""Town density plans (2026-11-17): a starting plan for each density setting, for HorseBucker to arrange in the planner.
 
 usage: python tools/town_planner/make_density_plans.py <plan.json> [<out folder>]
 
@@ -14,7 +14,7 @@ plan, made from the built plan (High is the built plan itself):
 - Every home a pony lives in stays where it is, a real home with its residents; so does every house the bunting
   is tied to (as it is).
 - Every other house that stays becomes a background house: the planner shows how many vacant real homes the plan
-  has against the setting's target (plan["density"]), and Jacob turns background houses into real ones (T).
+  has against the setting's target (plan["density"]), and HorseBucker turns background houses into real ones (T).
 - Which houses stay: the town is thinned evenly, keeping its streets lived-in rather than emptying whole blocks.
   A house stays if no house already kept stands within a spacing that grows as the setting gets sparser; among
   the candidates the ones nearer the middle of town and with a front door on a street come first. Lower settings

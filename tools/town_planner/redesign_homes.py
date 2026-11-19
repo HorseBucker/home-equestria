@@ -1,4 +1,4 @@
-"""Better houses for the real homes (2026-11-16): made to Jacob's V11, writes V12 for him to look over.
+"""Better houses for the real homes (2026-11-16): made to HorseBucker's V11, writes V12 for him to look over.
 
 usage: python tools/town_planner/redesign_homes.py <planV11.json> <planV12.json> [<planV8.json>] [--picture <png>]
 

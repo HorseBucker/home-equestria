@@ -253,6 +253,10 @@ for r, c in edge_spots[:6000]:
         break
     if free(x, z, 11.0):
         take(x, z, 11.0); trees.append((x, z))
+# the planner's note `picnic tree` (2026-11-19 play test: a tree on top of the new hill to sit under for shade)
+for n in plan.get("notes", []):
+    if str(n.get("text", "")).strip().lower().startswith("picnic tree"):
+        trees.append((float(n["x"]), float(n["z"])))
 props = {"trees": [{"x": round(x, 2), "z": round(z, 2), "y": round(g(x, z), 3), "yaw": round(float(rng.uniform(0, 6.283)), 3)} for x, z in trees],
          "outdoor": []}
 

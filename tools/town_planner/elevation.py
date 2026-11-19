@@ -43,6 +43,26 @@ T.setdefault("valley", 30.0)            # metres over which the ground comes dow
 cottage = next((l for l in plan.get("landmarks", []) if l["id"] == "snazzys_fluttershy_cottage_01"), None)
 if "mounds" not in T:
     T["mounds"] = [{"x": cottage["x"], "z": cottage["z"], "top": 14.0, "radius": 45.0, "height": 2.5, "name": "Fluttershy's cottage"}] if cottage else []
+# The planner's notes `hill <height> <radius>` and `mound <height> <radius>` (2026-11-19 play test: a big grassy hill
+# to overlook the town from, where the flower meadow was, and small mounds on the town's open lawns): a hill has a
+# flat top HILL_TOP m across for a picnic and a gentle profile (no steeper than max_slope); a mound stands in the
+# village too (the village ground is otherwise kept level), on open lawn.
+HILL_TOP = 10.0
+def note_mounds(notes):
+    out = []
+    for n in notes:
+        words = str(n.get("text", "")).lower().split()
+        if not words or words[0] not in ("hill", "mound"):
+            continue
+        nums = [float(w) for w in words[1:] if w.replace(".", "", 1).isdigit()]
+        if words[0] == "hill":
+            h, r = (nums + [11.0, 85.0])[:2] if len(nums) < 2 else nums[:2]
+            out.append({"x": n["x"], "z": n["z"], "height": h, "radius": r, "top": HILL_TOP, "profile": "gentle", "name": "hill"})
+        else:
+            h, r = (nums + [1.2, 9.0])[:2] if len(nums) < 2 else nums[:2]
+            out.append({"x": n["x"], "z": n["z"], "height": h, "radius": r, "top": r * 0.25, "profile": "gentle", "town": True, "name": "mound"})
+    return out
+NOTE_MOUNDS = note_mounds(plan.get("notes", []))
 BASE = float(T["base"]); WATER = BASE - float(T["water_offset"])
 T["water_level"] = round(WATER, 2)
 
@@ -220,10 +240,22 @@ country = smoothstep(10.0, 90.0, from_town)                  # hills grow away f
 ground = BASE + (hills + roll * smoothstep(20.0, 120.0, from_town)) * country
 floor_ = np.maximum(BASE, water_up + float(T["water_offset"]))
 ground = floor_ + (ground - floor_) * smoothstep(0.0, float(T["valley"]), from_water)
-for m in T["mounds"]:
+def mound_shape(m):
     r = np.hypot(X - m["x"], Z - m["z"])
-    ground += m["height"] * (1 - smoothstep(m.get("top", 12.0), m["radius"], r))
+    top = m.get("top", 12.0)
+    if m.get("profile") == "gentle":
+        # a steady slope with rounded shoulders: steepest about 1.25 x the average (smoothstep's is 1.5 x)
+        u = np.clip((r - top) / max(1e-6, m["radius"] - top), 0.0, 1.0)
+        w = 0.2
+        f = np.where(u < w, 1.0 - u * u / (2 * w * (1 - w)), np.where(u > 1 - w, (1 - u) ** 2 / (2 * w * (1 - w)), 1.0 - (u - w / 2) / (1 - w)))
+        return m["height"] * f
+    return m["height"] * (1 - smoothstep(top, m["radius"], r))
+for m in T["mounds"] + [m for m in NOTE_MOUNDS if not m.get("town")]:
+    ground += mound_shape(m)
 ground[from_town <= 10] = BASE
+for m in NOTE_MOUNDS:
+    if m.get("town"):
+        ground += mound_shape(m)
 # level pads for buildings in the countryside
 names = {}
 town_js = open(HERE + "/data/town.js", encoding="utf-8").read()

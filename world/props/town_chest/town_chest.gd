@@ -4,7 +4,7 @@ extends Node3D
 ## press E, or touch it and pull the VR trigger: its lid swings open and the chest's page shows what it holds
 ## (chest_menu.gd); leaving the page shuts the lid. What it holds: chest_store.gd.
 ##
-## The look follows the show's chest (Jacob's reference, 2026-11-18): a golden box with darker sides and a zigzag
+## The look follows the show's chest (HorseBucker's reference, 2026-11-18): a golden box with darker sides and a zigzag
 ## along its foot, a grey iron band with rivets round its top, a round grey lock plate with a keyhole hanging from
 ## the band, and a tall rounded lid hinged at the back. Built here from simple shapes; no model file.
 

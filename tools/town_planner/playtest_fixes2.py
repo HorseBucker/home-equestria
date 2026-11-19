@@ -1,4 +1,4 @@
-"""The plan changes of the third play test (2026-11-16), made to Jacob's V9 (his edit of V8): writes V10.
+"""The plan changes of the third play test (2026-11-16), made to HorseBucker's V9 (his edit of V8): writes V10.
 
 usage: python tools/town_planner/playtest_fixes2.py <planV9.json> <planV10.json> [<planV8.json>]
 (then build_all.py on the result)

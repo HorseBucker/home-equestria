@@ -1,4 +1,4 @@
-"""Make Jacob's V13 (his edit of the house redesign, V12) ready to build: writes V14.
+"""Make HorseBucker's V13 (his edit of the house redesign, V12) ready to build: writes V14.
 
 usage: python tools/town_planner/finish_homes.py <planV13.json> <planV14.json> [<planV8.json> [<planV12.json>]]
 

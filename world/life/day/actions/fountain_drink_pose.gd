@@ -47,6 +47,11 @@ const CHEST_CLEAR := 0.03
 const HOOF_LIFT := 0.07
 const HOOF_CURL := deg_to_rad(35.0)
 const FORE_CAP := deg_to_rad(80.0)
+const DIP_DEGREES := 11.0
+## Reared, the muzzle goes to the rim's inner lip (a sip over the edge, not a stretch down to the water):
+## this far inside the inner edge and above the rim top, in the fountain's metres.
+const LIP_IN := 0.04
+const LIP_UP := 0.03
 
 var pony: CharacterBody3D
 ## The fountain's water node (fountain_water.gd): the basin's frame.
@@ -56,6 +61,13 @@ var rear := 0.0
 var hooves: Array[float] = [0.0, 0.0]
 var head := 0.0
 var bob := 0.0
+## Leaning: her front dips this far (0..1 of DIP_DEGREES) about her hind hips, her forelegs buckling at the knees
+## (2026-11-18 play test: "her forelegs should buckle slightly to get lower, and her neck shouldn't stretch
+## unrealistically long", the tall sizes and the princesses).
+var dip := 0.0
+## Coming down off the rim: the forehooves go straight back to the ground with her body, no lift in the air
+## (play test: "her forelegs stuck straight up and then came down as she was exiting").
+var descending := false
 ## The chosen plan (a probe() row plus the anchored targets).
 var plan: Dictionary = {}
 ## The world mouth point (Affection.mouth_point()) to bind against her head, set by the drinker.
@@ -144,7 +156,7 @@ func _process_modification_with_delta(_d: float) -> void:
 		return
 	var world: Array[Transform3D] = []
 	for anchor: Transform3D in _anchors: world.append(pony.global_transform * anchor)
-	_apply(sk, world, _delta, Vector3.ZERO, float(plan.pitch), plan.mouth + Vector3.UP * bob, rear, hooves, head)
+	_apply(sk, world, _delta, Vector3.ZERO, float(plan.pitch), plan.mouth + Vector3.UP * bob, rear, hooves, head, dip)
 	_measure(sk)
 
 
@@ -256,14 +268,17 @@ func _probe(sk: Skeleton3D) -> void:
 			anchors.append(t)
 		var deltas := _hoof_deltas(sk, anchors, b, offset, hoof_r)
 		var reared := str(row[0]) == "rear"
-		_apply(sk, anchors, deltas, offset, float(row[2]), mouth, 1.0 if reared else 0.0, [1.0, 1.0] if reared else [0.0, 0.0], 1.0)
+		var goal := _mouth_goal(b, str(row[0]))
+		plan.mouth = goal
+		_apply(sk, anchors, deltas, offset, float(row[2]), goal, 1.0 if reared else 0.0, [1.0, 1.0] if reared else [0.0, 0.0], 1.0, 0.0 if reared else 1.0)
 		_measure(sk, b, root + offset)
 		var result := metrics.duplicate()
-		result.merge({"advance": advance, "stand_r": float(row[1]), "pitch": float(row[2]), "mouth": mouth, "hoof_r": hoof_r})
-		result.mouth_gap = (result.mouth_point as Vector3).distance_to(mouth) if result.has("mouth_point") else INF
+		result.merge({"advance": advance, "stand_r": float(row[1]), "pitch": float(row[2]), "mouth": goal, "hoof_r": hoof_r})
+		result.mouth_gap = (result.mouth_point as Vector3).distance_to(goal) if result.has("mouth_point") else INF
 		probe[row[0]] = result
 		for bone in saved.size(): sk.set_bone_pose(bone, saved[bone])
 	metrics.clear()
+	plan = {}
 
 
 ## Use a probed plan ("lean" or "rear") from here on.
@@ -284,9 +299,19 @@ func _anchor(sk: Skeleton3D) -> void:
 		_anchors.append(to_body * t)
 	_delta = _hoof_deltas(sk, world, basin(), Vector3.ZERO, float(plan.get("hoof_r", HOOF_R * float(basin().k))))
 	var b := basin()
-	plan.mouth = Vector3(b.centre + b.out * SIP_R * b.k)
-	plan.mouth.y = b.water_y + 0.005
+	plan.mouth = _mouth_goal(b, str(plan.get("kind", "lean")))
 	anchored = true
+
+
+## Where her muzzle goes: the water just inside the inner edge when she leans, the rim's inner lip when reared.
+func _mouth_goal(b: Dictionary, kind: String) -> Vector3:
+	if kind == "rear":
+		var lip: Vector3 = b.centre + b.out * (RIM_IN_R - LIP_IN) * b.k
+		lip.y = b.rim_y + LIP_UP * b.k
+		return lip
+	var water_point: Vector3 = b.centre + b.out * SIP_R * b.k
+	water_point.y = b.water_y + 0.005
+	return water_point
 
 
 ## World moves that carry each forehoof (its foot bone) from where it stands onto the rim top: its
@@ -310,7 +335,7 @@ func _hoof_deltas(sk: Skeleton3D, anchors: Array[Transform3D], b: Dictionary, of
 ## The pose: torso pitched about the hind hips, hind hooves back on their anchors, forehooves along
 ## their path to the rim, the muzzle eased toward `mouth`. Skeleton space throughout.
 func _apply(sk: Skeleton3D, anchors: Array[Transform3D], deltas: Array[Vector3], offset: Vector3, pitch: float, mouth: Vector3,
-		rear_amount: float, hoof_amounts: Array, head_amount: float) -> void:
+		rear_amount: float, hoof_amounts: Array, head_amount: float, dip_amount := 0.0) -> void:
 	var to_sk := sk.global_transform.affine_inverse()
 	var forward := _forward()
 	var side_w := forward.cross(Vector3.UP).normalized()
@@ -318,23 +343,24 @@ func _apply(sk: Skeleton3D, anchors: Array[Transform3D], deltas: Array[Vector3],
 	var s := float(pony.get("body_scale"))
 	var root_pose := sk.get_bone_global_pose(_root)
 	if offset != Vector3.ZERO: root_pose.origin += to_sk.basis * offset
-	var angle := pitch * smoothstep(0.0, 1.0, rear_amount)
+	var angle := pitch * smoothstep(0.0, 1.0, rear_amount) - deg_to_rad(DIP_DEGREES) * smoothstep(0.0, 1.0, dip_amount)
 	var turn := Basis(axis, angle)
-	if angle > 0.0001:
+	var moved := absf(angle) > 0.0001
+	if moved:
 		# The rig root is a rigid frame: turn it about the hind-hip line (affection_pose.gd _rear_pose).
 		var hinge := (sk.get_bone_global_pose(_flanks[0]).origin + sk.get_bone_global_pose(_flanks[1]).origin) * 0.5
 		if offset != Vector3.ZERO: hinge += to_sk.basis * offset
 		root_pose.origin = hinge + turn * (root_pose.origin - hinge)
 		root_pose.basis = turn * root_pose.basis
-	if offset != Vector3.ZERO or angle > 0.0001: sk.set_bone_global_pose(_root, root_pose)
-	if angle > 0.0001 or offset != Vector3.ZERO or float(hoof_amounts[0]) > 0.0001 or float(hoof_amounts[1]) > 0.0001:
+	if offset != Vector3.ZERO or moved: sk.set_bone_global_pose(_root, root_pose)
+	if moved or offset != Vector3.ZERO or float(hoof_amounts[0]) > 0.0001 or float(hoof_amounts[1]) > 0.0001:
 		for k in [2, 3]:
 			_turn(sk, _flanks[k - 2], turn.get_rotation_quaternion().inverse())
 			_place(sk, k, to_sk * anchors[k])
 	# The neck before the forelegs: spine3 carries the shoulders.
 	if head_amount > 0.0001 and mouth_in_head.is_finite():
 		_reach_neck(sk, to_sk * mouth, head_amount, rear_amount > 0.5)
-	if angle > 0.0001 or offset != Vector3.ZERO or float(hoof_amounts[0]) > 0.0001 or float(hoof_amounts[1]) > 0.0001:
+	if moved or offset != Vector3.ZERO or float(hoof_amounts[0]) > 0.0001 or float(hoof_amounts[1]) > 0.0001:
 		for k in 2:
 			var t := clampf(float(hoof_amounts[k]), 0.0, 1.0)
 			var start := anchors[k]
@@ -342,9 +368,13 @@ func _apply(sk: Skeleton3D, anchors: Array[Transform3D], deltas: Array[Vector3],
 			var level := Vector3(move.x, 0.0, move.z)
 			var lift := HOOF_LIFT * s
 			var goal := start
-			goal.origin += level * smoothstep(0.3, 1.0, t) + Vector3.UP * ((move.y + lift) * smoothstep(0.0, 0.55, t) - lift * smoothstep(0.8, 1.0, t))
-			# In the air the hoof folds back (toe down), flat again as it lands.
-			goal.basis = Basis(side_w, -HOOF_CURL * sin(PI * t)) * start.basis
+			if descending:
+				# down with her body, straight back to where it stood
+				goal.origin += move * smoothstep(0.0, 1.0, t)
+			else:
+				goal.origin += level * smoothstep(0.3, 1.0, t) + Vector3.UP * ((move.y + lift) * smoothstep(0.0, 0.55, t) - lift * smoothstep(0.8, 1.0, t))
+				# In the air the hoof folds back (toe down), flat again as it lands.
+				goal.basis = Basis(side_w, -HOOF_CURL * sin(PI * t)) * start.basis
 			_place(sk, k, to_sk * goal)
 
 
@@ -352,11 +382,15 @@ func _apply(sk: Skeleton3D, anchors: Array[Transform3D], deltas: Array[Vector3],
 ## front of her back. A drink bends the neck down past the range the gait clips measured (the rig's
 ## limits are 30 degrees a joint, play test 2026-11-16: her muzzle stopped half a metre short), so
 ## each bone is held to NECK_CAPS of turn from the pose locomotion gave it instead.
-const NECK_CAPS := {"pony_head": 70.0, "pony_neck2": 55.0, "pony_neck1": 55.0, "pony_spine3": 15.0}
+## Leaning (2026-11-18 play test, the tall sizes and the princesses: the neck "stretching unrealistically long"):
+## a modest bend, the rest of the reach from her front dipping (DIP_DEGREES) on buckled forelegs.
+const NECK_CAPS := {"pony_head": 48.0, "pony_neck2": 30.0, "pony_neck1": 30.0, "pony_spine3": 10.0}
 ## Reared up with her forehooves on the rim (2026-11-18 play test: "Is it not possible to get them to get up on
 ## their hindlegs and put their forelegs over the rim and take a sip?"): her body is pitched up to 55 degrees, so
 ## the neck curls further down between the forelegs to reach the water, as a dog's does over a counter's edge.
-const REAR_NECK_CAPS := {"pony_head": 85.0, "pony_neck2": 75.0, "pony_neck1": 75.0, "pony_spine3": 30.0}
+## (play test: "It doesn't have to look like she's fully getting her head down ... a little lean down without
+## stretching her neck": her muzzle goes to the rim's inner lip, LIP_IN / LIP_UP.)
+const REAR_NECK_CAPS := {"pony_head": 60.0, "pony_neck2": 40.0, "pony_neck1": 40.0, "pony_spine3": 15.0}
 func _reach_neck(sk: Skeleton3D, goal: Vector3, amount: float, reared := false) -> void:
 	var caps: Dictionary = REAR_NECK_CAPS if reared else NECK_CAPS
 	var at := sk.get_bone_global_pose(_head) * mouth_in_head

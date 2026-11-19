@@ -30,7 +30,7 @@ metadata/source_plot_count = 402.0
 metadata/residential_count = 70
 metadata/landmark_count = 2
 metadata/background_count = 120
-metadata/layout_source = "tools/town_planner/ponyville_planV16_medium.json"
+metadata/layout_source = "tools/town_planner/ponyville_planV17_medium.json"
 metadata/town_density = "medium"
 
 [node name="sugarcube_corner" type="Node3D" parent="." instance=ExtResource("9_eikrv")]

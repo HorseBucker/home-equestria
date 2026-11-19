@@ -339,8 +339,8 @@ func _town_density_rows(list: VBoxContainer) -> void:
 ## The flower meadow and Carrot Top's farm, each on or off (world/towns/ponyville/town_extras.gd); at once.
 func _town_extras_rows(list: VBoxContainer) -> void:
 	var extras := preload("res://world/towns/ponyville/town_extras.gd")
-	for spec: Array in [["flower_meadow", "Flower meadow", "The field of flowers north-east of the town. With preset: off on the lowest graphics.", extras.MEADOW_CHOICES],
-			["carrot_farm", "Carrot farm", "Carrot Top's crop rows east of the town.", extras.FARM_CHOICES]]:
+	# (the flower meadow is gone from the town, 2026-11-19: only the farm's switch is left)
+	for spec: Array in [["carrot_farm", "Carrot farm", "Carrot Top's crop rows east of the town.", extras.FARM_CHOICES]]:
 		var card := PanelContainer.new(); card.add_theme_stylebox_override("panel", _row_idle)
 		card.mouse_filter = Control.MOUSE_FILTER_PASS
 		card.mouse_entered.connect(func() -> void: card.add_theme_stylebox_override("panel", _row_hover); _redraw())

@@ -7,10 +7,14 @@ extends Node
 ##
 ## turn (square up to the basin) -> measure (fountain_drink_pose.gd probes both plans on her rig)
 ## -> approach (real steps closer: the walk grid keeps her 0.45 m off the wall, so this last bit is
-## the drink's own) -> settle -> up (rear only: body pitches, left then right forehoof onto the rim)
-## -> lower (head to the water, eyes shut) -> sip (SIPS small lifts) -> raise (eyes open) -> down
-## (right then left hoof back to the ground, body level) -> back (backs up onto the spot she walked
-## to, walkable ground) -> done.
+## the drink's own) -> settle -> up (rear: a hop, body up and both forehooves onto the rim together)
+## -> lower (a little lean down, eyes shut; leaning: her front dips on buckled forelegs) -> sip (SIPS
+## small lifts, a quiet sip each) -> raise (eyes open, she leans back a little) -> down (rear: hops
+## off, hooves straight down with her body) -> away (turns side-on to the fountain) -> off (walks on
+## out to the spot she walked to) -> done. (2026-11-18 play test: "she goes up to it, hops up with her
+## forelegs, a little lean down without stretching her neck, some quiet drinking sounds, then she leans
+## back slightly and turns and hops off so she's got her side to the fountain once she's done, rather
+## than the odd little back walk she does now".)
 ## A chat, being picked up or asleep: "hold" eases everything back to standing with her eyes open
 ## and picks up again from "up" once it is over. abort() (the step was cut short): eases out fast and
 ## frees everything; she is left standing where she is (she walks off under her new owner).
@@ -18,6 +22,12 @@ extends Node
 ## as pony_affection.gd steers a kiss.
 
 const POSE := preload("res://world/life/day/actions/fountain_drink_pose.gd")
+const SFX := preload("res://world/audio/interaction_sounds.gd")
+## The hop up onto the rim and off it again (both forehooves together), and the turn away after.
+const HOP_UP_SECONDS := 0.55
+const HOP_DOWN_SECONDS := 0.45
+const DIP_SECONDS := 0.9
+const TURN_LIMIT := 3.0
 const SIPS := 3
 const SIP_SECONDS := 2.2
 ## The muzzle lifts this far (x body scale) off the water between sips.
@@ -56,6 +66,9 @@ var _aborting := false
 var _steered := false
 var _aligned_seconds := 0.0
 var _done := false
+var _dip := 0.0
+var _away := Vector3.ZERO
+var _sipped := 0
 
 
 func _ready() -> void:
@@ -91,7 +104,7 @@ func abort() -> void:
 
 
 func engaged() -> bool:
-	return outcome.is_empty() or _rear > 0.0 or _head > 0.0 or _hooves[0] > 0.0 or _hooves[1] > 0.0
+	return outcome.is_empty() or _rear > 0.0 or _head > 0.0 or _dip > 0.0 or _hooves[0] > 0.0 or _hooves[1] > 0.0
 
 
 func _hold_reason() -> String:
@@ -116,7 +129,7 @@ func _physics_process(delta: float) -> void:
 		_drive()
 		return
 	var held := _hold_reason()
-	if not held.is_empty() and stage in ["approach", "settle", "up", "lower", "sip", "raise", "down", "back"]:
+	if not held.is_empty() and stage in ["approach", "settle", "up", "lower", "sip", "raise", "down", "away", "off"]:
 		if _steered: actor.stop(); _steered = false
 		if stage != "hold": _go("hold")
 	match stage:
@@ -162,35 +175,59 @@ func _physics_process(delta: float) -> void:
 			if pose.anchored: _go("up" if kind == "rear" else "lower")
 			elif stage_seconds > 2.0: _finish("failed", "Could not anchor her hooves")
 		"up":
-			var rate := delta / REAR_SECONDS
-			_rear = move_toward(_rear, 1.0, rate)
-			if _rear >= 0.15: _hooves[0] = move_toward(_hooves[0], 1.0, delta / HOOF_SECONDS)
-			if _hooves[0] >= 0.3: _hooves[1] = move_toward(_hooves[1], 1.0, delta / HOOF_SECONDS)
-			# The head starts down as the second hoof lands.
-			if _hooves[1] >= 0.8: _head = move_toward(_head, 1.0, delta / HEAD_SECONDS)
-			if _rear >= 1.0 and _hooves[1] >= 1.0: _go("lower")
+			# a hop: body and both forehooves up together (the right a beat behind the left)
+			_rear = move_toward(_rear, 1.0, delta / HOP_UP_SECONDS)
+			_hooves[0] = move_toward(_hooves[0], 1.0, delta / HOP_UP_SECONDS)
+			if _hooves[0] >= 0.12: _hooves[1] = move_toward(_hooves[1], 1.0, delta / HOP_UP_SECONDS)
+			if _rear >= 1.0 and _hooves[1] >= 1.0 and stage_seconds > HOP_UP_SECONDS + 0.25: _go("lower")
 		"lower":
 			_head = move_toward(_head, 1.0, delta / HEAD_SECONDS)
-			if _head >= 1.0: _sip_clock = 0.0; _go("sip")
+			if kind == "lean": _dip = move_toward(_dip, 1.0, delta / DIP_SECONDS)
+			if _head >= 1.0 and (kind != "lean" or _dip >= 1.0): _sip_clock = 0.0; _sipped = 0; _go("sip")
 		"sip":
 			_sip_clock += delta
 			_bob = SIP_LIFT * s * (0.5 - 0.5 * cos(TAU * _sip_clock / SIP_SECONDS))
+			# a quiet sip at the bottom of each dip of her muzzle
+			if _sipped < SIPS and _sip_clock >= (float(_sipped) + 0.05) * SIP_SECONDS:
+				_sipped += 1
+				SFX.play_event(actor, "prop_sip", {"intensity": 0.6})
 			if _sip_clock >= SIPS * SIP_SECONDS: _bob = 0.0; _go("raise")
 		"raise":
+			# she leans back a little: head up, the dip out
 			_head = move_toward(_head, 0.0, delta / HEAD_SECONDS)
-			if _head <= 0.0: _go("down" if kind == "rear" else "back")
+			_dip = move_toward(_dip, 0.0, delta / DIP_SECONDS)
+			if _head <= 0.0 and _dip <= 0.0 and stage_seconds > 0.3: _go("down" if kind == "rear" else "away")
 		"down":
-			_lower_hooves(delta)
-			if _all_down(): _go("back")
-		"back":
+			# hops off: body and hooves straight down together
+			pose.descending = true
+			_rear = move_toward(_rear, 0.0, delta / HOP_DOWN_SECONDS)
+			_hooves[0] = _rear
+			_hooves[1] = _rear
+			if _all_down(): pose.descending = false; _go("away")
+		"away":
+			# turns side-on to the fountain (whichever way is nearer the way she came)
+			var b: Dictionary = pose.basin()
+			if _away == Vector3.ZERO:
+				var tangent: Vector3 = Vector3(b.out).cross(Vector3.UP).normalized()
+				var forward: Vector3 = -actor.global_basis.z
+				_away = tangent if tangent.dot(forward) >= 0.0 or randf() < 0.5 else -tangent
+			actor.face_direction(_away)
+			var facing: Vector3 = -actor.global_basis.z
+			facing.y = 0.0
+			if facing.normalized().dot(_away) > 0.97 or stage_seconds > TURN_LIMIT: _go("off")
+		"off":
+			# walks on along the basin and out onto the walkable ring she came from
 			var left := _home_r - POSE._r(actor.global_position, (pose.basin() as Dictionary).centre)
-			if left < 0.02 * s or stage_seconds > STEP_LIMIT:
+			if (left < 0.02 * s and stage_seconds > 0.6) or stage_seconds > STEP_LIMIT:
 				actor.stop(); _steered = false
 				_finish("done", "")
 				return
-			actor.back_up(clampf(WALK_SPEED * s, 0.1, actor.BACK_SPEED_MAX)); _steered = true
+			var out: Vector3 = (pose.basin() as Dictionary).out
+			var way := (_away + out * (0.8 if left > 0.0 else 0.0)).normalized()
+			actor.set_desired_velocity(way * clampf(WALK_SPEED * s, 0.15, 0.45)); _steered = true
 		"hold":
 			_bob = 0.0
+			_dip = move_toward(_dip, 0.0, delta * HOLD_RATE / DIP_SECONDS)
 			_head = move_toward(_head, 0.0, delta * HOLD_RATE / HEAD_SECONDS)
 			if _head <= 0.3: _lower_hooves(delta * HOLD_RATE)
 			if _all_down() and held.is_empty() and stage_seconds > 0.5:
@@ -203,9 +240,11 @@ func _physics_process(delta: float) -> void:
 ## Hooves down right first, then the left, the body level once both are off the rim.
 func _lower_hooves(step: float) -> void:
 	_head = move_toward(_head, 0.0, step / HEAD_SECONDS)
-	_hooves[1] = move_toward(_hooves[1], 0.0, step / HOOF_SECONDS)
-	if _hooves[1] <= 0.6: _hooves[0] = move_toward(_hooves[0], 0.0, step / HOOF_SECONDS)
-	if _hooves[0] <= 0.35 and _hooves[1] <= 0.35: _rear = move_toward(_rear, 0.0, step / REAR_SECONDS)
+	_dip = move_toward(_dip, 0.0, step / DIP_SECONDS)
+	if is_instance_valid(pose): pose.descending = true
+	_rear = move_toward(_rear, 0.0, step / HOP_DOWN_SECONDS)
+	_hooves[0] = minf(_hooves[0], _rear)
+	_hooves[1] = minf(_hooves[1], _rear)
 
 
 func _ease_all(step: float) -> void:
@@ -215,7 +254,7 @@ func _ease_all(step: float) -> void:
 
 
 func _all_down() -> bool:
-	return _rear <= 0.0 and _head <= 0.0 and _hooves[0] <= 0.0 and _hooves[1] <= 0.0
+	return _rear <= 0.0 and _head <= 0.0 and _dip <= 0.0 and _hooves[0] <= 0.0 and _hooves[1] <= 0.0
 
 
 ## The pose's controls, and her eyes: shut while her muzzle is down at the water.
@@ -226,6 +265,7 @@ func _drive() -> void:
 	pose.hooves[1] = _hooves[1]
 	pose.head = _head
 	pose.bob = _bob
+	pose.dip = _dip
 	_set_eyes(not _aborting and stage in ["lower", "sip"] and _head >= 0.75)
 
 
@@ -266,12 +306,17 @@ func _go(next: String) -> void:
 ## whenever that reaches the water (2026-11-18 play test), even if she could lean over: a small pony at a big
 ## basin. Taller ones lean.
 const REAR_UP_TO := 1.5
+## (round 2 of that play test: her muzzle at the rim's inner lip is enough, "Not a big deal if her head is actually on
+## the stone": at those sizes she rears whenever both forehooves land on the rim.) Taller ones lean, on buckled
+## forelegs with a modest neck, however near the water their muzzle comes.
 static func choose(probe: Dictionary, s: float) -> String:
 	var lean: Dictionary = probe.get("lean", {})
-	var leans := float(lean.get("mouth_gap", INF)) <= 0.095 * s and float(lean.get("chest_clear", -1.0)) > -0.01
+	var lean_clear := float(lean.get("chest_clear", -1.0)) > -0.01
 	var rears := _rear_fits(probe.get("rear", {}), s)
-	if s <= REAR_UP_TO and rears and float((probe.get("rear", {}) as Dictionary).get("mouth_gap", INF)) <= 0.095 * s: return "rear"
-	if leans: return "lean"
+	if s <= REAR_UP_TO:
+		if rears: return "rear"
+		return "lean" if lean_clear and float(lean.get("mouth_gap", INF)) <= 0.12 * s else ""
+	if lean_clear: return "lean"
 	return "rear" if rears else ""
 
 

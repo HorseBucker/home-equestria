@@ -59,7 +59,7 @@ python tools/town_planner/elevation.py plan.json --preview ground.png
 - `trace_map.py` reads `data/reference.jpg` by colour: every drawn building becomes a background house
   (design picked to fit and to vary from its neighbours, shrunk to no less than 85% and eased apart so
   none overlap, kept out of water), the sage town ground and its lawns, lakes, rivers, bridges, dirt roads
-  and the railway, and the game's landmarks at the map's labels (`MARKS`, as Jacob placed them). R5, R6
+  and the railway, and the game's landmarks at the map's labels (`MARKS`, as HorseBucker placed them). R5, R6
   and R7 are left out. It writes `check_*.png` pictures into the folder it runs in.
 - `tidy_plan.py` carries every loose road and river end on to what it should meet, lays a road to each
   bridge end, joins the railway pieces, and records where the railway meets the game's network
@@ -364,7 +364,7 @@ python tools/town_planner/build/build_density.py . tools/town_planner/ponyville_
 
 Old saves (`world/towns/ponyville/overhaul_migration.gd`, from `arrival_story.gd prepare`): the first time a world
 from the game's own Ponyville loads with the overhaul, its home (an old house's place id) is let go, so Mayor Mare or
-Princess Celestia can give a new one of the player's choosing (Jacob, 2026-11-18). Only the pony who gave the old
+Princess Celestia can give a new one of the player's choosing (HorseBucker, 2026-11-18). Only the pony who gave the old
 house is told, as a memory of hers: it needed major repairs and is closed for renovation, his belongings are in the
 Town Hall chest, and he is welcome to move into another house. Nothing says the town changed. Everything of his out
 in the world that the new town could have buried (furniture placed in the old home, things left lying in town) goes
@@ -382,7 +382,7 @@ state (`chest_store.gd`, world_context "town_hall_chest"), so it is saved with t
 `game_saves.gd`. Placed by `town_density.gd fill`. Checks: `build/qc/lab_chest.gd` (pictures shut, open and of the
 page; the moves), `build/qc/lab_hall.gd` (the hall's floor by rays and pictures inside).
 
-Watch Party (Jacob's mod, separate: `../home-equestria-watch-party`, a sparse worktree of branch `watch-party-0.3.1`):
+Watch Party (HorseBucker's mod, separate: `../home-equestria-watch-party`, a sparse worktree of branch `watch-party-0.3.1`):
 1.2.1 places its market stand inside the market's white tent (the game's `tent_friagram_lightbrown_01`, beside the pink
 furniture tent) relative to that tent, and the vintage set at the Everfree's edge by Fluttershy's cottage, from its
 `spots.json`. `tools/town_planner/watch_party_spots.py <plan> --mark` writes a copy of a plan with the spots as notes;

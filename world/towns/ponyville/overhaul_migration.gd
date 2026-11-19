@@ -5,7 +5,7 @@ extends RefCounted
 ##
 ## A save keeps places by position, and the old town's houses and ground are gone, so on loading it:
 ## - the player's home (arrival "home", a place id of a house that is no longer there) is let go, so a pony who
-##   gives homes (Mayor Mare, Princess Celestia) can give him a new one of his choosing (Jacob, 2026-11-18: players
+##   gives homes (Mayor Mare, Princess Celestia) can give him a new one of his choosing (HorseBucker, 2026-11-18: players
 ##   may not like a house picked for them). In the story the old house needs renovating: the pony who gave it
 ##   alone is told (a memory of hers, world_context.record) that it is closed for repairs, that his belongings are
 ##   in the Town Hall chest, and that he is welcome to move into another house. Nothing says the town changed.
