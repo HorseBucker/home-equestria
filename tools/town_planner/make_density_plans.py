@@ -49,7 +49,11 @@ for line in plan.get("railways", []):
         if math.dist(p, (houses[n]["x"], houses[n]["z"])) <= 9.0 and n not in tied:
             tied.append(n)
 print("houses the bunting is tied to:", [(houses[i]["design"], houses[i]["x"], houses[i]["z"], "background" if houses[i].get("filler", True) else "real") for i in tied])
-others = [i for i in small if i not in owned]
+# houses only the full town has (2026-11-18: the A house right outside Golden Oak, at x 3 z -252, "looks odd being the
+# only house on that street and blocking the view of Golden Oak" at the lower settings; a player whose home it is
+# keeps it there, town_density.gd keep_homes)
+HIGH_ONLY = [(2.37, -251.89), (14.63, -249.55)]   # (and the E house beside it, which took its place when it went)
+others = [i for i in small if i not in owned and not any(math.dist((houses[i]["x"], houses[i]["z"]), spot) < 0.5 for spot in HIGH_ONLY)]
 hall = next(h for h in houses if h["design"] == "town_hall")
 centre = (hall["x"], hall["z"])
 streets = [r for r in plan["roads"] if r.get("type", "town") == "town" and len(r["points"]) > 1]

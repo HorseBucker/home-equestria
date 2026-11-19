@@ -51,7 +51,6 @@ const DEFAULTS := {
 	"video/draw_distance": 0,
 	"video/grass_density": 100,
 	"video/foliage_density": 100,
-	"video/town_density": "preset",
 	# Clouds: "preset" follows the quality tier (flat painted clouds on Low and Very Low),
 	# "flat" and "volumetric" force one look on every tier.
 	"video/clouds": "preset",
@@ -153,8 +152,6 @@ const SPECS := {
 	"video/draw_distance": {"type": "choice", "options": [[0, "Follow preset"], [600, "600 m"], [900, "900 m"], [1500, "1.5 km"], [3000, "3 km"], [6000, "6 km"], [9000, "9 km"], [12000, "12 km"], [15000, "15 km"]]},
 	"video/grass_density": {"type": "int", "min": 0, "max": 100, "step": 25, "fmt": "%d%%", "zero": "Off"},
 	"video/foliage_density": {"type": "int", "min": 25, "max": 100, "step": 25, "fmt": "%d%%", "note": "new areas"},
-	# Ponyville's houses (world/towns/ponyville/town_density.gd): 75 / 130 / 190 / 260. Applies at the next world load.
-	"video/town_density": {"type": "choice", "options": [["preset", "Follow preset"], ["minimum", "Minimum (75 houses)"], ["low", "Low (130 houses)"], ["medium", "Medium (190 houses)"], ["high", "High (260 houses)"]], "note": "Ponyville's houses; next world load"},
 	"video/clouds": {"type": "choice", "options": [["preset", "Follow preset"], ["flat", "Flat sky clouds"], ["volumetric", "Volumetric"]]},
 	"video/weather_particles": {"type": "bool", "labels": ["Off", "On"]},
 	"video/seasonal_effects": {"type": "choice", "options": [["full", "Full"], ["reduced", "Reduced"], ["off", "Off"]]},
@@ -237,7 +234,7 @@ const TABS := [
 	["Prompts", []],
 	["Saved notes", []],
 	["Graphics", [["Quality preset", "video/quality"], ["Shadows", "video/shadows"], ["Ambient occlusion", "video/ambient_occlusion"], ["Glow", "video/glow"], ["Draw distance", "video/draw_distance"],
-		["Grass density", "video/grass_density"], ["Trees & plants", "video/foliage_density"], ["Town density", "video/town_density"], ["Reload world now", "action:reload_world"], ["Max nearby ponies", "ponies/max_nearby"], ["Pony pictures from", "video/pony_impostors"],
+		["Grass density", "video/grass_density"], ["Trees & plants", "video/foliage_density"], ["Max nearby ponies", "ponies/max_nearby"], ["Pony pictures from", "video/pony_impostors"],
 ["Clouds", "video/clouds"], ["Rain & snow particles", "video/weather_particles"], ["Seasonal effects", "video/seasonal_effects"], ["Ocean", "video/ocean"], ["Glow in VR", "video/vr_desktop_effects"], ["Colour grade", "video/color_grade"],
 		["Render scale", "video/render_scale"], ["Upscaler", "video/upscaler"], ["Anti-aliasing", "video/antialiasing"], ["V-Sync", "video/vsync"], ["FPS cap", "video/fps_cap"], ["Extra frame ahead", "video/frames_ahead"], ["Window", "video/window"], ["Window size", "video/window_size"]]],
 	["Controls", [["Mouse sensitivity", "controls/mouse_sensitivity"], ["Invert mouse Y", "controls/invert_y"], ["Field of view", "controls/fov"],
@@ -667,8 +664,6 @@ func _apply(key: String) -> void:
 	elif key == "video/frames_ahead": _write_frames_ahead()
 	elif key == "access/ui_scale": _apply_text_scale()
 	elif key == "video/grass_density": apply_grass()
-	if key == "video/town_density" or (key == "video/quality" and str(get_value("video/town_density")) == "preset"):
-		message = (load("res://world/towns/ponyville/town_density.gd") as Script).call("change_note")
 	elif key in ["access/subtitles", "access/subtitle_scale"]: apply_subtitles()
 	elif key == "player/height_cm" and bool(PONY_SIZES[_size_index()].get("follows_anon", false)): _pony_size_follows_anon()
 
@@ -1006,12 +1001,6 @@ func run_action(id: String) -> void:
 			var calibration := "user://calibration.json"
 			if FileAccess.file_exists(calibration): DirAccess.remove_absolute(ProjectSettings.globalize_path(calibration))
 			message = "Measured height forgotten; Anon's height is 6 ft again, estimated while you stand in VR."
-		"reload_world":
-			# The town density applies when a world loads (town_density.gd): save this world and load it again.
-			var saves: Node = get_tree().root.find_child("GameSaves", true, false) if get_tree() != null else null
-			if saves == null or not saves.has_method("reload_world"): message = "Not in a world: the town density applies when you enter one."
-			elif not bool(saves.call("reload_world")): message = str(saves.get("message")) if str(saves.get("message")) != "" else "Could not reload the world just now."
-			else: message = "Reloading the world…"
 		"spawn_barbiepone":
 			# world/events/barbiepone/barbiepone.gd answers the signal below.
 			message = ""

@@ -37,6 +37,8 @@ static func essence_point(tree: SceneTree, step: Dictionary) -> Vector3:
 
 func start(ctx: Dictionary) -> bool:
 	if not is_instance_valid(ctx.get("actor")) or not is_instance_valid(ctx.get("nav")): return false
+	# the player switched the farm's crops off (Settings > Graphics, town_extras.gd): nothing to tend
+	if not preload("res://world/towns/ponyville/town_extras.gd").carrot_farm_on(): return false
 	var farm: Node3D = PLACES.find(ctx.tree, str(ctx.step.target)).get("node") as Node3D
 	var centre: Vector3 = farm.global_position if farm != null else ctx.actor.global_position
 	_beds = _pick_beds(ctx, centre)

@@ -33,11 +33,12 @@ const WATER_R := 2.63
 const OUTER_R := 3.19
 const SEGMENTS := 64
 ## Ponies drink standing at STAND_R, OUTER_R + the walk grid's pony radius (0.45 m) + a little, so
-## the grid keeps them clear of the basin wall. The model's collision is one 5.43 m box (half 2.71):
-## within about 30 degrees of a face it stays inside the round rim, nearer its corners it sticks out
-## past STAND_R - 0.45, so the spots lie within SPOT_SPREAD of the four faces.
+## the grid keeps them clear of the basin wall. The model's own collision is one 5.43 m box (half 2.71)
+## whose corners stood out past the round rim (2026-11-18 play test: "4 random small invisible walls
+## around the fountain"); attach() puts a round one the rim's size in its place, so the spots go all
+## the way round (SPOTS of them).
 const STAND_R := 3.68
-const SPOT_SPREAD := [-15.0, 15.0]
+const SPOTS := 10
 ## Where the muzzle is asked to go: just inside the lip, at the surface. NOTE (2026-11-16): a standing
 ## pony cannot get there. The rim top is 0.97 m above her feet, her mouth reaches at most ~0.89 m up
 ## and ~0.44 m ahead of her centre (lab_agent_b_reach.gd); she stretches toward it and stops short.
@@ -64,10 +65,23 @@ static func attach(town: Node) -> Node3D:
 	if fountain == null or not fountain.scene_file_path.ends_with(PREFAB): return null
 	var existing := fountain.get_node_or_null("FountainWater") as Node3D
 	if existing != null: return existing
+	_round_collision(fountain)
 	var water: Node3D = (load(SELF) as GDScript).new()
 	water.name = "FountainWater"
 	fountain.add_child(water)
 	return water
+
+
+## The model's square box collision becomes a round one, OUTER_R wide, as tall as the box: nothing
+## invisible stands out past the basin's stone.
+static func _round_collision(fountain: Node3D) -> void:
+	for holder: Node in fountain.find_children("*", "CollisionShape3D", true, false):
+		var shape := (holder as CollisionShape3D).shape as BoxShape3D
+		if shape == null: continue
+		var round := CylinderShape3D.new()
+		round.radius = OUTER_R
+		round.height = shape.size.y
+		(holder as CollisionShape3D).shape = round
 
 
 func _ready() -> void:
@@ -135,21 +149,20 @@ func sound_point() -> Vector3:
 	return to_global(Vector3(0.0, WATER_Y + 0.5, 0.0))
 
 
-## Where ponies drink: [{"approach", "sip", "centre"}] in world space, eight round the basin.
+## Where ponies drink: [{"approach", "sip", "centre"}] in world space, SPOTS round the basin.
 ## `approach` is the standing point at ground height as the fountain sees it (the navigator snaps it
 ## to the walk grid), `sip` the point on the surface her muzzle is asked to go to.
 func drink_spots() -> Array:
 	var spots: Array = []
 	var centre := to_global(Vector3(0.0, WATER_Y, 0.0))
-	for face: int in 4:
-		for spread: float in SPOT_SPREAD:
-			var angle := face * PI * 0.5 + deg_to_rad(spread)
-			var out := Vector3(cos(angle), 0.0, sin(angle))
-			var stand := to_global(out * STAND_R)
-			if is_instance_valid(WorldTerrain.instance):
-				var h: float = WorldTerrain.instance.height_at(stand)
-				if is_finite(h): stand.y = h
-			spots.append({"approach": stand, "sip": to_global(out * SIP_R + Vector3(0.0, WATER_Y, 0.0)), "centre": centre})
+	for i: int in SPOTS:
+		var angle := TAU * float(i) / SPOTS
+		var out := Vector3(cos(angle), 0.0, sin(angle))
+		var stand := to_global(out * STAND_R)
+		if is_instance_valid(WorldTerrain.instance):
+			var h: float = WorldTerrain.instance.height_at(stand)
+			if is_finite(h): stand.y = h
+		spots.append({"approach": stand, "sip": to_global(out * SIP_R + Vector3(0.0, WATER_Y, 0.0)), "centre": centre})
 	return spots
 
 

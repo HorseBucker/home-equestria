@@ -262,17 +262,27 @@ func _go(next: String) -> void:
 ## The plan for her from the probe: "lean" when her muzzle reaches the water over the rim standing
 ## on all fours; else "rear" when both forehooves land on the rim top (her muzzle then goes as low as
 ## her neck reaches); else "" (too small for this basin).
+## Up to this body scale (the Canon and JRHNBR sizes, 1.0 and 1.35) she rears up with her forehooves on the rim
+## whenever that reaches the water (2026-11-18 play test), even if she could lean over: a small pony at a big
+## basin. Taller ones lean.
+const REAR_UP_TO := 1.5
 static func choose(probe: Dictionary, s: float) -> String:
 	var lean: Dictionary = probe.get("lean", {})
-	if float(lean.get("mouth_gap", INF)) <= 0.095 * s and float(lean.get("chest_clear", -1.0)) > -0.01: return "lean"
-	var rear: Dictionary = probe.get("rear", {})
+	var leans := float(lean.get("mouth_gap", INF)) <= 0.095 * s and float(lean.get("chest_clear", -1.0)) > -0.01
+	var rears := _rear_fits(probe.get("rear", {}), s)
+	if s <= REAR_UP_TO and rears and float((probe.get("rear", {}) as Dictionary).get("mouth_gap", INF)) <= 0.095 * s: return "rear"
+	if leans: return "lean"
+	return "rear" if rears else ""
+
+
+static func _rear_fits(rear: Dictionary, s: float) -> bool:
 	for name: String in ["FL", "FR"]:
-		if absf(float(rear.get(name + "_over_rim", INF))) > 0.07 * s: return ""      # (0.02 refused every size, 2026-11-17)
+		if absf(float(rear.get(name + "_over_rim", INF))) > 0.07 * s: return false      # (0.02 refused every size, 2026-11-17)
 		var r := float(rear.get(name + "_r", 0.0))
-		if r < POSE.RIM_IN_R or r > POSE.RIM_OUT_R: return ""
+		if r < POSE.RIM_IN_R or r > POSE.RIM_OUT_R: return false
 	for name: String in ["RL", "RR"]:
-		if absf(float(rear.get(name + "_over_ground", INF))) > 0.03 * s: return ""
-	return "rear"
+		if absf(float(rear.get(name + "_over_ground", INF))) > 0.03 * s: return false
+	return true
 
 
 func _finish(result: String, why: String) -> void:

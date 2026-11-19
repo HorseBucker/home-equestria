@@ -1,7 +1,7 @@
 extends Node
 ## Town density check (2026-11-17) in the real game: which town loaded, its houses, gardens and kept homes.
 ##   godot --xr-mode off --path <project> -- --new-game --skip-title --weather clear --lab res://tools/town_planner/build/qc/lab_density.gd
-## (APPDATA a scratch folder whose settings.cfg sets [video] town_density; a user://town_homes.json there is the
+## (APPDATA a scratch folder whose user://town_density.cfg sets [town] density; a user://town_homes.json there is the
 ## homes to keep). Prints DENSITY lines and quits.
 var game: Node
 

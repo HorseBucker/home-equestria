@@ -106,7 +106,9 @@ static func roll(id: String, day: int, info: Dictionary) -> Array:
 ## "until" (a late pupil still goes) and its handler ends it at "end" (card hours). Rolled with their
 ## own seed, so the rolled steps of a pony without routines are exactly what they were.
 ## Row: {handler, target, phrase, reasons, start, until, end, when, role?, members?, places?}.
-## "places": [{"id", "label"}], one picked per day for everypony alike (step.goal, step.item).
+## "places": [{"id", "label", "ideas"?}], one picked per day for everypony alike (step.goal, step.item, and one of its
+## "ideas" as step.idea). "chance": the share of days the row happens at all, the same roll for everypony on it
+## (2026-11-18 play test: the Crusaders went crusading every day).
 static func _routines(id: String, day: int, card: Array, info: Dictionary) -> Array:
 	var rows: Variant = tables().get("routines", {})
 	if not rows is Dictionary or (rows as Dictionary).is_empty(): return card
@@ -118,6 +120,10 @@ static func _routines(id: String, day: int, card: Array, info: Dictionary) -> Ar
 		if not row is Dictionary or str(key).begins_with("_"): continue
 		var r: Dictionary = row
 		if not _fits(r.get("when", {}), id, info): continue
+		if r.has("chance"):
+			var roll := RandomNumberGenerator.new()
+			roll.seed = hash("routine_chance:%s:%d" % [key, day])   # the same for every member
+			if roll.randf() >= float(r.chance): continue
 		var start := float(r.get("start", 8.0))
 		var end := float(r.get("end", start + 1.0))
 		if end > float(info.get("bed", 24.0)): continue
@@ -137,6 +143,8 @@ static func _routines(id: String, day: int, card: Array, info: Dictionary) -> Ar
 			if place is Dictionary:
 				step.goal = str((place as Dictionary).get("id", ""))
 				step.item = str((place as Dictionary).get("label", ""))
+				var ideas: Variant = (place as Dictionary).get("ideas")
+				if ideas is Array and not (ideas as Array).is_empty(): step.idea = str(ideas[pick.randi_range(0, (ideas as Array).size() - 1)])
 			step.places = (places as Array).duplicate()   # the handler's fall-backs when the pick is not loaded
 		fixed.append(step)
 	if fixed.is_empty(): return card
@@ -238,5 +246,6 @@ static func _fits(when: Dictionary, id: String, info: Dictionary) -> bool:
 static func describe(step: Dictionary, label: Callable) -> String:
 	var text := str(step.phrase).replace("{target}", str(label.call(step.target)) if not str(step.target).is_empty() else "")
 	text = text.replace("{item}", str(step.item))
+	text = text.replace("{idea}", str(step.get("idea", "")) if str(step.get("idea", "")) != "" else "whatever comes to mind")
 	if not str(step.reason).is_empty(): text += " " + str(step.reason)
 	return text

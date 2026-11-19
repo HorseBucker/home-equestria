@@ -69,6 +69,11 @@ func _go() -> void:
 	var tod := get_node_or_null("/root/TimeOfDay")
 	if tod != null: tod.hours = 11.0; tod.paused = true
 	water = get_tree().get_first_node_in_group("town_fountains") as Node3D
+	# `--sink 0.2`: the fountain set this much lower first (trying a lower rim, 2026-11-18)
+	var lab_args := OS.get_cmdline_user_args()
+	if "--sink" in lab_args and water != null:
+		(water.get_parent() as Node3D).position.y -= float(lab_args[lab_args.find("--sink") + 1])
+		print("LAB fountain sunk by ", lab_args[lab_args.find("--sink") + 1])
 	if water == null: print("LAB FAIL no fountain"); get_tree().quit(); return
 	var c := water.global_position
 	print("LAB fountain node y %.3f, terrain under its rim %.3f, rim top %.3f, water %.3f" % [water.get_parent().global_position.y,
@@ -92,7 +97,11 @@ func _go() -> void:
 	print("LAB pony %s; player at %s (%.1f m from the fountain), anchor %s, release distance %s, region %s/%s" % [id, player.global_position, player.global_position.distance_to(c),
 		population.get("anchor"), population.call("release_distance", id) if population.has_method("release_distance") else "?",
 		population.live[id].get("region"), population.call("residence_region", id) if population.has_method("residence_region") else "?"])
+	var only: PackedStringArray = []
+	var args := OS.get_cmdline_user_args()
+	if "--sizes" in args: only = args[args.find("--sizes") + 1].split(",")
 	for size: Array in SIZES:
+		if not only.is_empty() and not only.has(str(size[0])): continue
 		_body(id).set_body_scale(float(size[1]))
 		await _drink(id, str(size[0]), "")
 	_body(id).set_body_scale(1.0)

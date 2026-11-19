@@ -26,7 +26,7 @@ position = Vector3(427.522, -11.202, -7.806)
 position = Vector3(378.055, -11.06, 3.862)
 
 [node name="schoolhouse_01" parent="South/School"]
-position = Vector3(30.5, -11.808, -50)
+position = Vector3(30.5, -12.028, -50)
 
 [editable path="South/School"]
 

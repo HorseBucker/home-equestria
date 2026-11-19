@@ -269,13 +269,16 @@ fr = max(math.dist(p, (scen["fountain_01"]["position"][0], scen["fountain_01"]["
 hall = next(h for h in plan["houses"] if h["design"] == "town_hall")
 for k in range(6):
     rng.uniform(0, 6.283); rng.uniform(14, 22)          # (the draws the old scattered benches took: the rest of the town's dressing stays where it was)
-# benches against the Town Hall's walls, their backs to it: at its sides and behind, not before its steps
+# benches against the Town Hall's walls, their backs to it: one centred on each side and one behind, not before its
+# steps. (2026-11-18 play test: two a side, a pony got stuck between a bench and the curved wall. Centred, a bench
+# stands where the round wall comes nearest the footprint's edge, and close enough (its centre BENCH_OUT past the
+# edge; the wall stands about 0.1 m past it, lab_hall.gd; a bench is 0.47 m deep) that no pony fits behind it.)
+BENCH_OUT = 0.45
 _hk = hall.get("scale") or DESIGNS["town_hall"]["scale"]
 _hf = [[p[0] * _hk, p[1] * _hk] for p in DESIGNS["town_hall"]["footprint"]]
 _hx0, _hx1 = min(p[0] for p in _hf), max(p[0] for p in _hf); _hz0, _hz1 = min(p[1] for p in _hf), max(p[1] for p in _hf)
-for lx, lz, out in ((_hx1 + 1.0, _hz0 + (_hz1 - _hz0) * 0.3, (1, 0)), (_hx1 + 1.0, _hz0 + (_hz1 - _hz0) * 0.72, (1, 0)),
-                    (_hx0 - 1.0, _hz0 + (_hz1 - _hz0) * 0.3, (-1, 0)), (_hx0 - 1.0, _hz0 + (_hz1 - _hz0) * 0.72, (-1, 0)),
-                    (_hx0 + (_hx1 - _hx0) * 0.28, _hz0 - 1.0, (0, -1)), (_hx0 + (_hx1 - _hx0) * 0.72, _hz0 - 1.0, (0, -1))):
+for lx, lz, out in ((_hx1 + BENCH_OUT, (_hz0 + _hz1) * 0.5, (1, 0)), (_hx0 - BENCH_OUT, (_hz0 + _hz1) * 0.5, (-1, 0)),
+                    ((_hx0 + _hx1) * 0.5, _hz0 - BENCH_OUT, (0, -1))):
     (dx, dz), (ox_, oz_) = turn([[lx, lz], list(out)], hall["yaw"])
     put("bench", hall["x"] + dx, hall["z"] + dz, math.atan2(ox_, oz_), 2.0)
 # lamps: along street edges that front doors face

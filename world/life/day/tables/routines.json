@@ -53,86 +53,163 @@
 				],
 				"school_day": true
 			},
-			"phrase": "meet the other Crusaders at the {target} after school, then go crusading together at {item}",
+			"phrase": "meet the other Crusaders at the {target} after school, then go crusading together at {item}, trying for cutie marks in {idea}",
 			"reasons": "crusade",
 			"places": [
 				{
 					"id": "landmark:windmill_02",
-					"label": "the windmill by the orchard"
+					"label": "the windmill by the orchard",
+					"ideas": [
+						"windmill fixing",
+						"kite flying in the windmill's breeze"
+					]
 				},
 				{
 					"id": "landmark:appleacres_barned_01",
-					"label": "the Sweet Apple Acres barn"
+					"label": "the Sweet Apple Acres barn",
+					"ideas": [
+						"hay bale stacking",
+						"barn painting"
+					]
 				},
 				{
 					"id": "landmark:schoolhouse_theatre_01",
-					"label": "the outdoor stage"
+					"label": "the outdoor stage",
+					"ideas": [
+						"acting",
+						"putting on a talent show"
+					]
 				},
 				{
 					"id": "landmark:schoolhouse_01",
-					"label": "the schoolhouse playground"
+					"label": "the schoolhouse playground",
+					"ideas": [
+						"playground stunts",
+						"tetherball"
+					]
 				},
 				{
 					"id": "landmark:fountain_01",
-					"label": "the fountain in the square"
+					"label": "the fountain in the square",
+					"ideas": [
+						"coin wishing",
+						"fountain diving (from the edge only)"
+					]
 				},
 				{
 					"id": "landmark:town_hall",
-					"label": "the Town Hall"
+					"label": "the Town Hall",
+					"ideas": [
+						"giving speeches like the mayor",
+						"ringing the town bell"
+					]
 				},
 				{
 					"id": "landmark:sugarcube_corner",
-					"label": "Sugarcube Corner"
+					"label": "Sugarcube Corner",
+					"ideas": [
+						"cupcake baking",
+						"cake decorating"
+					]
 				},
 				{
 					"id": "landmark:trainstation_01",
-					"label": "the train station"
+					"label": "the train station",
+					"ideas": [
+						"train spotting",
+						"being conductors"
+					]
 				},
 				{
 					"id": "landmark:ponyville_market",
-					"label": "Ponyville Market"
+					"label": "Ponyville Market",
+					"ideas": [
+						"market selling",
+						"fruit juggling"
+					]
 				},
 				{
 					"id": "landmark:goldenoaklibrary_01",
-					"label": "the Golden Oak Library"
+					"label": "the Golden Oak Library",
+					"ideas": [
+						"book reading",
+						"being librarians"
+					]
 				},
 				{
 					"id": "landmark:rarityboutique_01",
-					"label": "the Carousel Boutique"
+					"label": "the Carousel Boutique",
+					"ideas": [
+						"dress designing",
+						"hat making"
+					]
 				},
 				{
 					"id": "landmark:burger_joint_01",
-					"label": "the Hayburger"
+					"label": "the Hayburger",
+					"ideas": [
+						"hayburger cooking",
+						"being waitresses"
+					]
 				},
 				{
 					"id": "landmark:spa_01",
-					"label": "the day spa"
+					"label": "the day spa",
+					"ideas": [
+						"mane styling",
+						"giving hoof massages"
+					]
 				},
 				{
 					"id": "landmark:general_hospital_01",
-					"label": "the hospital"
+					"label": "the hospital",
+					"ideas": [
+						"being nurses",
+						"bandaging"
+					]
 				},
 				{
 					"id": "landmark:balloon",
-					"label": "the hot-air balloon"
+					"label": "the hot-air balloon",
+					"ideas": [
+						"ballooning",
+						"being sky pilots"
+					]
 				},
 				{
 					"id": "landmark:windmill_01",
-					"label": "the windmill by the carrot farm"
+					"label": "the windmill by the carrot farm",
+					"ideas": [
+						"flour grinding",
+						"windmill climbing (carefully)"
+					]
 				},
 				{
 					"id": "landmark:sweetappleacres_carrot_farmhouse_01",
-					"label": "Carrot Top's farm"
+					"label": "Carrot Top's farm",
+					"ideas": [
+						"carrot farming",
+						"scarecrow making"
+					]
 				},
 				{
 					"id": "landmark:snazzys_fluttershy_cottage_01",
-					"label": "Fluttershy's cottage"
+					"label": "Fluttershy's cottage",
+					"ideas": [
+						"animal caring",
+						"critter taming"
+					]
 				},
 				{
 					"id": "landmark:bridge_02",
-					"label": "the market road bridge"
+					"label": "the market road bridge",
+					"ideas": [
+						"fishing",
+						"bridge building"
+					]
 				}
-			]
+			],
+			"chance": 0.55
 		},
 		"crusade_free_day": {
 			"handler": "crusade",
@@ -153,86 +230,163 @@
 				],
 				"school_day": false
 			},
-			"phrase": "meet the other Crusaders at the {target}, then go crusading together at {item}",
+			"phrase": "meet the other Crusaders at the {target}, then go crusading together at {item}, trying for cutie marks in {idea}",
 			"reasons": "crusade",
 			"places": [
 				{
 					"id": "landmark:windmill_02",
-					"label": "the windmill by the orchard"
+					"label": "the windmill by the orchard",
+					"ideas": [
+						"windmill fixing",
+						"kite flying in the windmill's breeze"
+					]
 				},
 				{
 					"id": "landmark:appleacres_barned_01",
-					"label": "the Sweet Apple Acres barn"
+					"label": "the Sweet Apple Acres barn",
+					"ideas": [
+						"hay bale stacking",
+						"barn painting"
+					]
 				},
 				{
 					"id": "landmark:schoolhouse_theatre_01",
-					"label": "the outdoor stage"
+					"label": "the outdoor stage",
+					"ideas": [
+						"acting",
+						"putting on a talent show"
+					]
 				},
 				{
 					"id": "landmark:schoolhouse_01",
-					"label": "the schoolhouse playground"
+					"label": "the schoolhouse playground",
+					"ideas": [
+						"playground stunts",
+						"tetherball"
+					]
 				},
 				{
 					"id": "landmark:fountain_01",
-					"label": "the fountain in the square"
+					"label": "the fountain in the square",
+					"ideas": [
+						"coin wishing",
+						"fountain diving (from the edge only)"
+					]
 				},
 				{
 					"id": "landmark:town_hall",
-					"label": "the Town Hall"
+					"label": "the Town Hall",
+					"ideas": [
+						"giving speeches like the mayor",
+						"ringing the town bell"
+					]
 				},
 				{
 					"id": "landmark:sugarcube_corner",
-					"label": "Sugarcube Corner"
+					"label": "Sugarcube Corner",
+					"ideas": [
+						"cupcake baking",
+						"cake decorating"
+					]
 				},
 				{
 					"id": "landmark:trainstation_01",
-					"label": "the train station"
+					"label": "the train station",
+					"ideas": [
+						"train spotting",
+						"being conductors"
+					]
 				},
 				{
 					"id": "landmark:ponyville_market",
-					"label": "Ponyville Market"
+					"label": "Ponyville Market",
+					"ideas": [
+						"market selling",
+						"fruit juggling"
+					]
 				},
 				{
 					"id": "landmark:goldenoaklibrary_01",
-					"label": "the Golden Oak Library"
+					"label": "the Golden Oak Library",
+					"ideas": [
+						"book reading",
+						"being librarians"
+					]
 				},
 				{
 					"id": "landmark:rarityboutique_01",
-					"label": "the Carousel Boutique"
+					"label": "the Carousel Boutique",
+					"ideas": [
+						"dress designing",
+						"hat making"
+					]
 				},
 				{
 					"id": "landmark:burger_joint_01",
-					"label": "the Hayburger"
+					"label": "the Hayburger",
+					"ideas": [
+						"hayburger cooking",
+						"being waitresses"
+					]
 				},
 				{
 					"id": "landmark:spa_01",
-					"label": "the day spa"
+					"label": "the day spa",
+					"ideas": [
+						"mane styling",
+						"giving hoof massages"
+					]
 				},
 				{
 					"id": "landmark:general_hospital_01",
-					"label": "the hospital"
+					"label": "the hospital",
+					"ideas": [
+						"being nurses",
+						"bandaging"
+					]
 				},
 				{
 					"id": "landmark:balloon",
-					"label": "the hot-air balloon"
+					"label": "the hot-air balloon",
+					"ideas": [
+						"ballooning",
+						"being sky pilots"
+					]
 				},
 				{
 					"id": "landmark:windmill_01",
-					"label": "the windmill by the carrot farm"
+					"label": "the windmill by the carrot farm",
+					"ideas": [
+						"flour grinding",
+						"windmill climbing (carefully)"
+					]
 				},
 				{
 					"id": "landmark:sweetappleacres_carrot_farmhouse_01",
-					"label": "Carrot Top's farm"
+					"label": "Carrot Top's farm",
+					"ideas": [
+						"carrot farming",
+						"scarecrow making"
+					]
 				},
 				{
 					"id": "landmark:snazzys_fluttershy_cottage_01",
-					"label": "Fluttershy's cottage"
+					"label": "Fluttershy's cottage",
+					"ideas": [
+						"animal caring",
+						"critter taming"
+					]
 				},
 				{
 					"id": "landmark:bridge_02",
-					"label": "the market road bridge"
+					"label": "the market road bridge",
+					"ideas": [
+						"fishing",
+						"bridge building"
+					]
 				}
-			]
+			],
+			"chance": 0.55
 		},
 		"carrot_fields_morning": {
 			"handler": "tend_fields",

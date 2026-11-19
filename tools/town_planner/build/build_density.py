@@ -239,7 +239,28 @@ for setting in order:
     print(f"{setting:8s} town_{setting}.tscn: {real} real homes ({vacant} vacant), {bg} background ({copied} as built, {made} remade); "
           f"gardens {len(garden)} rows")
 
+# The Board Games mod's public chess table (2026-11-18 play test: it floated at the old town's spot, x 252 z -258):
+# the high plan's note "chess table [degrees]", on the ground there, its seats either side of the line from the
+# fountain so both players have the fountain beside them (or turned by the note's degrees, 0 = seats along x).
+# town_root.gd moves the table there as the mod sets it up (plaza_table_spot.gd).
+chess = None
+for note in high.get("notes", []):
+    words = str(note.get("text", "")).lower().split()
+    if words[:2] != ["chess", "table"]:
+        continue
+    cx, cz = float(note["x"]), float(note["z"])
+    fountain = next((l for l in high["landmarks"] if l["id"] == "fountain_01"), None)
+    if len(words) > 2:
+        yaw = math.radians(float(words[2]))
+    elif fountain is not None:
+        yaw = math.atan2(-(cx - fountain["x"]), -(cz - fountain["z"]))
+    else:
+        yaw = 0.0
+    y = float(ground[min(NZ - 1, max(0, round(cz) - Z0)), min(NX - 1, max(0, round(cx) - X0))])
+    chess = {"x": round(cx, 2), "y": round(y, 3), "z": round(cz, 2), "yaw": round(yaw, 4)}
+print("chess table:", chess)
 json.dump({"note": "Every house that is a real home at any town density (build_density.py): where it stands at every setting it "
-           "is real at, and each design's footprint at scale 1 (x, z), for town_density.gd keep_homes().",
-           "houses": houses_out, "footprints": footprints}, open(os.path.join(TOWN_DIR, "density/houses.json"), "w", encoding="utf-8"), indent="\t")
+           "is real at, and each design's footprint at scale 1 (x, z), for town_density.gd keep_homes(). chess_table: where the "
+           "Board Games mod's public table stands (plaza_table_spot.gd).",
+           "houses": houses_out, "footprints": footprints, "chess_table": chess}, open(os.path.join(TOWN_DIR, "density/houses.json"), "w", encoding="utf-8"), indent="\t")
 print(f"houses.json: {len(houses_out)} houses real at some setting ({len(extra_real)} only below high); {len(extra_bg)} of the full town's homes are background below high")

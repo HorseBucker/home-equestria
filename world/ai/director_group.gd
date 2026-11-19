@@ -29,6 +29,13 @@ const CHAT_PARTNER_SECONDS := 120.0
 
 var host: Node
 var _ambient_roll_wait := 1.0
+## School lessons (2026-11-18 play test: "It'd be cute if Cheerilee would actually teach the class once they're all
+## there. The AI should just come up with something for her to teach."): with the class in the schoolyard
+## (school.gd "school_class") and Anon near enough to hear, one exchange every LESSON_EVERY real seconds is a lesson
+## Cheerilee leads, on a topic she picks, instead of the pupils' own chatter.
+const LESSON_EVERY := 150.0
+const LESSON_PUPILS := 3
+var _last_lesson := -INF
 var _heard_serial := 0
 ## Why the exchange stopped being valid (empty while valid), and why the last group reply was not
 ## played: printed to the log, read by tools/ai/test_group_reply_drops.gd.
@@ -622,6 +629,7 @@ func _tick_ambient(delta: float) -> void:
 		if host._now()-host._ambient_continued_at < 150.0 and host._ambient_audible(company,45.0) and company.all(func(id): return not host._authored_holds(str(id)) and host.characters.has(id) and host.ambient_chatter.eligible(host.characters[id].node,host.player_head,45.0)):
 			host._current = company[0]; host._turn_id += 1; host._player_text = ""; host._rewrite_used = false
 			_begin_group(company,true); return
+	if _lesson(): return
 	var chance := clampf(float(host.config.get_value("group_conversations/ambient_chance_per_pony_second",.012)),0.0,1.0)
 	# Time of day and the player's chattiness setting (world/ai/chattiness.gd).
 	var clock: Node = host.get_node_or_null("/root/TimeOfDay")
@@ -639,6 +647,58 @@ func _tick_ambient(delta: float) -> void:
 	host._player_text = ""
 	host._rewrite_used = false
 	_begin_group(ids, true)
+
+
+## A scripted moment among ponies a day step asks for (the Crusaders planning their crusade, crusade.gd): an
+## exchange among `ids` written to `request`, when the director is free and Anon near enough to hear; else nothing.
+func request_scene(ids: Array, request: String) -> bool:
+	var members: Array[String] = []
+	for id: Variant in ids:
+		if host.characters.has(str(id)) and not host._authored_holds(str(id)) and host.ambient_chatter.eligible(host.characters[str(id)].node, host.player_head, 45.0): members.append(str(id))
+	if members.size() < 2 or host.state != "idle" or host.group.active() or not is_instance_valid(host.player_head) or not host.ambient_budget.available(): return false
+	if not host._ambient_audible(members, 30.0): return false
+	host._current = members[0]; host._turn_id += 1; host._player_text = ""; host._rewrite_used = false
+	host._group_request = request
+	_begin_group(members, true)
+	return host.group.active()
+
+
+## A lesson when a class is in session near Anon: the teacher and the seated pupils nearest her (the group's size).
+func _lesson() -> bool:
+	if host._now() - _last_lesson < LESSON_EVERY: return false
+	var teacher := ""
+	var school := 0
+	for id: String in host.characters:
+		var node: Variant = host.characters[id].node
+		if not is_instance_valid(node) or not (node as Node).has_meta("school_class"): continue
+		var row: Dictionary = (node as Node).get_meta("school_class")
+		if str(row.get("role", "")) == "teacher": teacher = id; school = int(row.get("school", 0)); break
+	if teacher == "" or host._authored_holds(teacher) or not host.ambient_chatter.eligible(host.characters[teacher].node, host.player_head, 30.0): return false
+	var at: Vector3 = (host.characters[teacher].node as Node3D).global_position
+	var pupils: Array = []
+	for id: String in host.characters:
+		var node: Variant = host.characters[id].node
+		if id == teacher or not is_instance_valid(node) or not (node as Node).has_meta("school_class"): continue
+		var row: Dictionary = (node as Node).get_meta("school_class")
+		if str(row.get("role", "")) != "pupil" or int(row.get("school", 0)) != school or host._authored_holds(id): continue
+		if not host.ambient_chatter.eligible(node, host.player_head, 30.0): continue
+		pupils.append([(node as Node3D).global_position.distance_to(at), id])
+	if pupils.size() < LESSON_PUPILS: return false
+	pupils.sort()
+	var ids: Array[String] = [teacher]
+	for pair: Array in pupils.slice(0, GROUP.MAX_MEMBERS - 1): ids.append(str(pair[1]))
+	if not host._ambient_audible(ids, 30.0): return false
+	_last_lesson = host._now()
+	host._current = teacher; host._turn_id += 1; host._player_text = ""; host._rewrite_used = false
+	host._group_request = ("School is in session in the schoolyard, and %s is teaching her class. Write the lesson now, all at once. She chooses one " +
+		"thing foals at school in Ponyville would learn (anything that fits: a bit of Equestrian history, nature, counting or simple sums, " +
+		"spelling, manners, the seasons, a little science), and if she has taught something earlier today she carries on from it or moves to " +
+		"the next thing. She teaches it in her own warm way: she explains, asks the class a question or two, the pupils answer (some right, " +
+		"some wrong or silly, each in character) and she responds. Script every line in speaking order, %s leading; about 4 to 8 short " +
+		"lines. Mark each line [to: listener_id]. Continue only from completed shared speech. Anon being nearby is not a cue to greet or " +
+		"address him.") % [teacher, teacher]
+	_begin_group(ids, true)
+	return true
 
 
 func _ambient_radius() -> float:

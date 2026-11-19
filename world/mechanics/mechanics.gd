@@ -23,6 +23,11 @@ const AI_CACHE_S := 2.0
 const FLY_BALLOON := "res://world/life/day/actions/fly_balloon.gd"
 const BALLOON_PILOTS := ["cherry_berry"]
 const BALLOON_RIDE_IDS := ["balloon_ride", "balloon"]
+## [use: fountain] (world/life/day/actions/fountain_visit.gd, 2026-11-18 play test: Pinkie came to the fountain
+## with Anon for a sip of water and only drank when asked again): a pony near the Town Square fountain can go and
+## drink from it herself, whatever she was doing (following Anon, standing with him).
+const FOUNTAIN_VISIT := "res://world/life/day/actions/fountain_visit.gd"
+const FOUNTAIN_IDS := ["fountain", "fountain_drink", "drink"]
 const NOTE_CHARS := 400
 const GROUP := "mechanics"
 var game: Node
@@ -129,6 +134,12 @@ func _ai_row(id: String, actor: Node3D) -> Dictionary:
 	# [use: balloon_ride] (world/life/day/actions/fly_balloon.gd, play test 2026-11-17: "give Cherry
 	# the ability to give rides when asked"): the balloon's pilot takes Anon up when he asks. When she
 	# cannot (weather, dark, bedtime, the balloon away or in use) she is told why, to say no kindly.
+	if is_instance_valid(actor) and is_inside_tree() and bool((load(FOUNTAIN_VISIT) as Script).call("near", get_tree(), actor)):
+		if "use" not in row.caps: row.caps.append("use")
+		var near_ids: Array = (row.keys.get("stations", []) as Array).duplicate()
+		near_ids.append_array(FOUNTAIN_IDS)
+		row.keys["stations"] = near_ids
+		row.lines.append("- The Town Square fountain is right here: whenever you mean to have a drink from it (thirsty, or you came for a sip of water), use [use: fountain] and you go and drink. Saying you drink is not drinking.")
 	if is_instance_valid(actor) and id in BALLOON_PILOTS and is_inside_tree():
 		var flying: Script = load(FLY_BALLOON)
 		var why: String = flying.call("ride_refusal", get_tree(), id)
@@ -177,6 +188,10 @@ func invalidate(id := "") -> void:
 ## Runs a validated mechanic action. {"status": "completed"|"failed"|"accepted", "reason"}.
 func dispatch(id: String, actor: Node3D, action: Dictionary) -> Dictionary:
 	var type := str(action.get("type", ""))
+	if type == "use" and str(action.get("station_id", "")) in FOUNTAIN_IDS:
+		var drink: Dictionary = (load(FOUNTAIN_VISIT) as Script).call("drink_now", get_tree(), id)
+		invalidate(id)
+		return drink
 	var result: Dictionary = {"status": "failed", "reason": "No mechanic handles %s yet." % (type if not type.is_empty() else "that")}
 	match type:
 		"give":

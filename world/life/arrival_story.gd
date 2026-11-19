@@ -140,6 +140,8 @@ func prepare(host: Node, resumed: Dictionary) -> void:
 	# A saved AnonPony is the player in every stage, finished worlds included. Here, after the
 	# save's context is restored and before anything places him, under the loading cover.
 	_apply_form()
+	# A world from before the Ponyville overhaul: its home, furniture and places move into the new town, once.
+	preload("res://world/towns/ponyville/overhaul_migration.gd").run(self, resumed)
 	if resume_teleport: _place_player(FOREST_EDGE, Vector3.FORWARD)
 	if stage() == "done": return
 	if stage() in FOREST_STAGES:

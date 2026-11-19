@@ -227,6 +227,8 @@ func tick(ctx: Dictionary, delta: float) -> String:
 				if _phase == "travel":
 					_phase_seconds = 0.0
 					ctx.actor.set_meta("life_intent", "Teaching her class at the schoolhouse" if _teacher(ctx) else "At school at the schoolhouse, being taught by Cheerilee")
+					# In class: the director's lessons find the teacher and her seated pupils by this (director_group.gd _lesson).
+					ctx.actor.set_meta("school_class", {"role": "teacher" if _teacher(ctx) else "pupil", "school": _school.get_instance_id()})
 				_phase = "class"
 				return "running"
 			if nav.state in [nav.State.UNREACHABLE, nav.State.BLOCKED] or (not nav._has_target and _phase_seconds > 1.0):
@@ -264,10 +266,12 @@ func tick(ctx: Dictionary, delta: float) -> String:
 
 func stop(ctx: Dictionary) -> void:
 	_free_place()
+	if is_instance_valid(ctx.get("actor")) and ctx.actor.has_meta("school_class"): ctx.actor.remove_meta("school_class")
 	if is_instance_valid(ctx.get("actor")) and ctx.actor.has_method("request_posture"): ctx.actor.request_posture("stand")
 	super.stop(ctx)
 
 
 func release(ctx: Dictionary) -> void:
 	_free_place()
+	if is_instance_valid(ctx.get("actor")) and ctx.actor.has_meta("school_class"): ctx.actor.remove_meta("school_class")
 	super.release(ctx)

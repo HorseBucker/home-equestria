@@ -58,10 +58,6 @@ static func attach(game: Node3D, town: Node) -> void:
 	var painting: Script = load("res://world/painting/station_install.gd") as Script
 	if painting != null and painting.can_instantiate(): painting.call("attach", town)
 	game.balloon=preload("res://world/vehicles/balloon/balloon.gd").attach(town)
-	# Still water in the Town Square fountain, and where ponies drink from it (play test 2026-11-16).
-	# Loaded, not preloaded, like the other optional attachments: a broken script cannot stop boot.
-	var fountain_water: Script = load("res://world/water/fountain_water.gd") as Script
-	if fountain_water != null and fountain_water.can_instantiate(): fountain_water.call("attach", town)
 	# Small parts stop casting shadows; houses become occluders (world/performance/).
 	var budget: Node = preload("res://world/performance/town_render_budget.gd").new()
 	budget.name = "RenderBudget"; town.add_child(budget); budget.setup(town)

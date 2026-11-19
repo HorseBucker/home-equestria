@@ -599,10 +599,19 @@ func checkpoint()->Dictionary:
   if is_instance_valid(row.actor):
    var p:Vector3=to_local(row.actor.global_position);riders[row.id]=[p.x,p.y,p.z]
  # A pony's flight is not saved (play test 2026-11-16): mid-flight the save has the balloon back on
- # its pad, Anon in its basket (saved_rider_point) and her at the ramp foot (game_saves.gd).
+ # its pad, Anon in its basket and her at the ramp foot. The save keeps where they were (in the air),
+ # so the load puts them there afterwards (_resume_flight_save; not in game_saves.gd, which other
+ # mods replace too).
  if _pilot_flying():
   var pad:=home.origin
-  return {"position":[pad.x,pad.y,pad.z],"yaw":home.basis.get_euler().y,"passengers":riders}
+  var out:={"position":[pad.x,pad.y,pad.z],"yaw":home.basis.get_euler().y,"passengers":riders}
+  var flight:Node=get_node_or_null("PonyPilot")
+  if flight!=null and str(flight.get("id"))!="":out["pilot"]=str(flight.get("id"))
+  var body:=_rider_body()
+  if body!=null:
+   var p:=to_local(body.global_position)
+   if absf(p.x)<=1.7 and absf(p.z)<=1.6 and p.y>=-.6 and p.y<=2.5:out["rider"]=[p.x,p.y,p.z]
+  return out
  return {"position":[global_position.x,global_position.y,global_position.z],"yaw":rotation.y,"passengers":riders}
 
 func _pilot_flying()->bool:
@@ -642,7 +651,36 @@ func restore(data:Dictionary)->bool:
    if not id is String or not v is Array or v.size()!=3 or saved_passengers.size()>=4:continue
    if not v.all(func(n:Variant)->bool:return (n is float or n is int) and is_finite(float(n))):continue
    if contains(to_global(Vector3(v[0],v[1],v[2]))):saved_passengers[id]=v
+ var rider:Variant=data.get("rider");var flier:=str(data.get("pilot",""))
+ var aboard:Array=rider if rider is Array and (rider as Array).size()==3 and (rider as Array).all(func(n:Variant)->bool:return (n is float or n is int) and is_finite(float(n))) else []
+ if not aboard.is_empty() or flier!="":_resume_flight_save.call_deferred(aboard,flier)
  return true
+
+func _rider_body()->Node3D:
+ if not is_instance_valid(game) or not is_instance_valid(game.get("player")):return null
+ var player:Node3D=game.get("player")
+ return player.get_node_or_null("Body") as Node3D if bool(game.get("xr_active")) else player
+
+## A save made while a pony flew the balloon: once the load has put everyone where the save had them
+## (Anon still held while the loading screen is up), Anon goes into the basket on its pad where he
+## stood in it, and the pony who flew it to the foot of its ramp.
+func _resume_flight_save(aboard:Array,flier:String)->void:
+ var until:=Time.get_ticks_msec()+180000
+ while is_inside_tree() and Time.get_ticks_msec()<until and (not aboard.is_empty() or flier!=""):
+  await get_tree().physics_frame
+  var body:=_rider_body()
+  if not aboard.is_empty() and body!=null and body.is_physics_processing():
+   body.global_position=to_global(Vector3(aboard[0],aboard[1],aboard[2]))
+   if "velocity" in body:body.set("velocity",Vector3.ZERO)
+   aboard=[]
+  if flier!="":
+   var population:Variant=game.get("population") if is_instance_valid(game) else null
+   var live:Variant=(population as Object).get("live") if population is Object and is_instance_valid(population) else null
+   var row:Variant=(live as Dictionary).get(flier) if live is Dictionary else null
+   var actor:Variant=(row as Dictionary).get("actor") if row is Dictionary else null
+   if actor is Node3D and is_instance_valid(actor):
+    if (actor as Node3D).global_position.distance_to(pilot_saved_point())>2.0:(actor as Node3D).global_position=pilot_saved_point()
+    flier=""
 
 func _exit_tree()->void:
  SFX.release_source(self)

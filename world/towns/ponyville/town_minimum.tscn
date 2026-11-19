@@ -30,7 +30,7 @@ metadata/source_plot_count = 402.0
 metadata/residential_count = 45
 metadata/landmark_count = 2
 metadata/background_count = 30
-metadata/layout_source = "tools/town_planner/ponyville_planV15_minimum.json"
+metadata/layout_source = "tools/town_planner/ponyville_planV16_minimum.json"
 metadata/town_density = "minimum"
 
 [node name="sugarcube_corner" type="Node3D" parent="." instance=ExtResource("9_eikrv")]
@@ -366,12 +366,6 @@ lean = Vector2(0.0257, 0.0053)
 transform = Transform3D(8.6544, 0, 0.961975, 0, 8.7077, 0, -0.961975, 0, 8.6544, 67.43, -12, -192.47)
 lean = Vector2(0.024, 0.0182)
 
-[node name="plot_063" parent="." instance=ExtResource("2_ksg8m")]
-transform = Transform3D(9.012901, 0, -1.802622, 0, 9.1914, 0, 1.802622, 0, 9.012901, 2.37, -12, -251.89)
-metadata/building_design = "a"
-metadata/residential_plot = "plot_063"
-metadata/vacant = true
-
 [node name="plot_065" parent="." instance=ExtResource("1_6mkxx")]
 transform = Transform3D(9.264913, 0, -6.44513, 0, 11.2862, 0, 6.44513, 0, 9.264913, 51.6, -12, -290.92)
 metadata/building_design = "h"
@@ -394,26 +388,30 @@ metadata/reserved_for = "thunderlane"
 metadata/planned_residents = ["thunderlane"]
 metadata/planned_name = "Thunderlane"
 
+[node name="bg_037" parent="BackgroundHouses" instance=ExtResource("103_town")]
+transform = Transform3D(5.366286, 0, 6.857625, 0, 8.7077, 0, -6.857625, 0, 5.366286, 21.91, -12, -255.91)
+lean = Vector2(-0.0175, 0.0226)
+
 [node name="plot_504" parent="." instance=ExtResource("5_ge1vi")]
 transform = Transform3D(-0.00004, 0, -10.8816, 0, 10.8816, 0, 10.8816, 0, -0.00004, -36.42, -12, -307.5)
 metadata/building_design = "g"
 metadata/residential_plot = "plot_504"
 metadata/vacant = true
 
-[node name="plot_506" parent="." instance=ExtResource("4_hn17d")]
-transform = Transform3D(-6.700969, 0, 6.371403, 0, 9.2465, 0, -6.371403, 0, -6.700969, -26.78, -12, -117.23)
+[node name="bg_059" parent="BackgroundHouses" instance=ExtResource("100_town")]
+transform = Transform3D(-6.348328, 0, 6.036106, 0, 8.7599, 0, -6.036106, 0, -6.348328, -26.78, -12, -117.23)
+lean = Vector2(0.0236, 0.0168)
+
+[node name="plot_508" parent="." instance=ExtResource("4_hn17d")]
+transform = Transform3D(9.041237, 0, -1.937471, 0, 9.2465, 0, 1.937471, 0, 9.041237, -3.21, -12, -289.57)
 metadata/building_design = "b"
-metadata/residential_plot = "plot_506"
+metadata/residential_plot = "plot_508"
 metadata/vacant = true
 
-[node name="bg_063" parent="BackgroundHouses" instance=ExtResource("100_town")]
-transform = Transform3D(8.565439, 0, -1.835511, 0, 8.7599, 0, 1.835511, 0, 8.565439, -3.21, -12, -289.57)
-lean = Vector2(0.0242, 0.0036)
-
-[node name="plot_508" parent="." instance=ExtResource("6_5w0v8")]
+[node name="plot_509" parent="." instance=ExtResource("6_5w0v8")]
 transform = Transform3D(-7.610432, 0, -5.326925, 0, 9.2895, 0, 5.326925, 0, -7.610432, 25.92, -12, -283.31)
 metadata/building_design = "c"
-metadata/residential_plot = "plot_508"
+metadata/residential_plot = "plot_509"
 metadata/vacant = true
 
 [node name="bg_070" parent="BackgroundHouses" instance=ExtResource("105_town")]
@@ -428,16 +426,16 @@ lean = Vector2(-0.0165, 0.0391)
 transform = Transform3D(8.795454, 0, -0.300922, 0, 8.8006, 0, 0.300922, 0, 8.795454, 52.2, -12, -113.19)
 lean = Vector2(-0.0115, 0.0143)
 
-[node name="plot_511" parent="." instance=ExtResource("8_wp87s")]
+[node name="plot_512" parent="." instance=ExtResource("8_wp87s")]
 transform = Transform3D(-11.443865, 0, 0.423532, 0, 11.4517, 0, -0.423532, 0, -11.443865, 33.71, -12, -99.78)
 metadata/building_design = "f"
-metadata/residential_plot = "plot_511"
+metadata/residential_plot = "plot_512"
 metadata/vacant = true
 
-[node name="plot_512" parent="." instance=ExtResource("1_6mkxx")]
+[node name="plot_513" parent="." instance=ExtResource("1_6mkxx")]
 transform = Transform3D(-11.208918, 0, -1.318513, 0, 11.2862, 0, 1.318513, 0, -11.208918, 82.9, -12, -98.78)
 metadata/building_design = "h"
-metadata/residential_plot = "plot_512"
+metadata/residential_plot = "plot_513"
 metadata/vacant = true
 
 [node name="bg_087" parent="BackgroundHouses" instance=ExtResource("101_town")]
@@ -460,9 +458,11 @@ metadata/reserved_for = "white_lightning"
 metadata/planned_residents = ["white_lightning"]
 metadata/planned_name = "White Lightning"
 
-[node name="bg_108" parent="BackgroundHouses" instance=ExtResource("103_town")]
-transform = Transform3D(8.685576, 0, 0.620333, 0, 8.7077, 0, -0.620333, 0, 8.685576, 162.96, -12.074309, -349.94)
-lean = Vector2(-0.0197, 0.0017)
+[node name="plot_515" parent="." instance=ExtResource("2_ksg8m")]
+transform = Transform3D(9.168047, 0, 0.654792, 0, 9.1914, 0, -0.654792, 0, 9.168047, 162.96, -12.110828, -349.94)
+metadata/building_design = "a"
+metadata/residential_plot = "plot_515"
+metadata/vacant = true
 
 [node name="bg_112" parent="BackgroundHouses" instance=ExtResource("100_town")]
 transform = Transform3D(-0.546295, 0, -8.742849, 0, 8.7599, 0, 8.742849, 0, -0.546295, 236.07, -12, -304.1)
@@ -528,6 +528,6 @@ lean = Vector2(-0.0164, 0.0205)
 transform = Transform3D(-0.918003, 0, -10.492819, 0, 10.5329, 0, 10.492819, 0, -0.918003, 98.54, -12, -280.4)
 lean = Vector2(-0.0097, -0.0236)
 
-[node name="bg_161" parent="BackgroundHouses" instance=ExtResource("100_town")]
-transform = Transform3D(0, 0, -8.7599, 0, 8.7599, 0, 8.7599, 0, 0, 157.45, -12, -292.53)
-lean = Vector2(0.0126, 0.0222)
+[node name="bg_160" parent="BackgroundHouses" instance=ExtResource("100_town")]
+transform = Transform3D(-2.267229, 0, -8.461414, 0, 8.7599, 0, 8.461414, 0, -2.267229, -1.99, -12, -238.3)
+lean = Vector2(0.0003, -0.0017)

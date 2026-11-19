@@ -333,7 +333,7 @@ func _apply(sk: Skeleton3D, anchors: Array[Transform3D], deltas: Array[Vector3],
 			_place(sk, k, to_sk * anchors[k])
 	# The neck before the forelegs: spine3 carries the shoulders.
 	if head_amount > 0.0001 and mouth_in_head.is_finite():
-		_reach_neck(sk, to_sk * mouth, head_amount)
+		_reach_neck(sk, to_sk * mouth, head_amount, rear_amount > 0.5)
 	if angle > 0.0001 or offset != Vector3.ZERO or float(hoof_amounts[0]) > 0.0001 or float(hoof_amounts[1]) > 0.0001:
 		for k in 2:
 			var t := clampf(float(hoof_amounts[k]), 0.0, 1.0)
@@ -353,7 +353,12 @@ func _apply(sk: Skeleton3D, anchors: Array[Transform3D], deltas: Array[Vector3],
 ## limits are 30 degrees a joint, play test 2026-11-16: her muzzle stopped half a metre short), so
 ## each bone is held to NECK_CAPS of turn from the pose locomotion gave it instead.
 const NECK_CAPS := {"pony_head": 70.0, "pony_neck2": 55.0, "pony_neck1": 55.0, "pony_spine3": 15.0}
-func _reach_neck(sk: Skeleton3D, goal: Vector3, amount: float) -> void:
+## Reared up with her forehooves on the rim (2026-11-18 play test: "Is it not possible to get them to get up on
+## their hindlegs and put their forelegs over the rim and take a sip?"): her body is pitched up to 55 degrees, so
+## the neck curls further down between the forelegs to reach the water, as a dog's does over a counter's edge.
+const REAR_NECK_CAPS := {"pony_head": 85.0, "pony_neck2": 75.0, "pony_neck1": 75.0, "pony_spine3": 30.0}
+func _reach_neck(sk: Skeleton3D, goal: Vector3, amount: float, reared := false) -> void:
+	var caps: Dictionary = REAR_NECK_CAPS if reared else NECK_CAPS
 	var at := sk.get_bone_global_pose(_head) * mouth_in_head
 	goal = at.lerp(goal, smoothstep(0.0, 1.0, amount))
 	var start: Dictionary = {}
@@ -369,7 +374,7 @@ func _reach_neck(sk: Skeleton3D, goal: Vector3, amount: float) -> void:
 			var pose := sk.get_bone_global_pose(bone)
 			pose.basis = Basis(Quaternion(cross.normalized(), minf(from.angle_to(to), deg_to_rad(10.0)))) * pose.basis
 			sk.set_bone_global_pose(bone, pose)
-			_cap_turn(sk, bone, start[bone], deg_to_rad(float(NECK_CAPS.get(sk.get_bone_name(bone), 30.0))))
+			_cap_turn(sk, bone, start[bone], deg_to_rad(float(caps.get(sk.get_bone_name(bone), 30.0))))
 
 
 ## Hold `bone`'s local rotation within `cap` of `from`.

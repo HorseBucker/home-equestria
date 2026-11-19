@@ -50,8 +50,11 @@ func _init() -> void:
 		var source_tris := 0
 		var far: Node3D = house.find_child("ExtremelyDistant", true, false) as Node3D
 		var range_end := 0.0
+		var backings: Array = []        # [mesh, transform in the house]: kept whole (see _back_door)
 		for mi: MeshInstance3D in house.find_children("*", "MeshInstance3D", true, false):
 			if mi.mesh == null or not _visible(mi, house): continue
+			if str(mi.name).begins_with("DoorBacking"):
+				backings.append([mi.mesh, _to_house(mi, house)]); continue
 			if far != null and far.is_ancestor_of(mi): continue
 			var n := str(mi.name)
 			var skip := false
@@ -107,6 +110,12 @@ func _init() -> void:
 		var body := MeshInstance3D.new(); body.name = "Exterior"; body.mesh = mesh
 		if range_end > 0.0: body.visibility_range_end = range_end
 		out.add_child(body); body.owner = out
+		for i in backings.size():
+			var backing := MeshInstance3D.new(); backing.name = "DoorBacking%d" % i
+			backing.mesh = backings[i][0]; backing.transform = backings[i][1]
+			backing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if range_end > 0.0: backing.visibility_range_end = range_end
+			out.add_child(backing); backing.owner = out
 		if far != null:
 			var far_copy := far.duplicate() as Node3D
 			out.add_child(far_copy); far_copy.owner = out
@@ -182,23 +191,34 @@ func _back_door(leaf: Node3D, inset: float) -> void:
 	if _backing_material == null:
 		_backing_material = StandardMaterial3D.new()
 		_backing_material.resource_name = "Background door backing (dim hall)"
-		_backing_material.albedo_color = Color(0.23, 0.18, 0.2)
-		_backing_material.roughness = 1.0
+		_backing_material.albedo_color = Color(0.11, 0.085, 0.1)
+		_backing_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		_backing_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var quad := QuadMesh.new()
-	# down past the sill to below the ground (a background house has no floor: under the leaf's foot one saw
-	# the grass beneath the house, design g)
-	var bottom := box.position.y - 0.04
-	var top := box.end.y + box.size.y * 0.02
-	quad.size = Vector2(box.size.x * 1.08, top - bottom)
-	quad.material = _backing_material
-	# (an ArrayMesh, not the QuadMesh itself: the merge reads each part's surface format)
-	var flat := ArrayMesh.new()
-	flat.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, quad.get_mesh_arrays())
-	flat.surface_set_material(0, _backing_material)
-	var board := MeshInstance3D.new(); board.name = "DoorBacking"; board.mesh = flat
-	# just behind the leaf (the leaf's own front is at the reveal's back; an arched one is set back by its inset)
-	board.position = Vector3(box.get_center().x, (top + bottom) * 0.5, box.position.z - inset - 0.012)
+	# A deep closed dish (2026-11-18 play test, round 8: "The black background needs to be more like a rectangular
+	# dish bowl that goes around the door and connects to the doorframe, leaving no gaps to see through, and it needs
+	# to be solid"): back, floor, top and both sides, from just behind the leaf (once set back) forward to the face
+	# of the door's frame, a little wider and taller than the opening, so its rim is hidden in the wall and frame all
+	# the way round; the open front is the doorway. Unlit, so it reads as one dark hall from every side, and drawn as
+	# its own part (not merged and simplified with the house: its distance versions lost the thin box's faces). The
+	# offsets are in the model's own units, about 11 times smaller than metres.
+	var leaf_z: float = leaf.position.z - inset          # the leaf's front once set back
+	var back := minf(leaf_z, box.position.z) - 0.012
+	var front := box.end.z - 0.0015
+	var grow := maxf(0.006, box.size.x * 0.06)
+	var bottom := box.position.y - grow
+	var top := box.end.y + grow
+	var half := box.size.x * 0.5 + grow
+	var mid := box.get_center().x
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var corners := [Vector3(mid - half, bottom, back), Vector3(mid + half, bottom, back), Vector3(mid + half, top, back), Vector3(mid - half, top, back),
+		Vector3(mid - half, bottom, front), Vector3(mid + half, bottom, front), Vector3(mid + half, top, front), Vector3(mid - half, top, front)]
+	for face: Array in [[0, 1, 2, 3], [4, 5, 1, 0], [3, 2, 6, 7], [4, 0, 3, 7], [1, 5, 6, 2]]:      # back, floor, top, two sides
+		var q: Array = face.map(func(i: int) -> Vector3: return corners[i])
+		var n := (Vector3(q[1]) - Vector3(q[0])).cross(Vector3(q[2]) - Vector3(q[0])).normalized()
+		for v: Vector3 in [q[0], q[1], q[2], q[0], q[2], q[3]]:
+			st.set_normal(n); st.set_uv(Vector2.ZERO); st.add_vertex(v)
+	st.set_material(_backing_material)
+	var board := MeshInstance3D.new(); board.name = "DoorBacking"; board.mesh = st.commit()
 	parent.add_child(board)
 
 

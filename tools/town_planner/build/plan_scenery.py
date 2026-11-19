@@ -75,8 +75,13 @@ FLOOR_CLEAR = 0.12            # a building's floor above the highest ground unde
 # Fourth round: the barn and the stage by Trixie's wagon stand down in the ground until their cobble foundations
 # (top 5 cm over the node) do not show; the barn's ramp toe is then under the grass, and house_interior.gd lifts
 # the spot a pony goes in from onto the ground.
-SEAT = {"goldenoaklibrary_01": -0.46, "henhouse_02": -0.22, "henhouse_01": -0.1, "appleacres_barned_01": -0.07, "schoolhouse_theatre_01": -0.07,
-        "rarityboutique_01": -0.07}                    # (fifth round: the boutique's foundation showed too)
+SEAT = {"goldenoaklibrary_01": -0.46, "henhouse_02": -0.22, "henhouse_01": -0.1, "appleacres_barned_01": -0.22, "schoolhouse_theatre_01": -0.07,
+        "rarityboutique_01": -0.07,                    # (fifth round: the boutique's foundation showed too)
+        # (2026-11-18 play test: "lower the day spa, the school house, and the windmill next to the school house until
+        # the cobblestone base isn't visible": the spa's cobble plate, the school's band under its walls and the
+        # windmill's under its plinth, each 0.1-0.15 m, and the ground under them not quite level)
+        "spa_01": -0.18, "schoolhouse_01": -0.1, "windmill_02": -0.3}
+# (round 8, 2026-11-18: the barn's cobble apron and door step still showed 0.1-0.15 m: -0.07 -> -0.22)
 # pieces that are not buildings and whose model stands over its own node: the Town Square fountain's base is
 # 0.18 m above it, and floated
 SINK = {"fountain_01": 0.2}

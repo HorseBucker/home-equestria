@@ -315,8 +315,6 @@ func snapshot()->Dictionary:
 	var at:=Vector3(camera.global_position.x,body.global_position.y,camera.global_position.z)
 	var yaw := camera.global_rotation.y
 	if _flat_rig(body):at=body.global_position;yaw=body.rotation.y
-	# Riding along on a pony's balloon flight: saved in the basket back on its pad (balloon.gd).
-	if "balloon" in host and is_instance_valid(host.balloon) and host.balloon.has_method("saved_rider_point"):at=host.balloon.saved_rider_point(at)
 	var dream: Node = host.get("luna_dream")
 	if is_instance_valid(dream):
 		var waking: Dictionary = dream.waking_pose()
@@ -338,9 +336,6 @@ func snapshot()->Dictionary:
 				push_warning("[saves] %s left out of the save: non-finite position"%id);residents.erase(id);continue
 			residents[id]={"region":row.region,"position":vector(row.actor.global_position),"rotation":vector(row.actor.rotation),
 				"live":true,"state":_resident_state(id,row.actor)}
-			# Flying the balloon (pony_pilot.gd): saved beside its pad, where the save puts the balloon.
-			if row.actor.has_meta("balloon_pilot") and "balloon" in host and is_instance_valid(host.balloon) and host.balloon.has_method("pilot_saved_point"):
-				residents[id].position=vector(host.balloon.pilot_saved_point())
 	if host.inventory.has_method("checkpoint_drops"): host.inventory.checkpoint_drops()
 	REGISTRY.flush_live()
 	var inv:RefCounted=host.inventory.inventory
@@ -775,23 +770,6 @@ func load_save(path:String)->bool:
 	if result!=OK:
 		pending={};requested_world=world_before;start_fresh=fresh_before
 		restoring=false;message="Could not reload the game.";changed.emit()
-	return result==OK
-
-## Saves this world and loads it again (Settings > Reload world now: the town density applies when a world loads,
-## town_density.gd). As leaving for the title and coming back: the quit autosave is what the reload resumes.
-func reload_world()->bool:
-	if busy or restoring or _quit_writing():return false
-	if host.inventory.customizer.opened:message="Close the wardrobe with Save or Cancel before reloading.";changed.emit();return false
-	var world_before:=requested_world;var fresh_before:=start_fresh
-	if not save_before_quit():
-		message="Could not save this world; stayed here so you can retry.";changed.emit();return false
-	pending={};requested_world=str(host.context_world_id);start_fresh=false;restoring=true
-	if is_instance_valid(host.director):host.director.interrupt()
-	get_tree().paused=false
-	var result:=get_tree().reload_current_scene()
-	if result!=OK:
-		requested_world=world_before;start_fresh=fresh_before
-		restoring=false;_quit_saved=false;message="Could not reload the game.";changed.emit()
 	return result==OK
 
 ## A checkpoint of another world from the saved games panel: this world is quit-saved (as when

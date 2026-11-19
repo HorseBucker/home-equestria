@@ -3304,8 +3304,44 @@
 		},
 		{
 			"blocking": true,
-			"group": "house:overhaul_125",
+			"group": "house:overhaul_122",
 			"id": "cypress_ovl0275",
+			"kind": "cypress",
+			"origin": "base",
+			"radius": 0.5,
+			"x": -36.982,
+			"y": -12.0,
+			"yaw": -1.6463,
+			"z": -260.263
+		},
+		{
+			"blocking": false,
+			"group": "house:overhaul_122",
+			"id": "sunflower_clump_ovl0276",
+			"kind": "sunflower_clump",
+			"origin": "base",
+			"radius": 0.35,
+			"x": -36.74,
+			"y": -12.0,
+			"yaw": -1.5193,
+			"z": -271.23
+		},
+		{
+			"blocking": false,
+			"group": "house:overhaul_122",
+			"id": "grass_tuft_b_ovl0277",
+			"kind": "grass_tuft_b",
+			"origin": "base",
+			"radius": 0.3,
+			"x": -32.663,
+			"y": -12.0,
+			"yaw": -1.1826,
+			"z": -261.645
+		},
+		{
+			"blocking": true,
+			"group": "house:overhaul_125",
+			"id": "cypress_ovl0278",
 			"kind": "cypress",
 			"origin": "base",
 			"radius": 0.5,
@@ -3317,7 +3353,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_125",
-			"id": "daisy_clump_ovl0276",
+			"id": "daisy_clump_ovl0279",
 			"kind": "daisy_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3329,7 +3365,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_125",
-			"id": "grass_tuft_b_ovl0277",
+			"id": "grass_tuft_b_ovl0280",
 			"kind": "grass_tuft_b",
 			"origin": "base",
 			"radius": 0.3,
@@ -3341,7 +3377,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_125",
-			"id": "sunflower_clump_ovl0278",
+			"id": "sunflower_clump_ovl0281",
 			"kind": "sunflower_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3353,7 +3389,7 @@
 		{
 			"blocking": false,
 			"group": "house:plot_506",
-			"id": "lupin_clump_ovl0279",
+			"id": "lupin_clump_ovl0282",
 			"kind": "lupin_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3365,7 +3401,7 @@
 		{
 			"blocking": true,
 			"group": "house:plot_075",
-			"id": "cypress_ovl0280",
+			"id": "cypress_ovl0283",
 			"kind": "cypress",
 			"origin": "base",
 			"radius": 0.5,
@@ -3377,7 +3413,7 @@
 		{
 			"blocking": false,
 			"group": "house:plot_075",
-			"id": "daisy_clump_ovl0281",
+			"id": "daisy_clump_ovl0284",
 			"kind": "daisy_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3389,7 +3425,7 @@
 		{
 			"blocking": false,
 			"group": "house:plot_075",
-			"id": "lupin_clump_ovl0282",
+			"id": "lupin_clump_ovl0285",
 			"kind": "lupin_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3401,7 +3437,7 @@
 		{
 			"blocking": true,
 			"group": "house:plot_075",
-			"id": "mailbox_ovl0283",
+			"id": "mailbox_ovl0286",
 			"kind": "mailbox",
 			"origin": "base",
 			"radius": 0.3,
@@ -3413,7 +3449,7 @@
 		{
 			"blocking": true,
 			"group": "house:plot_076",
-			"id": "cypress_ovl0284",
+			"id": "cypress_ovl0287",
 			"kind": "cypress",
 			"origin": "base",
 			"radius": 0.5,
@@ -3425,7 +3461,7 @@
 		{
 			"blocking": true,
 			"group": "house:plot_076",
-			"id": "cypress_ovl0285",
+			"id": "cypress_ovl0288",
 			"kind": "cypress",
 			"origin": "base",
 			"radius": 0.5,
@@ -3437,7 +3473,7 @@
 		{
 			"blocking": false,
 			"group": "house:plot_076",
-			"id": "lupin_clump_ovl0286",
+			"id": "lupin_clump_ovl0289",
 			"kind": "lupin_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3449,7 +3485,7 @@
 		{
 			"blocking": false,
 			"group": "house:plot_076",
-			"id": "lupin_clump_ovl0287",
+			"id": "lupin_clump_ovl0290",
 			"kind": "lupin_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3461,7 +3497,7 @@
 		{
 			"blocking": false,
 			"group": "house:plot_076",
-			"id": "lupin_clump_ovl0288",
+			"id": "lupin_clump_ovl0291",
 			"kind": "lupin_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3473,7 +3509,7 @@
 		{
 			"blocking": true,
 			"group": "house:plot_076",
-			"id": "mailbox_ovl0289",
+			"id": "mailbox_ovl0292",
 			"kind": "mailbox",
 			"origin": "base",
 			"radius": 0.3,
@@ -3485,7 +3521,7 @@
 		{
 			"blocking": true,
 			"group": "house:overhaul_142",
-			"id": "cypress_ovl0290",
+			"id": "cypress_ovl0293",
 			"kind": "cypress",
 			"origin": "base",
 			"radius": 0.5,
@@ -3497,7 +3533,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_142",
-			"id": "daisy_clump_ovl0291",
+			"id": "daisy_clump_ovl0294",
 			"kind": "daisy_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3509,7 +3545,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_142",
-			"id": "sunflower_clump_ovl0292",
+			"id": "sunflower_clump_ovl0295",
 			"kind": "sunflower_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3521,7 +3557,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_142",
-			"id": "lupin_clump_ovl0293",
+			"id": "lupin_clump_ovl0296",
 			"kind": "lupin_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3532,8 +3568,8 @@
 		},
 		{
 			"blocking": true,
-			"group": "house:plot_509",
-			"id": "cypress_ovl0294",
+			"group": "house:plot_510",
+			"id": "cypress_ovl0297",
 			"kind": "cypress",
 			"origin": "base",
 			"radius": 0.5,
@@ -3544,8 +3580,8 @@
 		},
 		{
 			"blocking": false,
-			"group": "house:plot_509",
-			"id": "sunflower_clump_ovl0295",
+			"group": "house:plot_510",
+			"id": "sunflower_clump_ovl0298",
 			"kind": "sunflower_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3556,8 +3592,8 @@
 		},
 		{
 			"blocking": false,
-			"group": "house:plot_509",
-			"id": "grass_tuft_a_ovl0296",
+			"group": "house:plot_510",
+			"id": "grass_tuft_a_ovl0299",
 			"kind": "grass_tuft_a",
 			"origin": "base",
 			"radius": 0.3,
@@ -3568,8 +3604,8 @@
 		},
 		{
 			"blocking": false,
-			"group": "house:plot_509",
-			"id": "sunflower_clump_ovl0297",
+			"group": "house:plot_510",
+			"id": "sunflower_clump_ovl0300",
 			"kind": "sunflower_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3580,8 +3616,8 @@
 		},
 		{
 			"blocking": false,
-			"group": "house:plot_509",
-			"id": "sunflower_clump_ovl0298",
+			"group": "house:plot_510",
+			"id": "sunflower_clump_ovl0301",
 			"kind": "sunflower_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3592,8 +3628,8 @@
 		},
 		{
 			"blocking": true,
-			"group": "house:plot_509",
-			"id": "mailbox_ovl0299",
+			"group": "house:plot_510",
+			"id": "mailbox_ovl0302",
 			"kind": "mailbox",
 			"origin": "base",
 			"radius": 0.3,
@@ -3604,8 +3640,8 @@
 		},
 		{
 			"blocking": true,
-			"group": "house:plot_510",
-			"id": "cypress_ovl0300",
+			"group": "house:plot_511",
+			"id": "cypress_ovl0303",
 			"kind": "cypress",
 			"origin": "base",
 			"radius": 0.5,
@@ -3616,8 +3652,8 @@
 		},
 		{
 			"blocking": false,
-			"group": "house:plot_510",
-			"id": "grass_tuft_b_ovl0301",
+			"group": "house:plot_511",
+			"id": "grass_tuft_b_ovl0304",
 			"kind": "grass_tuft_b",
 			"origin": "base",
 			"radius": 0.3,
@@ -3628,8 +3664,8 @@
 		},
 		{
 			"blocking": false,
-			"group": "house:plot_510",
-			"id": "sunflower_clump_ovl0302",
+			"group": "house:plot_511",
+			"id": "sunflower_clump_ovl0305",
 			"kind": "sunflower_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3640,8 +3676,8 @@
 		},
 		{
 			"blocking": false,
-			"group": "house:plot_510",
-			"id": "lupin_clump_ovl0303",
+			"group": "house:plot_511",
+			"id": "lupin_clump_ovl0306",
 			"kind": "lupin_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3652,8 +3688,8 @@
 		},
 		{
 			"blocking": true,
-			"group": "house:plot_510",
-			"id": "mailbox_ovl0304",
+			"group": "house:plot_511",
+			"id": "mailbox_ovl0307",
 			"kind": "mailbox",
 			"origin": "base",
 			"radius": 0.3,
@@ -3664,8 +3700,8 @@
 		},
 		{
 			"blocking": true,
-			"group": "house:plot_511",
-			"id": "cypress_ovl0305",
+			"group": "house:plot_512",
+			"id": "cypress_ovl0308",
 			"kind": "cypress",
 			"origin": "base",
 			"radius": 0.5,
@@ -3676,8 +3712,8 @@
 		},
 		{
 			"blocking": false,
-			"group": "house:plot_511",
-			"id": "lupin_clump_ovl0306",
+			"group": "house:plot_512",
+			"id": "lupin_clump_ovl0309",
 			"kind": "lupin_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3688,8 +3724,8 @@
 		},
 		{
 			"blocking": false,
-			"group": "house:plot_511",
-			"id": "lupin_clump_ovl0307",
+			"group": "house:plot_512",
+			"id": "lupin_clump_ovl0310",
 			"kind": "lupin_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3700,8 +3736,8 @@
 		},
 		{
 			"blocking": false,
-			"group": "house:plot_511",
-			"id": "rose_bed_ovl0308",
+			"group": "house:plot_512",
+			"id": "rose_bed_ovl0311",
 			"kind": "rose_bed",
 			"origin": "base",
 			"radius": 0.6,
@@ -3712,8 +3748,8 @@
 		},
 		{
 			"blocking": true,
-			"group": "house:plot_511",
-			"id": "mailbox_ovl0309",
+			"group": "house:plot_512",
+			"id": "mailbox_ovl0312",
 			"kind": "mailbox",
 			"origin": "base",
 			"radius": 0.3,
@@ -3724,8 +3760,8 @@
 		},
 		{
 			"blocking": false,
-			"group": "house:plot_512",
-			"id": "daisy_clump_ovl0310",
+			"group": "house:plot_513",
+			"id": "daisy_clump_ovl0313",
 			"kind": "daisy_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3736,8 +3772,8 @@
 		},
 		{
 			"blocking": false,
-			"group": "house:plot_512",
-			"id": "daisy_clump_ovl0311",
+			"group": "house:plot_513",
+			"id": "daisy_clump_ovl0314",
 			"kind": "daisy_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3748,8 +3784,8 @@
 		},
 		{
 			"blocking": true,
-			"group": "house:plot_512",
-			"id": "mailbox_ovl0312",
+			"group": "house:plot_513",
+			"id": "mailbox_ovl0315",
 			"kind": "mailbox",
 			"origin": "base",
 			"radius": 0.3,
@@ -3761,7 +3797,7 @@
 		{
 			"blocking": true,
 			"group": "house:overhaul_170",
-			"id": "cypress_ovl0313",
+			"id": "cypress_ovl0316",
 			"kind": "cypress",
 			"origin": "base",
 			"radius": 0.5,
@@ -3773,7 +3809,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_170",
-			"id": "grass_tuft_b_ovl0314",
+			"id": "grass_tuft_b_ovl0317",
 			"kind": "grass_tuft_b",
 			"origin": "base",
 			"radius": 0.3,
@@ -3785,7 +3821,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_170",
-			"id": "lupin_clump_ovl0315",
+			"id": "lupin_clump_ovl0318",
 			"kind": "lupin_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3797,7 +3833,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_170",
-			"id": "grass_tuft_a_ovl0316",
+			"id": "grass_tuft_a_ovl0319",
 			"kind": "grass_tuft_a",
 			"origin": "base",
 			"radius": 0.3,
@@ -3809,7 +3845,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_170",
-			"id": "grass_tuft_a_ovl0317",
+			"id": "grass_tuft_a_ovl0320",
 			"kind": "grass_tuft_a",
 			"origin": "base",
 			"radius": 0.3,
@@ -3821,7 +3857,7 @@
 		{
 			"blocking": true,
 			"group": "house:overhaul_181",
-			"id": "cypress_ovl0318",
+			"id": "cypress_ovl0321",
 			"kind": "cypress",
 			"origin": "base",
 			"radius": 0.5,
@@ -3833,7 +3869,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_181",
-			"id": "lupin_clump_ovl0319",
+			"id": "lupin_clump_ovl0322",
 			"kind": "lupin_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3845,7 +3881,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_181",
-			"id": "grass_tuft_a_ovl0320",
+			"id": "grass_tuft_a_ovl0323",
 			"kind": "grass_tuft_a",
 			"origin": "base",
 			"radius": 0.3,
@@ -3857,7 +3893,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_181",
-			"id": "grass_tuft_a_ovl0321",
+			"id": "grass_tuft_a_ovl0324",
 			"kind": "grass_tuft_a",
 			"origin": "base",
 			"radius": 0.3,
@@ -3869,7 +3905,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_181",
-			"id": "grass_tuft_a_ovl0322",
+			"id": "grass_tuft_a_ovl0325",
 			"kind": "grass_tuft_a",
 			"origin": "base",
 			"radius": 0.3,
@@ -3881,7 +3917,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_181",
-			"id": "grass_tuft_b_ovl0323",
+			"id": "grass_tuft_b_ovl0326",
 			"kind": "grass_tuft_b",
 			"origin": "base",
 			"radius": 0.3,
@@ -3893,7 +3929,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_181",
-			"id": "lupin_clump_ovl0324",
+			"id": "lupin_clump_ovl0327",
 			"kind": "lupin_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3905,7 +3941,7 @@
 		{
 			"blocking": true,
 			"group": "house:overhaul_188",
-			"id": "cypress_ovl0325",
+			"id": "cypress_ovl0328",
 			"kind": "cypress",
 			"origin": "base",
 			"radius": 0.5,
@@ -3917,7 +3953,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_188",
-			"id": "lupin_clump_ovl0326",
+			"id": "lupin_clump_ovl0329",
 			"kind": "lupin_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3929,7 +3965,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_188",
-			"id": "sunflower_clump_ovl0327",
+			"id": "sunflower_clump_ovl0330",
 			"kind": "sunflower_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3941,7 +3977,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_188",
-			"id": "daisy_clump_ovl0328",
+			"id": "daisy_clump_ovl0331",
 			"kind": "daisy_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3953,7 +3989,7 @@
 		{
 			"blocking": true,
 			"group": "house:overhaul_190",
-			"id": "cypress_ovl0329",
+			"id": "cypress_ovl0332",
 			"kind": "cypress",
 			"origin": "base",
 			"radius": 0.5,
@@ -3965,7 +4001,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_190",
-			"id": "sunflower_clump_ovl0330",
+			"id": "sunflower_clump_ovl0333",
 			"kind": "sunflower_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3977,7 +4013,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_190",
-			"id": "daisy_clump_ovl0331",
+			"id": "daisy_clump_ovl0334",
 			"kind": "daisy_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -3989,7 +4025,7 @@
 		{
 			"blocking": true,
 			"group": "house:plot_087",
-			"id": "cypress_ovl0332",
+			"id": "cypress_ovl0335",
 			"kind": "cypress",
 			"origin": "base",
 			"radius": 0.5,
@@ -4001,7 +4037,7 @@
 		{
 			"blocking": false,
 			"group": "house:plot_087",
-			"id": "lupin_clump_ovl0333",
+			"id": "lupin_clump_ovl0336",
 			"kind": "lupin_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -4013,7 +4049,7 @@
 		{
 			"blocking": false,
 			"group": "house:plot_087",
-			"id": "daisy_clump_ovl0334",
+			"id": "daisy_clump_ovl0337",
 			"kind": "daisy_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -4025,7 +4061,7 @@
 		{
 			"blocking": false,
 			"group": "house:plot_087",
-			"id": "lupin_clump_ovl0335",
+			"id": "lupin_clump_ovl0338",
 			"kind": "lupin_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -4037,7 +4073,7 @@
 		{
 			"blocking": false,
 			"group": "house:plot_087",
-			"id": "sunflower_clump_ovl0336",
+			"id": "sunflower_clump_ovl0339",
 			"kind": "sunflower_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -4049,7 +4085,7 @@
 		{
 			"blocking": true,
 			"group": "house:plot_087",
-			"id": "mailbox_ovl0337",
+			"id": "mailbox_ovl0340",
 			"kind": "mailbox",
 			"origin": "base",
 			"radius": 0.3,
@@ -4060,8 +4096,8 @@
 		},
 		{
 			"blocking": false,
-			"group": "house:plot_514",
-			"id": "daisy_clump_ovl0338",
+			"group": "house:plot_515",
+			"id": "daisy_clump_ovl0341",
 			"kind": "daisy_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -4072,8 +4108,8 @@
 		},
 		{
 			"blocking": false,
-			"group": "house:plot_514",
-			"id": "grass_tuft_a_ovl0339",
+			"group": "house:plot_515",
+			"id": "grass_tuft_a_ovl0342",
 			"kind": "grass_tuft_a",
 			"origin": "base",
 			"radius": 0.3,
@@ -4084,8 +4120,8 @@
 		},
 		{
 			"blocking": false,
-			"group": "house:plot_514",
-			"id": "sunflower_clump_ovl0340",
+			"group": "house:plot_515",
+			"id": "sunflower_clump_ovl0343",
 			"kind": "sunflower_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -4096,8 +4132,8 @@
 		},
 		{
 			"blocking": true,
-			"group": "house:plot_514",
-			"id": "mailbox_ovl0341",
+			"group": "house:plot_515",
+			"id": "mailbox_ovl0344",
 			"kind": "mailbox",
 			"origin": "base",
 			"radius": 0.3,
@@ -4109,7 +4145,7 @@
 		{
 			"blocking": true,
 			"group": "house:overhaul_206",
-			"id": "cypress_ovl0342",
+			"id": "cypress_ovl0345",
 			"kind": "cypress",
 			"origin": "base",
 			"radius": 0.5,
@@ -4121,7 +4157,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_206",
-			"id": "sunflower_clump_ovl0343",
+			"id": "sunflower_clump_ovl0346",
 			"kind": "sunflower_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -4133,7 +4169,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_206",
-			"id": "daisy_clump_ovl0344",
+			"id": "daisy_clump_ovl0347",
 			"kind": "daisy_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -4145,7 +4181,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_206",
-			"id": "daisy_clump_ovl0345",
+			"id": "daisy_clump_ovl0348",
 			"kind": "daisy_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -4157,7 +4193,7 @@
 		{
 			"blocking": true,
 			"group": "house:overhaul_211",
-			"id": "cypress_ovl0346",
+			"id": "cypress_ovl0349",
 			"kind": "cypress",
 			"origin": "base",
 			"radius": 0.5,
@@ -4169,7 +4205,7 @@
 		{
 			"blocking": true,
 			"group": "house:overhaul_221",
-			"id": "cypress_ovl0347",
+			"id": "cypress_ovl0350",
 			"kind": "cypress",
 			"origin": "base",
 			"radius": 0.5,
@@ -4181,7 +4217,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_221",
-			"id": "lupin_clump_ovl0348",
+			"id": "lupin_clump_ovl0351",
 			"kind": "lupin_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -4193,7 +4229,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_221",
-			"id": "grass_tuft_a_ovl0349",
+			"id": "grass_tuft_a_ovl0352",
 			"kind": "grass_tuft_a",
 			"origin": "base",
 			"radius": 0.3,
@@ -4205,7 +4241,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_225",
-			"id": "lupin_clump_ovl0350",
+			"id": "lupin_clump_ovl0353",
 			"kind": "lupin_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -4217,7 +4253,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_225",
-			"id": "grass_tuft_a_ovl0351",
+			"id": "grass_tuft_a_ovl0354",
 			"kind": "grass_tuft_a",
 			"origin": "base",
 			"radius": 0.3,
@@ -4229,7 +4265,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_225",
-			"id": "daisy_clump_ovl0352",
+			"id": "daisy_clump_ovl0355",
 			"kind": "daisy_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -4241,7 +4277,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_225",
-			"id": "sunflower_clump_ovl0353",
+			"id": "sunflower_clump_ovl0356",
 			"kind": "sunflower_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -4253,7 +4289,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_225",
-			"id": "lupin_clump_ovl0354",
+			"id": "lupin_clump_ovl0357",
 			"kind": "lupin_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -4265,7 +4301,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_225",
-			"id": "grass_tuft_b_ovl0355",
+			"id": "grass_tuft_b_ovl0358",
 			"kind": "grass_tuft_b",
 			"origin": "base",
 			"radius": 0.3,
@@ -4277,7 +4313,7 @@
 		{
 			"blocking": true,
 			"group": "house:overhaul_233",
-			"id": "cypress_ovl0356",
+			"id": "cypress_ovl0359",
 			"kind": "cypress",
 			"origin": "base",
 			"radius": 0.5,
@@ -4289,7 +4325,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_233",
-			"id": "grass_tuft_b_ovl0357",
+			"id": "grass_tuft_b_ovl0360",
 			"kind": "grass_tuft_b",
 			"origin": "base",
 			"radius": 0.3,
@@ -4301,7 +4337,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_233",
-			"id": "lupin_clump_ovl0358",
+			"id": "lupin_clump_ovl0361",
 			"kind": "lupin_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -4313,7 +4349,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_233",
-			"id": "daisy_clump_ovl0359",
+			"id": "daisy_clump_ovl0362",
 			"kind": "daisy_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -4325,7 +4361,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_234",
-			"id": "grass_tuft_b_ovl0360",
+			"id": "grass_tuft_b_ovl0363",
 			"kind": "grass_tuft_b",
 			"origin": "base",
 			"radius": 0.3,
@@ -4337,7 +4373,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_234",
-			"id": "grass_tuft_a_ovl0361",
+			"id": "grass_tuft_a_ovl0364",
 			"kind": "grass_tuft_a",
 			"origin": "base",
 			"radius": 0.3,
@@ -4349,7 +4385,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_234",
-			"id": "grass_tuft_a_ovl0362",
+			"id": "grass_tuft_a_ovl0365",
 			"kind": "grass_tuft_a",
 			"origin": "base",
 			"radius": 0.3,
@@ -4361,7 +4397,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_234",
-			"id": "lupin_clump_ovl0363",
+			"id": "lupin_clump_ovl0366",
 			"kind": "lupin_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -4373,7 +4409,7 @@
 		{
 			"blocking": true,
 			"group": "house:overhaul_235",
-			"id": "cypress_ovl0364",
+			"id": "cypress_ovl0367",
 			"kind": "cypress",
 			"origin": "base",
 			"radius": 0.5,
@@ -4385,7 +4421,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_235",
-			"id": "grass_tuft_b_ovl0365",
+			"id": "grass_tuft_b_ovl0368",
 			"kind": "grass_tuft_b",
 			"origin": "base",
 			"radius": 0.3,
@@ -4397,7 +4433,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_235",
-			"id": "daisy_clump_ovl0366",
+			"id": "daisy_clump_ovl0369",
 			"kind": "daisy_clump",
 			"origin": "base",
 			"radius": 0.35,
@@ -4409,7 +4445,7 @@
 		{
 			"blocking": true,
 			"group": "house:overhaul_238",
-			"id": "cypress_ovl0367",
+			"id": "cypress_ovl0370",
 			"kind": "cypress",
 			"origin": "base",
 			"radius": 0.5,
@@ -4421,7 +4457,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_238",
-			"id": "grass_tuft_b_ovl0368",
+			"id": "grass_tuft_b_ovl0371",
 			"kind": "grass_tuft_b",
 			"origin": "base",
 			"radius": 0.3,
@@ -4433,7 +4469,7 @@
 		{
 			"blocking": false,
 			"group": "house:overhaul_238",
-			"id": "grass_tuft_a_ovl0369",
+			"id": "grass_tuft_a_ovl0372",
 			"kind": "grass_tuft_a",
 			"origin": "base",
 			"radius": 0.3,

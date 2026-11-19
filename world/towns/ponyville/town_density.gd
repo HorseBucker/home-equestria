@@ -1,41 +1,68 @@
 extends RefCounted
 ## Town density (2026-11-17): how many houses Ponyville has, for weaker PCs. Settings > Graphics > Town density
-## (video/town_density: Follow preset, Minimum, Low, Medium, High). High is the full town (town.tscn, 260
-## houses); the lower settings are their own plans built beside it (tools/town_planner/build/build_density.py:
+## (Follow preset, Minimum, Low, Medium, High; settings_page.gd draws the row). High is the full town (town.tscn,
+## 260 houses); the lower settings are their own plans built beside it (tools/town_planner/build/build_density.py:
 ## town_<setting>.tscn, 75 / 130 / 190 houses), with the same streets, landmarks and lived-in homes.
 ##
-## The town is a different scene at each setting, so a change applies when the world next loads (game.gd
-## instances the chosen one; the title screen loads it alongside main.tscn). A house has one name at every
-## setting (a pony's garden finds her house by it).
+## Made to ship as a mod pack (tools/town_planner/build/make_overhaul_pack.py) that changes none of the scripts
+## other mods replace too: the choice is kept in its own file (user://town_density.cfg, not settings.cfg: the
+## game's Settings script is loaded before any mod and knows no such row), and the town fills its own root in
+## main.tscn (town_root.gd) instead of game.gd instancing it.
+##
+## The town is a different scene at each setting, so a change applies when the world next loads (Reload world now
+## saves and loads it again). The title screen loads the chosen scene alongside main.tscn. A house has one name
+## at every setting (a pony's garden finds her house by it).
 ##
 ## The player's home is kept at every setting: each world's home is remembered here (user://town_homes.json,
-## arrival_story.gd), and when the town is instanced every remembered home that this setting does not have as a
-## real home is put back where it stood, the background houses under it taken out (keep_homes). Homes from
-## before this setting existed are found once from each world's saved state (house:x:y:z) against
-## density/houses.json, every house that is a real home at any setting.
+## arrival_story.gd), and when the town is built every remembered home that this setting does not have as a real
+## home is put back where it stood, the background houses under it taken out (keep_homes). Homes from before this
+## setting existed are found once from each world's saved state (house:x:y:z) against density/houses.json, every
+## house that is a real home at any setting.
 
 const SETTINGS := ["minimum", "low", "medium", "high"]
+const CHOICES := [["preset", "Follow preset"], ["minimum", "Minimum (75 houses)"], ["low", "Low (130)"], ["medium", "Medium (190)"], ["high", "High (260)"]]
 const LABELS := {"minimum": "Minimum", "low": "Low", "medium": "Medium", "high": "High"}
+## Follow preset: the town for each quality preset (Very Low, Low, Medium, High, Ultra), when quality.gd has no
+## town_density of its own.
+const BY_PRESET := ["minimum", "low", "medium", "high", "high"]
+const CONFIG := "user://town_density.cfg"
 const HIGH_SCENE := "res://world/towns/ponyville/town.tscn"
 const HOUSES := "res://world/towns/ponyville/density/houses.json"
 const HOMES := "user://town_homes.json"
 const WORLDS := "user://worlds"
-## The setting the loaded town was built at ("" before a town is instanced by instance_town).
+## The setting the loaded town was built at ("" before a town is built by fill).
 static var active := ""
 ## Names of the homes keep_homes put back into the loaded town.
 static var restored: Array[String] = []
 static var _kit_cache: Dictionary = {}
 
 
-## The setting the player chose, "Follow preset" resolved through the quality preset (quality.gd town_density).
+## The row's value: "preset" or one of SETTINGS.
+static func choice() -> String:
+	var config := ConfigFile.new()
+	if config.load(CONFIG) != OK: return "preset"
+	var value := str(config.get_value("town", "density", "preset"))
+	return value if value == "preset" or value in SETTINGS else "preset"
+
+
+static func set_choice(value: String) -> void:
+	if value != "preset" and not value in SETTINGS: return
+	var config := ConfigFile.new()
+	config.load(CONFIG)
+	config.set_value("town", "density", value)
+	config.save(CONFIG)
+
+
+## The setting the player chose, "Follow preset" resolved through the quality preset.
 static func chosen() -> String:
-	var value := "preset"
-	var tree := Engine.get_main_loop() as SceneTree
-	var settings: Node = tree.root.get_node_or_null("Settings") if tree != null else null
-	if settings != null: value = str(settings.call("get_value", "video/town_density"))
+	var value := choice()
 	if value == "preset":
+		var tree := Engine.get_main_loop() as SceneTree
 		var quality: Node = tree.root.get_node_or_null("Quality") if tree != null else null
-		value = str(quality.call("get_value", "town_density", "high")) if quality != null else "high"
+		value = "high"
+		if quality != null:
+			var own: Variant = quality.call("get_value", "town_density", null)
+			value = str(own) if own != null else BY_PRESET[clampi(int(quality.get("preset")), 0, BY_PRESET.size() - 1)]
 	return value if value in SETTINGS else "high"
 
 
@@ -50,9 +77,10 @@ static func scene_path(setting: String) -> String:
 	return path if ResourceLoader.exists(path) else HIGH_SCENE
 
 
-## The chosen town under `zones` as PonyvilleTown, with the remembered homes in it (game.gd, before anything
-## else touches the town). Uses the title screen's threaded load of the same scene when there is one.
-static func instance_town(zones: Node) -> Node3D:
+## Fills `root` (main.tscn's PonyvilleTown, town_root.gd) with the town at the chosen density, the remembered homes
+## in it: its metadata, then its children, each owned by `root` as they were by the scene. Uses the title screen's
+## threaded load of the same scene when there is one.
+static func fill(root: Node3D) -> void:
 	var setting := chosen()
 	var path := scene_path(setting)
 	if path == HIGH_SCENE: setting = "high"
@@ -62,15 +90,55 @@ static func instance_town(zones: Node) -> Node3D:
 		packed = ResourceLoader.load_threaded_get(path) as PackedScene
 	if packed == null: packed = load(path) as PackedScene
 	if packed == null and path != HIGH_SCENE:
-		setting = "high"; packed = load(HIGH_SCENE) as PackedScene
+		setting = "high"; path = HIGH_SCENE; packed = load(HIGH_SCENE) as PackedScene
+	if packed == null: push_error("[town] could not load " + path); return
 	active = setting
 	_kit_cache.clear()
 	var town := packed.instantiate() as Node3D
-	town.name = "PonyvilleTown"
 	keep_homes(town)
-	zones.add_child(town)
-	print("[town] density %s: %d houses (%s)" % [setting, _houses(town).size(), path.get_file()])
-	return town
+	for key: StringName in town.get_meta_list(): root.set_meta(key, town.get_meta(key))
+	if not root.has_meta("town_density"): root.set_meta("town_density", setting)
+	var owned: Array[Node] = []
+	for node: Node in town.find_children("*", "", true, false):
+		if node.owner == town or node.owner == null: owned.append(node)
+	for child: Node in town.get_children():
+		town.remove_child(child)
+		root.add_child(child)
+	for node: Node in owned:
+		if is_instance_valid(node) and root.is_ancestor_of(node): node.owner = root
+	town.free()
+	print("[town] density %s: %d houses (%s)" % [setting, _houses(root).size(), path.get_file()])
+	# Still water in the Town Square fountain and where ponies drink from it (play test 2026-11-16), here rather than
+	# in game_town_adapters.gd. Loaded, not preloaded: a broken script cannot stop boot.
+	var fountain_water: Script = load("res://world/water/fountain_water.gd") as Script
+	if fountain_water != null and fountain_water.can_instantiate(): fountain_water.call("attach", root)
+	# The storage chest in the Town Hall (world/props/town_chest/), where an old world's belongings wait too.
+	var chest: Script = load("res://world/props/town_chest/town_chest.gd") as Script
+	if chest != null and chest.can_instantiate(): chest.call("attach", root)
+
+
+## Settings > Graphics > Reload world now: saves this world and loads it again, as leaving for the title and coming
+## back does (the quit autosave is what the reload resumes). Returns what to tell the player.
+static func reload_world() -> String:
+	var tree := Engine.get_main_loop() as SceneTree
+	var game: Node = tree.current_scene if tree != null else null
+	var saves: Node = game.get("saves") if game != null and "saves" in game else null
+	if not is_instance_valid(saves): return "Not in a world: the town density applies when you enter one."
+	if bool(saves.get("busy")) or bool(saves.get("restoring")): return "Saving or loading just now; try again in a moment."
+	var inventory: Variant = game.get("inventory")
+	var customizer: Variant = (inventory as Object).get("customizer") if inventory is Object else null
+	if customizer is Object and bool((customizer as Object).get("opened")): return "Close the wardrobe with Save or Cancel before reloading."
+	if not bool(saves.call("save_before_quit")): return "Could not save this world; stayed here so you can retry."
+	var script := load("res://world/game_saves.gd") as GDScript
+	script.set("pending", {}); script.set("requested_world", str(game.get("context_world_id"))); script.set("start_fresh", false)
+	saves.set("restoring", true)
+	var director: Variant = game.get("director")
+	if director is Object and is_instance_valid(director) and (director as Object).has_method("interrupt"): (director as Object).call("interrupt")
+	tree.paused = false
+	if tree.reload_current_scene() != OK:
+		saves.set("restoring", false); saves.set("_quit_saved", false)
+		return "Could not reload the game."
+	return "Reloading the world…"
 
 
 # ---- the player's home at every setting ----
@@ -301,3 +369,11 @@ static func homes_at_risk() -> Array:
 		if known.has(world): continue
 		if not _from_saved(world.path_join("context.json")).is_empty(): out.append("world \"%s\"" % name)
 	return out
+
+
+## A world's home is no more (overhaul_migration.gd let it go): it is not put back at any setting.
+static func forget_home(world_dir: String) -> void:
+	var doc := _homes_doc()
+	if not (doc.worlds as Dictionary).has(world_dir): return
+	doc.worlds.erase(world_dir)
+	_write_homes(doc)

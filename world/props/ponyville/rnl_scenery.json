@@ -695,7 +695,7 @@
 			"batch": false,
 			"class": "building",
 			"door": {
-				"floor": -11.81,
+				"floor": -12.03,
 				"ground": -11.93,
 				"point": [
 					43.43,
@@ -735,7 +735,7 @@
 			"moved_m": 12.0,
 			"position": [
 				30.5,
-				-13.089,
+				-13.309,
 				-50
 			],
 			"skin": 0.0,
@@ -2130,7 +2130,7 @@
 			"batch": false,
 			"class": "building",
 			"door": {
-				"floor": -11.88,
+				"floor": -12.18,
 				"ground": -12.0,
 				"point": [
 					135.26,
@@ -2170,7 +2170,7 @@
 			"moved_m": 1.5,
 			"position": [
 				135.5,
-				-13.673,
+				-13.973,
 				-211.12
 			],
 			"skin": 0.0,
@@ -4584,7 +4584,7 @@
 			"batch": false,
 			"class": "building",
 			"door": {
-				"floor": -10.77,
+				"floor": -10.92,
 				"ground": -10.75,
 				"point": [
 					-17.13,
@@ -4624,7 +4624,7 @@
 			"moved_m": 6.0,
 			"position": [
 				-27.4,
-				-13.096,
+				-13.246,
 				51.52
 			],
 			"skin": 0.0,
@@ -5925,7 +5925,7 @@
 			"batch": false,
 			"class": "building",
 			"door": {
-				"floor": -11.88,
+				"floor": -12.3,
 				"ground": -12.0,
 				"point": [
 					-15.32,
@@ -5965,7 +5965,7 @@
 			"moved_m": 1.5,
 			"position": [
 				-8.4,
-				-12.182,
+				-12.602,
 				-77.49
 			],
 			"skin": 0.0,

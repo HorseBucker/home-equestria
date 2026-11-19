@@ -1,5 +1,5 @@
 {
-	"note": "Every house that is a real home at any town density (build_density.py): where it stands at every setting it is real at, and each design's footprint at scale 1 (x, z), for town_density.gd keep_homes().",
+	"note": "Every house that is a real home at any town density (build_density.py): where it stands at every setting it is real at, and each design's footprint at scale 1 (x, z), for town_density.gd keep_homes(). chess_table: where the Board Games mod's public table stands (plaza_table_spot.gd).",
 	"houses": {
 		"plot_001": {
 			"design": "f",
@@ -1146,7 +1146,8 @@
 				-19.2
 			],
 			"settings": [
-				"high"
+				"high",
+				"medium"
 			]
 		},
 		"plot_051": {
@@ -1439,8 +1440,7 @@
 				-251.89
 			],
 			"settings": [
-				"high",
-				"minimum"
+				"high"
 			]
 		},
 		"plot_064": {
@@ -2202,30 +2202,28 @@
 				"medium"
 			]
 		},
-		"plot_506": {
+		"plot_508": {
 			"design": "b",
 			"scene": "res://world/towns/ponyville/house_b.tscn",
 			"transform": [
-				-6.700969,
+				9.041237,
 				0,
-				6.371403,
+				-1.937471,
 				0,
 				9.2465,
 				0,
-				-6.371403,
+				1.937471,
 				0,
-				-6.700969,
-				-26.78,
+				9.041237,
+				-3.21,
 				-12.0,
-				-117.23
+				-289.57
 			],
 			"settings": [
-				"minimum",
-				"low",
-				"medium"
+				"minimum"
 			]
 		},
-		"plot_508": {
+		"plot_509": {
 			"design": "c",
 			"scene": "res://world/towns/ponyville/house_c.tscn",
 			"transform": [
@@ -2246,7 +2244,7 @@
 				"minimum"
 			]
 		},
-		"plot_511": {
+		"plot_512": {
 			"design": "f",
 			"scene": "res://world/towns/ponyville/house_f.scn",
 			"transform": [
@@ -2269,7 +2267,7 @@
 				"medium"
 			]
 		},
-		"plot_512": {
+		"plot_513": {
 			"design": "h",
 			"scene": "res://world/towns/ponyville/house_h.scn",
 			"transform": [
@@ -2292,7 +2290,52 @@
 				"medium"
 			]
 		},
-		"plot_509": {
+		"plot_515": {
+			"design": "a",
+			"scene": "res://world/towns/ponyville/house_a.tscn",
+			"transform": [
+				9.168047,
+				0,
+				0.654792,
+				0,
+				9.1914,
+				0,
+				-0.654792,
+				0,
+				9.168047,
+				162.96,
+				-12.110828,
+				-349.94
+			],
+			"settings": [
+				"minimum",
+				"low",
+				"medium"
+			]
+		},
+		"plot_506": {
+			"design": "b",
+			"scene": "res://world/towns/ponyville/house_b.tscn",
+			"transform": [
+				-6.700969,
+				0,
+				6.371403,
+				0,
+				9.2465,
+				0,
+				-6.371403,
+				0,
+				-6.700969,
+				-26.78,
+				-12.0,
+				-117.23
+			],
+			"settings": [
+				"low",
+				"medium"
+			]
+		},
+		"plot_510": {
 			"design": "g",
 			"scene": "res://world/towns/ponyville/house_g.scn",
 			"transform": [
@@ -2314,7 +2357,7 @@
 				"medium"
 			]
 		},
-		"plot_510": {
+		"plot_511": {
 			"design": "c",
 			"scene": "res://world/towns/ponyville/house_c.tscn",
 			"transform": [
@@ -2330,28 +2373,6 @@
 				52.2,
 				-12.0,
 				-113.19
-			],
-			"settings": [
-				"low",
-				"medium"
-			]
-		},
-		"plot_514": {
-			"design": "a",
-			"scene": "res://world/towns/ponyville/house_a.tscn",
-			"transform": [
-				9.168047,
-				0,
-				0.654792,
-				0,
-				9.1914,
-				0,
-				-0.654792,
-				0,
-				9.168047,
-				162.96,
-				-12.110828,
-				-349.94
 			],
 			"settings": [
 				"low",
@@ -2442,7 +2463,7 @@
 				"medium"
 			]
 		},
-		"plot_513": {
+		"plot_514": {
 			"design": "g",
 			"scene": "res://world/towns/ponyville/house_g.scn",
 			"transform": [
@@ -2463,7 +2484,7 @@
 				"medium"
 			]
 		},
-		"plot_515": {
+		"plot_516": {
 			"design": "e",
 			"scene": "res://world/towns/ponyville/house_e.scn",
 			"transform": [
@@ -2698,5 +2719,11 @@
 				0.318
 			]
 		]
+	},
+	"chess_table": {
+		"x": 119.0,
+		"y": -12.0,
+		"z": -188.0,
+		"yaw": -1.8438
 	}
 }

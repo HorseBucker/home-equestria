@@ -46,8 +46,36 @@ func _hud(on: bool) -> void:
 	if is_instance_valid(player): player.visible = on
 
 
+## Clear air for a shot (2026-11-18, round 8: the tiles south of the town, x 0..512 z 0..256, came out hazed by the
+## Everfree's fog and were left out): every environment's fog and volumetric fog, and every fog volume, off while
+## the shot is taken.
+var _air: Array = []
+func _clear_air(clear: bool) -> void:
+	if not clear:
+		for row: Array in _air:
+			if not is_instance_valid(row[0]): continue
+			if row[0] is FogVolume: (row[0] as FogVolume).visible = row[1]
+			else: (row[0] as Environment).fog_enabled = row[1]; (row[0] as Environment).volumetric_fog_enabled = row[2]
+		_air.clear()
+		return
+	var envs: Array = []
+	for node: Node in get_tree().root.find_children("*", "WorldEnvironment", true, false):
+		if (node as WorldEnvironment).environment != null: envs.append((node as WorldEnvironment).environment)
+	for node: Node in get_tree().root.find_children("*", "Camera3D", true, false):
+		if (node as Camera3D).environment != null: envs.append((node as Camera3D).environment)
+	if get_viewport().world_3d != null and get_viewport().world_3d.environment != null: envs.append(get_viewport().world_3d.environment)
+	for env: Environment in envs:
+		_air.append([env, env.fog_enabled, env.volumetric_fog_enabled])
+		env.fog_enabled = false; env.volumetric_fog_enabled = false
+	for node: Node in get_tree().root.find_children("*", "FogVolume", true, false):
+		_air.append([node, (node as FogVolume).visible]); (node as FogVolume).visible = false
+
+
 func _go() -> void:
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	# The town at a lower density (town_density.gd; its user://town_density.cfg): shots in out/map_<setting>.
+	var density: String = preload("res://world/towns/ponyville/town_density.gd").current()
+	var out := OUT if density == "high" else OUT + "_" + density
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
 	var watchdog := get_tree().create_timer(1800.0)
 	watchdog.timeout.connect(func() -> void: print("MAP watchdog: quitting"); get_tree().quit())
 	for i in 1200:
@@ -87,21 +115,25 @@ func _go() -> void:
 			# The player stands at the tile's middle so it streams in, but never in the Everfree: there the
 			# forest's own fog closes in round him and the shot is a blue haze. South of z 0 east of x 0 he
 			# waits at the tile's north edge, by the town.
-			var stand := Vector3(cx, 0, cz if not (z >= 0 and x >= 0) else float(z) - 15.0)
+			# (round 8: with the fog cleared for the shot (_clear_air), he stands at the middle of those too: from
+			# their north edge the trees and the ground's detail did not stream in over most of the tile)
+			var stand := Vector3(cx, 0, cz)
 			var stand_ground: float = WorldTerrain.instance.height_at(stand)
 			player.global_position = Vector3(stand.x, (stand_ground if is_finite(stand_ground) else ground) + 0.5, stand.z)
 			if "velocity" in player: player.set("velocity", Vector3.ZERO)
-			await _wait(25.0 if first else 7.0)
+			await _wait(25.0 if first else 12.0)
 			first = false
 			var eye := Vector3(cx, maxf(ground, -12.0) + HEIGHT, cz)
 			cam.look_at_from_position(eye, eye + Vector3.DOWN, Vector3(0, 0, -1))
 			cam.make_current()
 			_hud(false)
+			_clear_air(true)
 			for f in 4: await get_tree().process_frame
 			await RenderingServer.frame_post_draw
 			var image := get_viewport().get_texture().get_image()
-			image.save_png(ProjectSettings.globalize_path(OUT).path_join("shot_%d_%d.png" % [x, z]))
+			image.save_png(ProjectSettings.globalize_path(out).path_join("shot_%d_%d.png" % [x, z]))
 			_hud(true)
+			_clear_air(false)
 			cam.clear_current(true)
 			print("MAP shot %d %d (%dx%d)" % [x, z, image.get_width(), image.get_height()])
 			z += int(TILE)

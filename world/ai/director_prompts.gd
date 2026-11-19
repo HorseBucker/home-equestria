@@ -49,11 +49,7 @@ func situation_block(id: String) -> String:
 		elif h >= 8.0 and h < 12.0: word = "morning"
 		elif h >= 12.0 and h < 17.0: word = "afternoon"
 		elif h >= 17.0 and h < 20.0: word = "evening"
-		# The day of the week (day_planner.gd: the day counter, day 0 a Sunday; before 05:00 still the
-		# day before), so talk of school days and weekends matches the day plans (play test 2026-11-16).
-		var weekday := ""
-		if "day" in tod: weekday = ", " + preload("res://world/life/day/day_planner.gd").weekday_name(int(tod.day) - (1 if h < 5.0 else 0))
-		lines.append("- Time: %s (%02d:%02d)%s." % [word, int(h), int(fmod(h, 1.0) * 60.0), weekday])
+		lines.append("- Time: %s (%02d:%02d)." % [word, int(h), int(fmod(h, 1.0) * 60.0)])
 	# What Anon has done today, as far as she knows (world/ai/anon_day.gd, thread report 2026-11-01).
 	var anon_day := ANON_DAY.line(host.get_tree(), id) if host.is_inside_tree() else ""
 	if not anon_day.is_empty(): lines.append(anon_day)

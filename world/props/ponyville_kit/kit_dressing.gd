@@ -81,6 +81,8 @@ const NO_SHADOW := ["grass_tuft_a", "grass_tuft_b", "daisy_clump", "lupin_clump"
 ## Fence sections run along +X from their post; their collider is a thin box over the bay.
 const BAYS := {"heart_fence": 1.25, "white_picket": 1.6, "rail_fence": 2.4}
 const ACTIVITY_STATE := preload("res://world/props/ponyville_kit/kit_state.gd")
+## The player's switches for the flower meadow and Carrot Top's farm (Settings > Graphics; town_extras.gd).
+const EXTRAS := preload("res://world/towns/ponyville/town_extras.gd")
 const FITS := preload("res://world/props/ponyville_kit/kit_fits.gd")
 var _activity_state: Node
 var _garden_slots: Dictionary = {}
@@ -99,7 +101,7 @@ func _ready() -> void:
 		# flower's colour, out to FIELD_RANGE (_field_dots).
 		var field := str(row.get("group", "")) == "flower-meadow"
 		var size := FIELD_CELL if field else CELL
-		var key := "%s|%d|%d%s" % [row.kind, floori(float(row.x) / size), floori(float(row.z) / size), "|field" if field else ""]
+		var key := "%s|%d|%d%s" % [row.kind, floori(float(row.x) / size), floori(float(row.z) / size), "|field" if field else ("|farm" if EXTRAS.farm_row(row) else "")]
 		if not groups.has(key): groups[key] = []
 		(groups[key] as Array).append(row)
 	var parts := {}
@@ -131,6 +133,7 @@ func _ready() -> void:
 			add_child(mmi)
 			if key.ends_with("|field") or kind in WINTER_GONE: _winter_gone.append(mmi)
 			if key.ends_with("|field"): _meadow.append(mmi)
+			if key.ends_with("|farm"): _farm.append(mmi)
 			if kind in ACTIVITY_STATE.GARDEN:
 				for i: int in rows.size(): _remember_garden(str(rows[i].id), mm, i, _placement(rows[i]).origin)
 		if key.ends_with("|field"): (_dot_rows.get_or_add(kind, []) as Array).append_array(rows)
@@ -144,6 +147,8 @@ func _ready() -> void:
 	for kind: String in _dot_rows: _field_dots(kind, _dot_rows[kind])
 	_dot_rows.clear()
 	_winter_start()
+	add_to_group(EXTRAS.GROUP)
+	town_extras_changed()
 	_activity_state = ACTIVITY_STATE.for_node(self)
 	if _activity_state != null: _activity_state.touched.connect(_touch_garden)
 	var activity_visuals := preload("res://world/props/ponyville_kit/kit_state_visuals.gd").new()
@@ -163,17 +168,24 @@ var _winter_hidden := false
 ## The flower meadow's batches (clumps and dots): gone at the lowest quality preset too (2026-11-17: "disabled
 ## completely if the user is on minimum settings"; Quality key flower_meadow), at once when the preset changes.
 var _meadow: Array[GeometryInstance3D] = []
+## Carrot Top's crop rows (town_extras.gd farm_row), which the player may switch off.
+var _farm: Array[GeometryInstance3D] = []
 
+## The meadow: the player's choice, or the graphics preset's (town_extras.gd).
 func _meadow_allowed() -> bool:
-	var quality: Node = get_node_or_null("/root/Quality")
-	return quality == null or bool(quality.call("get_value", "flower_meadow", true))
+	return EXTRAS.meadow_on()
 
 func _show(part: GeometryInstance3D, on: bool) -> void:
-	part.visible = on and (not _meadow.has(part) or _meadow_allowed())
+	part.visible = on and (not _meadow.has(part) or _meadow_allowed()) and (not _farm.has(part) or EXTRAS.carrot_farm_on())
 
 func _quality_changed(_preset: int) -> void:
 	for part: GeometryInstance3D in _meadow:
 		if is_instance_valid(part): _show(part, not _winter_hidden)
+
+## Settings > Graphics changed the meadow or the farm (town_extras.gd set_choice): shown or hidden at once.
+func town_extras_changed() -> void:
+	for part: GeometryInstance3D in _meadow + _farm:
+		if is_instance_valid(part): _show(part, not (_winter_hidden and _winter_gone.has(part)))
 
 func _winter_start() -> void:
 	if _winter_gone.is_empty(): return

@@ -140,6 +140,11 @@ python tools/town_planner/detour_check.py tools/town_planner/ponyville_planV8.js
 - In the plan: a note with the text `banner` is a Town Hall street banner (it faces the hall); a railway line
   named `bunting` is a string of pennants, tied at each of its corners to the banner, the Town Hall or the house
   standing there. No build tool lays track or gravel along a line named `bunting`.
+- A note `chess table [degrees]` is where the Board Games mod's public chess table stands (build_density.py writes
+  it to `density/houses.json`; `world/towns/ponyville/plaza_table_spot.gd` moves the mod's table there as it is
+  built, on the grass). Without degrees its two seats are set either side of the line from the fountain.
+- The pack (`build/make_overhaul_pack.py`) also carries `world/railway/track.scn` (gitignored): the game's track
+  with the old line cut out of the town by `cut_track.gd` (run by the `spots` step).
 - `plan["terrain"]`: `pad_levels` (a building's pad at a given height instead of the land's own), `door_slopes`
   (the ground rises gently to a door whose sill stands a step up). `elevation.py` also levels both feet of every
   bridge to one height and eases the ground round each pad to `pad_slope` (no scarps).
@@ -326,8 +331,10 @@ python tools/town_planner/fill_vacant_homes.py tools/town_planner/ponyville_plan
 python tools/town_planner/build/build_density.py . tools/town_planner/ponyville_planV14.json tools/town_planner/ponyville_planV15_{minimum,low,medium}.json
 ```
 
-- Settings > Graphics > Town density (`video/town_density`: Follow preset, Minimum, Low, Medium, High; Follow preset
-  is Minimum on Very Low, Low, Medium, then High): 75, 130, 190 or 260 houses. High is `town.tscn` as built; the
+- Settings > Graphics > Town density (Follow preset, Minimum, Low, Medium, High; Follow preset is Minimum on Very
+  Low, Low, Medium, then High): 75, 130, 190 or 260 houses. The choice is kept in `user://town_density.cfg`
+  (`[town] density`), not in settings.cfg: the game's Settings script loads before any mod, so a mod cannot add a
+  row to it; `settings_page.gd` draws the row itself. High is `town.tscn` as built; the
   others are `town_<setting>.tscn`, `town.tscn` with that plan's houses: a house the full town has as the same
   kind and size is its node as built, one that changed is made as `build_town.py` makes it. A house has one name
   at every setting (the full town's; `plot_5NN` / `bg_5NN` for those real or background only below High).
@@ -337,9 +344,12 @@ python tools/town_planner/build/build_density.py . tools/town_planner/ponyville_
   `kit_spots.gd`). Trees, street furniture, bunting, farm and vegetation are the full town's everywhere.
 - `world/towns/ponyville/density/houses.json`: every house that is a real home at some setting, and each design's
   footprint, for keeping the player's home.
-- The game: `main.tscn` no longer holds the town; `game.gd` instances the chosen one first thing
-  (`town_density.gd instance_town`), and the title screen loads it alongside `main.tscn`. A change applies at the
-  next world load (Settings > Reload world now saves and reloads the world). The walk grid keys itself on the
+- The game: `main.tscn`'s PonyvilleTown is an empty root (`town_root.gd`) that fills itself with the chosen town
+  as it becomes ready (`town_density.gd fill`), before `game.gd` finds it; the title screen loads the scene
+  alongside `main.tscn`. A change applies at the next world load (Settings > Graphics > Reload world now saves and
+  reloads the world). `game.gd`, `game_saves.gd`, `game_town_adapters.gd` and `director_prompts.gd` are the game's
+  own: the bundled Board Games mods replace them too, so the overhaul does not (the fountain attaches from `fill`,
+  a mid-flight balloon save is put right by `balloon.gd` itself). The walk grid keys itself on the
   colliders, so each density has its own cache.
 - The player's home is kept at every density: `arrival_story.gd` remembers each world's home in
   `user://town_homes.json` (scene, name, transform) whenever it is found; when a town is instanced, every
@@ -348,8 +358,72 @@ python tools/town_planner/build/build_density.py . tools/town_planner/ponyville_
   found once from its saved `arrival.home` against `houses.json`. The setting's note warns about any world whose
   home could not be remembered (none, unless the file cannot be written).
 - Checks: `build/qc/lab_density.gd` (the loaded town, its houses, gardens and kept homes; `--grant` gives a home
-  and shows it remembered) with `[video] town_density` set in the scratch settings.cfg; `perf_lab.gd` the same way.
+  and shows it remembered) with `[town] density="low"` in the scratch folder's `town_density.cfg`; `perf_lab.gd`
+  the same way.
 - After a rebuild of the high plan, run the three commands again: the density plans come from the built plan.
+
+Old saves (`world/towns/ponyville/overhaul_migration.gd`, from `arrival_story.gd prepare`): the first time a world
+from the game's own Ponyville loads with the overhaul, its home (an old house's place id) is let go, so Mayor Mare or
+Princess Celestia can give a new one of the player's choosing (Jacob, 2026-11-18). Only the pony who gave the old
+house is told, as a memory of hers: it needed major repairs and is closed for renovation, his belongings are in the
+Town Hall chest, and he is welcome to move into another house. Nothing says the town changed. Everything of his out
+in the world that the new town could have buried (furniture placed in the old home, things left lying in town) goes
+into the Town Hall chest, never the briefcase (27 slots, may be full). The player saved in town is put at the Town
+Hall's door, ponies saved in town start at home, the balloon goes back to its pad. The world's state and autosave are
+copied to its `saves/archive` first (`autosave_before_ponyville_overhaul.json`). It runs once (state
+`ponyville_overhaul`); a new world is stamped at once. Ponies' own homes (the world's `homes.json`) need nothing.
+
+The Town Hall chest (`world/props/town_chest/`): a storage chest against the hall's west wall, in front of the ledge
+that runs round it (`town_chest.gd`, built from simple shapes after the show's chest: golden box, zigzag foot, iron band
+with rivets, round lock plate, rounded lid). E (desktop) or a VR trigger touch opens it: the lid swings open and its
+page (`chest_menu.gd`) lists the chest beside the briefcase, to move things either way (Take, Take all, Store, Store
+all) or throw them away (Discard 1, Discard all, which asks "Sure?" first). One chest per world, kept in the world's
+state (`chest_store.gd`, world_context "town_hall_chest"), so it is saved with the world without touching
+`game_saves.gd`. Placed by `town_density.gd fill`. Checks: `build/qc/lab_chest.gd` (pictures shut, open and of the
+page; the moves), `build/qc/lab_hall.gd` (the hall's floor by rays and pictures inside).
+
+Watch Party (Jacob's mod, separate: `../home-equestria-watch-party`, a sparse worktree of branch `watch-party-0.3.1`):
+1.2.1 places its market stand inside the market's white tent (the game's `tent_friagram_lightbrown_01`, beside the pink
+furniture tent) relative to that tent, and the vintage set at the Everfree's edge by Fluttershy's cottage, from its
+`spots.json`. `tools/town_planner/watch_party_spots.py <plan> --mark` writes a copy of a plan with the spots as notes;
+moving or adding notes `tv stand [deg]`, `tv crt [deg]` and running it without `--mark` writes them back. Build with
+`python ../home-equestria-watch-party/tools/mods/pack_mod.py watch_party --out <file>`. `build/qc/lab_wp.gd` shows
+where they stand.
+
+The mod pack (`build/make_overhaul_pack.py`): `ponyville_overhaul.pck` for the game's mods folder, every game file
+the overhaul changed since the game's own source (git `8919fff`, 0.3.1.2), read from what is staged in git (so
+nothing untracked slips in; a file with unstaged changes stops the build). Scripts and text scenes go in with a
+`.remap` to themselves (the game's own remap to its compiled copy would win), imported textures and sounds as
+their `.import` and `.godot/imported` data. `game_version` is the game's, so the loader does not hold it back.
+Tested in the installed game with a scratch APPDATA (`[debug] unlocked=true` in its settings.cfg lets the player
+build take `--world-id`, `--new-game`, `--skip-title`, `--lab`; a lab script goes in a second small pack).
+
+What the 2026-11-18 play test changed:
+
+- Old saves (`overhaul_migration.gd`, version 3): a mod's item (`chest_store.gd from_mod`: goods the game's own
+  list lacks, as Watch Party's sets, or anything drawn from `res://mods/`, as the Pedal Copter and Mirror Pool) goes
+  into the briefcase, never the chest (its mod looks for it in the briefcase and the world only, and made another);
+  the ponies' gifts set out in their old houses (`pony_belongings` rows with a pose, which cannot be picked up) go
+  into the chest. The giver's memory of the old house is short and plain ("closed for some repair work ... do not
+  bring it up yourself"); the vivid first version had every pony talking about floors and roofs. A world brought up
+  to date by version 2 is tidied once on load (`_tidy`, `_soften`): mod items back to the briefcase or let go where
+  the player has another, gifts to the chest, the memory corrected. The chest refuses mod items.
+- Background houses (`make_background_houses.gd _back_door`): a closed dark box tight behind the front door
+  (back, floor, sides, top) instead of a board half a metre back; the leaf is a few centimetres narrower than its
+  opening and E and G showed the grass under the house through the gaps. `build/qc/lab_bgdoor.gd` pictures a real
+  and a background door of each design.
+- Seats (`plan_scenery.py SEAT`): the day spa, the schoolhouse and the windmill by the school sit down until their
+  cobble bases do not show (measured with `build/qc/lab_tent.gd --node <name> --dist <m>`).
+- The Town Hall's benches (`plan_props.py`): one centred on each side and one behind, their backs nearly against
+  the wall (`BENCH_OUT`), where two a side had left a wedge a pony got stuck in.
+- Density plans (`make_density_plans.py HIGH_ONLY`): the A house outside Golden Oak (x 3, z -252), and the E house
+  beside it that took its place, only in the full town; a player whose home it is keeps it (`keep_homes`).
+- School lessons (`world/ai/director_group.gd _lesson`, `school.gd` meta `school_class`): with the class in the
+  schoolyard and Anon near, every LESSON_EVERY seconds the exchange is a lesson Cheerilee leads on a topic she picks.
+- Crusades (`routines.json`, `day_planner.gd`, `crusade.gd`): a row's `chance` (0.55 for the Crusaders, one roll for
+  all three) and a place's `ideas` (one picked per day: step.idea); their intents name the place and the idea, and
+  as they set off from the clubhouse with Anon near they talk over that plan (`director_group.gd request_scene`), so
+  what they say and where they go agree.
 
 Checking the build:
 

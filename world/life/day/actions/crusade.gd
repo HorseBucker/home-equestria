@@ -70,6 +70,34 @@ func _others(ctx: Dictionary, among: Array) -> String:
 	return " and ".join(names) if not names.is_empty() else "her friends"
 
 
+## What they try for today (2026-11-18 play test: they talked of a corn-eating cutie mark at the market and ran off
+## to the windmill): the day's idea for the place (routines.json "ideas", day_planner step.idea), so the talk, the
+## plan and the place agree.
+func _idea(ctx: Dictionary) -> String:
+	if not str(_meet.get("idea", "")).is_empty(): return str(_meet.idea)
+	return str(ctx.step.get("idea", ""))
+
+
+## As they set off from the clubhouse with Anon near enough to hear: a quick talk about today's plan, the place and
+## the idea, so what they say is what they then do (director_group.gd request_scene). Once per meet-up.
+func _plan_talk(ctx: Dictionary) -> void:
+	if bool(_meet.get("planned", false)): return
+	_meet.planned = true
+	var scene: Node = ctx.tree.current_scene if ctx.get("tree") != null else null
+	var director: Variant = scene.get("director") if scene != null and "director" in scene else null
+	var turns: Variant = (director as Object).get("_group_turns") if director is Object and is_instance_valid(director) else null
+	if not turns is Object or not (turns as Object).has_method("request_scene"): return
+	var here: Array = (_meet.here as Dictionary).keys()
+	var idea := _idea(ctx)
+	var request := ("The Cutie Mark Crusaders (%s) have met at their clubhouse and are about to run off together to %s%s. Write their quick " +
+		"plan now, all at once: whose idea it is, why it is sure to get them their cutie marks this time, and who does what, with the " +
+		"usual enthusiasm (their cheer, \"Cutie Mark Crusaders ... yay!\", fits here). They are going to %s and nowhere else: do not suggest any other place or " +
+		"plan. About 3 to 6 short lines, every one of them speaking, ending as they set off. Mark each line [to: listener_id]. Anon " +
+		"being nearby is not a cue to greet or address him.") % [", ".join(PackedStringArray(here)), _place_label(ctx),
+		" to try for their cutie marks in " + idea if idea != "" else "", _place_label(ctx)]
+	(turns as Object).call("request_scene", here, request)
+
+
 func _place_label(ctx: Dictionary) -> String:
 	if not str(_meet.get("label", "")).is_empty(): return str(_meet.label)
 	return str(ctx.step.get("item", "")) if not str(ctx.step.get("item", "")).is_empty() else "the clubhouse"
@@ -149,7 +177,10 @@ func _destination(ctx: Dictionary) -> Vector3:
 			if not place is Dictionary: continue
 			var other: Node3D = PLACES.find(ctx.tree, str(place.get("id", ""))).get("node") as Node3D
 			if other != null and other.is_inside_tree() and other.global_position.distance_to(_meet.centre) > 25.0:
-				node = other; _meet.label = str(place.get("label", "")); break
+				node = other; _meet.label = str(place.get("label", ""))
+				var ideas: Variant = place.get("ideas")
+				if ideas is Array and not (ideas as Array).is_empty(): _meet.idea = str(ideas[0])
+				break
 	var dest: Vector3 = _meet.centre
 	if node != null and node.is_inside_tree():
 		var ring: Array = GATHER.ring(ctx.nav, node, 2.5, 16, _meet.centre)
@@ -171,8 +202,9 @@ func _head_out(ctx: Dictionary, together: bool) -> void:
 	(_meet.walking as Dictionary)[str(ctx.id)] = true
 	_phase = "outing"
 	var with := _others(ctx, (_meet.here as Dictionary).keys() if together else members)
-	ctx.actor.set_meta("life_intent", "Off crusading with %s, galloping over to %s together" % [with, _place_label(ctx)] if together
-		else "Hurrying after %s to %s to go crusading with them" % [with, _place_label(ctx)])
+	var trying := " to try for their cutie marks in " + _idea(ctx) if _idea(ctx) != "" else ""
+	ctx.actor.set_meta("life_intent", "Off crusading with %s, galloping over to %s together%s" % [with, _place_label(ctx), trying] if together
+		else "Hurrying after %s to %s to go crusading with them%s" % [with, _place_label(ctx), trying])
 	if str(_meet.leader) == str(ctx.id) or not together: _navigate(ctx, _point)
 	else: _follow(ctx)
 
@@ -265,6 +297,7 @@ func _tick(ctx: Dictionary, delta: float) -> String:
 					_meet.go = true
 					for m: Variant in _members(ctx):
 						if here.has(str(m)): _meet.leader = str(m); break
+					_plan_talk(ctx)
 				elif _phase_seconds > duration(WAIT_MINUTES) * 1.5:
 					reason = "Nopony else came"; return "failed"
 			if bool(_meet.go): _head_out(ctx, true)
@@ -289,7 +322,8 @@ func _tick(ctx: Dictionary, delta: float) -> String:
 				nav.face_point = _face
 				(_meet.walking as Dictionary).erase(str(ctx.id))
 				_phase = "crusading"; _phase_seconds = 0.0
-				ctx.actor.set_meta("life_intent", "Off crusading with %s at %s, trying for their cutie marks" % [_others(ctx, _members(ctx)), _place_label(ctx)])
+				ctx.actor.set_meta("life_intent", "Off crusading with %s at %s, trying for their cutie marks%s" % [_others(ctx, _members(ctx)), _place_label(ctx),
+					" in " + _idea(ctx) if _idea(ctx) != "" else ""])
 				return "running"
 			# A follower's flank point moves with the leader and may be briefly off her grid: only the
 			# leader, or a pony making her own way, counts failed tries (all have the time limit).
