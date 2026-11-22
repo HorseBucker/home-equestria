@@ -1,6 +1,6 @@
 """Build step 3: paint the plan's ground in the game (which ground texture lies where).
 
-usage: python tools/town_planner/build/apply_paint.py <project> <plan.json>
+usage: python tools/town_planner/build/apply_paint.py <project> <plan.json> [--density minimum|low|medium]
 (run after apply_ground.py, which leaves the 1 m grids in build/out)
 
 Every square metre inside the plan's edge gets a texture (world/terrain/textures.json ids):
@@ -20,12 +20,18 @@ painted height so lawn edges break up). Written as a new published surface overl
 (world/biomes/authored/surface/<region>/ponyville_overhaul_20261114), kept over the earlier overlay
 everywhere outside the plan's box; bundle.json (which the game reads) and surface_index.json point at them.
 To run again, first restore both from git.
+--density <setting> (2026-11-19 play test: "When a home is removed, it still has the street leading to where its front
+door was ... we need to have the streets painted differently for each density option"): the town's paint for that
+density's plan (its own houses' door paths and lawns), written beside the full town's as
+surface/<region>/ponyville_overhaul_20261114_<setting>; nothing else is touched. biome_field.gd index_at uses it when
+the game's town density is that setting. Run after the full town's paint (build_density.py does it).
 """
 import hashlib, json, math, os, sys
 import cv2, numpy as np
 from scipy import ndimage
 
 ROOT, PLAN = sys.argv[1], sys.argv[2]
+DENSITY = sys.argv[sys.argv.index("--density") + 1] if "--density" in sys.argv else ""
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
 TAG = "ponyville_overhaul_20261114"
@@ -115,6 +121,10 @@ streets = [r for r in plan.get("roads", []) if r.get("type", "town") == "town"]
 squares = fill([g["points"] for g in plan.get("grounds", [])])
 # a street's sage runs from roof line to roof line: its width and half a metre of each side's front yard
 town = squares | lines(streets, lambda r: r["width"] + 1.0)
+# the plan's "paint_lawn" areas are grass, whatever street runs under them (2026-11-21 play test: the street's end
+# reached out toward the Golden Oak's door: "trimmed down a bit with grass")
+if plan.get("paint_lawn"):
+    town &= ~fill(plan["paint_lawn"])
 # the village: the streets with their rows and the blocks they enclose; its grass is lawn, not meadow
 k = 22
 yy, xx = np.ogrid[-k:k + 1, -k:k + 1]
@@ -125,25 +135,66 @@ tex[town] = SAGE; mix[town] = 0.0
 tex[town & lawns] = GRASS; second[town & lawns] = BRIGHT; mix[town & lawns] = 0.15
 # a path of sage from every front door to its street
 paths = np.zeros((NZ, NX), np.uint8)
+clean_paths = np.zeros((NZ, NX), bool)
+
+
+def straight_out(h, door, reach=9.0):
+    """Where the street is straight out from a door, if it is within reach (2026-11-21 play test: Mayor Mare's path
+    ran off at a slant to the nearest bit of street, past a lamp, not out of her door): else None, the nearest bit."""
+    fx, fz = math.sin(h["yaw"]), math.cos(h["yaw"])
+    for k in range(1, int(reach * 2) + 1):
+        x, z = door[0] + fx * k * 0.5, door[1] + fz * k * 0.5
+        r, c = int(round(z)) - Z0, int(round(x)) - X0
+        if 0 <= r < NZ and 0 <= c < NX and town[r, c]:
+            return [x, z]
+    return None
+
 ty, tx = np.nonzero(town)
 from scipy.spatial import cKDTree
 tree = cKDTree(np.stack([tx + X0, ty + Z0], 1)) if len(tx) else None
 doorways = 0
-for h in plan["houses"]:
-    if len(h["design"]) > 1 or tree is None:
+def clean_strip(a, b, half=1.0):
+    """Every cell within `half` m of the line a-b: a door path, kept clean of the edge blending (cell c is world X0 + c)."""
+    x0_, x1_ = int(min(a[0], b[0]) - 2) - X0, int(max(a[0], b[0]) + 3) - X0
+    z0_, z1_ = int(min(a[1], b[1]) - 2) - Z0, int(max(a[1], b[1]) + 3) - Z0
+    gx3, gz3 = np.meshgrid(np.arange(x0_, x1_) + X0, np.arange(z0_, z1_) + Z0)
+    dx3, dz3 = b[0] - a[0], b[1] - a[1]
+    t3 = np.clip(((gx3 - a[0]) * dx3 + (gz3 - a[1]) * dz3) / ((dx3 * dx3 + dz3 * dz3) or 1.0), 0.0, 1.0)
+    near3 = np.hypot(gx3 - (a[0] + t3 * dx3), gz3 - (a[1] + t3 * dz3)) <= half
+    paths[z0_:z1_, x0_:x1_] |= near3.astype(np.uint8)
+    clean_paths[z0_:z1_, x0_:x1_] |= near3
+
+
+# houses with no path to their door (2026-11-21 play test: "I don't want paths leading to certain houses"): the plan's
+# "no_door_path_houses" spots, each the house nearest it (within 4 m)
+no_path = set()
+for q_ in plan.get("no_door_path_houses", []):
+    near_ = min(range(len(plan["houses"])), key=lambda i: math.dist((plan["houses"][i]["x"], plan["houses"][i]["z"]), q_))
+    if math.dist((plan["houses"][near_]["x"], plan["houses"][near_]["z"]), q_) <= 4.0:
+        no_path.add(near_)
+for hi_, h in enumerate(plan["houses"]):
+    if len(h["design"]) > 1 or tree is None or hi_ in no_path:
         continue
     d = TOWN["designs"][h["design"]]; kk = h.get("scale") or d["scale"]
     door = turn([[d["door"][0] * kk, d["door"][1] * kk]], h["yaw"])[0]
     door = [h["x"] + door[0], h["z"] + door[1]]
     dist, at = tree.query(door)
-    if 0.5 < dist <= 9.0:
-        cv2.line(paths, tuple(px([door])[0]), tuple(px([[float(tx[at] + X0), float(ty[at] + Z0)]])[0]), 1, 2, cv2.LINE_AA, 3)
+    # (out to 16 m: a D's door stands 4.5 m back behind its wing, and its path was left out, all grass; 2026-11-21)
+    if 0.5 < dist <= 16.0:
+        end = straight_out(h, door, 16.0) or [float(tx[at] + X0), float(ty[at] + Z0)]
+        if math.dist(door, end) <= 3.0:
+            cv2.line(paths, tuple(px([door])[0]), tuple(px([end])[0]), 1, 2, cv2.LINE_AA, 3)
+        else:
+            # a long one is laid by distance from its line, every cell within 1 m (2026-11-21 play test: the D's path,
+            # 7 m from its set-back door, a 2-cell line, blended away into the lawn: "a small, clean path to the door")
+            clean_strip(door, end)
         doorways += 1
 # and from each landmark's door that stands by a street (their doors are in the game's scenery list as it shipped;
 # each goes with its building to the plan's spot)
 import subprocess
 shipped = {e["id"]: e for e in json.loads(subprocess.run(["git", "-C", ROOT, "show", "6b17658:world/props/ponyville/rnl_scenery.json"],
                                                           capture_output=True, text=True, encoding="utf-8", check=True).stdout)["entries"]}
+CLEAN_DOOR = {"burger_joint_01": 1.3}          # landmark: half the width of its clean door path
 for l in plan["landmarks"]:
     e = shipped.get(l["id"])
     if tree is None or not e or not isinstance(e.get("door"), dict) or "point" not in e["door"] or l["id"] in plan.get("no_door_path", []):
@@ -153,8 +204,20 @@ for l in plan["landmarks"]:
     dist, at = tree.query(door)
     if 0.5 < dist <= 12.0:
         inner = [l["x"] + q[0] * 0.8, l["z"] + q[1] * 0.8]          # from the doorstep itself, not only the point before it
-        cv2.line(paths, tuple(px([inner])[0]), tuple(px([door])[0]), 1, 2, cv2.LINE_AA, 3)
-        cv2.line(paths, tuple(px([door])[0]), tuple(px([[float(tx[at] + X0), float(ty[at] + Z0)]])[0]), 1, 2, cv2.LINE_AA, 3)
+        if l["id"] in CLEAN_DOOR:
+            # straight out of its door to the street, as wide as its doorway, clean (2026-11-21 play test: "improve the
+            # road leading into Hay Burger": two thin lines to the nearest bit of street, blended into patches)
+            n_ = math.hypot(q[0], q[1]) or 1.0; fx_, fz_ = q[0] / n_, q[1] / n_
+            end = None
+            for k_ in range(1, 33):
+                x_, z_ = door[0] + fx_ * k_ * 0.5, door[1] + fz_ * k_ * 0.5
+                r_, c_ = int(round(z_)) - Z0, int(round(x_)) - X0
+                if 0 <= r_ < NZ and 0 <= c_ < NX and town[r_, c_]:
+                    end = [x_ + fx_ * 0.5, z_ + fz_ * 0.5]; break
+            clean_strip(inner, end or [float(tx[at] + X0), float(ty[at] + Z0)], CLEAN_DOOR[l["id"]])
+        else:
+            cv2.line(paths, tuple(px([inner])[0]), tuple(px([door])[0]), 1, 2, cv2.LINE_AA, 3)
+            cv2.line(paths, tuple(px([door])[0]), tuple(px([[float(tx[at] + X0), float(ty[at] + Z0)]])[0]), 1, 2, cv2.LINE_AA, 3)
         doorways += 1
 paths = paths.astype(bool)
 tex[paths] = SAGE; mix[paths] = 0.0
@@ -235,6 +298,7 @@ overlay[edge] = other[edge]
 blend[edge] = fade[edge]
 # where there is no neighbour, the overlay is the drift texture at its mix
 blend = np.clip(blend, 0.0, 1.0)
+blend[clean_paths & (base == SAGE)] = 0.0          # long door paths: plain sage (the lawn beside fades into them)
 control = ((base.astype(np.uint32) & 31) << 27) | ((overlay.astype(np.uint32) & 31) << 22) | ((np.round(blend * 255).astype(np.uint32) & 255) << 14)
 control.astype("<u4").tofile(os.path.join(OUT, "control.u32"))
 
@@ -251,7 +315,14 @@ for lz in range(math.floor(Z0 / REGION), math.floor((Z0 + NZ - 1) / REGION) + 1)
         key = f"{lx}_{lz}"
         old = index["tiles"].get(key)
         ctl = np.zeros((REGION, REGION), "<u4"); cov = np.zeros((REGION, REGION), np.uint8)
-        if old and TAG not in old:
+        if DENSITY:
+            # beside the full town's paint, from it: only the plan's box changes
+            if not old or TAG not in old:
+                continue
+            folder = os.path.join(SURF, old)
+            ctl = np.fromfile(os.path.join(folder, "control.f32"), "<u4").reshape(REGION, REGION).copy()
+            cov = np.where(cv2.imread(os.path.join(folder, "coverage.png"), cv2.IMREAD_GRAYSCALE) > 0, 255, 0).astype(np.uint8)
+        elif old and TAG not in old:
             folder = os.path.join(SURF, old)
             ctl = np.fromfile(os.path.join(folder, "control.f32"), "<u4").reshape(REGION, REGION).copy()
             cov = np.where(cv2.imread(os.path.join(folder, "coverage.png"), cv2.IMREAD_GRAYSCALE) > 0, 255, 0).astype(np.uint8)
@@ -264,7 +335,7 @@ for lz in range(math.floor(Z0 / REGION), math.floor((Z0 + NZ - 1) / REGION) + 1)
             continue
         ctl[az0 - rz0:az1 - rz0, ax0 - rx0:ax1 - rx0] = control[az0 - Z0:az1 - Z0, ax0 - X0:ax1 - X0]
         cov[az0 - rz0:az1 - rz0, ax0 - rx0:ax1 - rx0] = 255
-        rel = f"surface/{key}/{TAG}"
+        rel = f"surface/{key}/{TAG}" + (f"_{DENSITY}" if DENSITY else "")
         folder = os.path.join(SURF, rel)
         os.makedirs(folder, exist_ok=True)
         ctl.tofile(os.path.join(folder, "control.f32"))
@@ -273,11 +344,14 @@ for lz in range(math.floor(Z0 / REGION), math.floor((Z0 + NZ - 1) / REGION) + 1)
         for name, shift, mask in (("base", 27, 31), ("overlay", 22, 31), ("blend", 14, 255)):
             cv2.imwrite(os.path.join(folder, name + ".png"), ((ctl >> shift) & mask).astype(np.uint8))
         json.dump({"bounds": [0, 0, REGION, REGION]}, open(os.path.join(folder, "meta.json"), "w"), indent=2)
-        index["tiles"][key] = rel
-        if side_index is not None:
-            side_index["tiles"][key] = rel
+        if not DENSITY:
+            index["tiles"][key] = rel
+            if side_index is not None:
+                side_index["tiles"][key] = rel
         written.append((key, old))
-if bundle:
+if DENSITY:
+    pass
+elif bundle:
     json.dump(bundle, open(bundle_path, "w", encoding="utf-8"), indent=2)
     if side_index is not None:
         json.dump(side_index, open(index_path, "w"), indent=2)

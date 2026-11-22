@@ -7,6 +7,7 @@ extends RefCounted
 ## - Carrot farm: Carrot Top's crop rows by her farmhouse, east of the town (kit group "carrot-farm" east of
 ##   FARM_WEST; the few rows at Sweet Apple Acres stay). Off, she does not go to tend them either (tend_fields.gd).
 ## Both apply at once: kit_dressing.gd listens in the group GROUP.
+## (2026-11-19: the meadow is gone from the town and neither is in Settings any more; the farm always shows.)
 
 const CONFIG := "user://town_extras.cfg"
 const GROUP := "town_extras"
@@ -45,7 +46,7 @@ static func meadow_on() -> bool:
 
 
 static func carrot_farm_on() -> bool:
-	return choice("carrot_farm") != "off"
+	return true      # (no longer a setting: a choice saved earlier is not left hiding the farm)
 
 
 ## A placement row of Carrot Top's farm.

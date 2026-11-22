@@ -41,6 +41,11 @@ const HOLD_RATE := 1.8
 const ABORT_RATE := 3.0
 const WALK_SPEED := 0.22
 const STEP_LIMIT := 8.0
+## The last step to the rim and the turn away after, at most (2026-11-21: trimmed, the pauses showed).
+const APPROACH_LIMIT := 2.5
+const AWAY_LIMIT := 1.2
+var _stalled := 0.0
+var _sliding := false
 const EYES := "fountain_drink"
 
 ## Her body (pony_locomotion.gd; untyped: its motion commands are script methods).
@@ -140,8 +145,8 @@ func _physics_process(delta: float) -> void:
 			actor.face_direction(toward)
 			var forward: Vector3 = -actor.global_basis.z
 			forward.y = 0.0
-			_aligned_seconds = _aligned_seconds + delta if forward.normalized().dot(toward) > 0.998 and float(actor.get("actual_speed")) < 0.02 else 0.0
-			if _aligned_seconds > 0.4 or stage_seconds > 6.0:
+			_aligned_seconds = _aligned_seconds + delta if forward.normalized().dot(toward) > 0.996 and float(actor.get("actual_speed")) < 0.04 else 0.0
+			if _aligned_seconds > 0.15 or stage_seconds > 3.0:
 				actor.stop()
 				var affection: Node = actor.get_node_or_null("Affection")
 				pose.bind_mouth = affection.mouth_point() if affection != null and affection.has_method("mouth_point") else Vector3.INF
@@ -161,14 +166,27 @@ func _physics_process(delta: float) -> void:
 			_go("approach")
 		"approach":
 			var left := _remaining()
-			if absf(left) < 0.02 * s or stage_seconds > STEP_LIMIT:
+			# (2026-11-21 play test: "they walk over real close and then pause for like 3-5 seconds before hopping up":
+			# the last step chased 2 cm against the rim it leans on and ran out its 8 s; it ends once she is within
+			# 6 cm, has stopped closing in, or after APPROACH_LIMIT)
+			if stage_seconds <= delta: _pass_rim(true)
+			_stalled = _stalled + delta if stage_seconds > 0.8 and float(actor.get("actual_speed")) < 0.02 else 0.0
+			if absf(left) < 0.03 * s or stage_seconds > APPROACH_LIMIT:
 				actor.stop(); _steered = false
 				_go("settle")
+			elif _stalled > 0.2 or _sliding:
+				# she walks the last of it slowly against the rim (her steering eases off by walls): she is slid in at
+				# a walking pace instead, straight toward the water, her legs stepping as she goes
+				_sliding = true
+				var b: Dictionary = pose.basin()
+				var move := minf(absf(left), clampf(WALK_SPEED * 1.4 * s, 0.15, 0.45) * delta) * signf(left)
+				actor.global_position += -Vector3(b.out) * move
+				_step(left, s)
 			else:
 				_step(left, s)
 		"settle":
 			actor.stop()
-			if stage_seconds > 0.5 and float(actor.get("actual_speed")) < 0.02:
+			if stage_seconds > 0.15 and float(actor.get("actual_speed")) < 0.05:
 				pose.anchor_wanted = true
 				_go("anchor")
 		"anchor":
@@ -214,7 +232,7 @@ func _physics_process(delta: float) -> void:
 			actor.face_direction(_away)
 			var facing: Vector3 = -actor.global_basis.z
 			facing.y = 0.0
-			if facing.normalized().dot(_away) > 0.97 or stage_seconds > TURN_LIMIT: _go("off")
+			if facing.normalized().dot(_away) > 0.94 or stage_seconds > AWAY_LIMIT: _go("off")
 		"off":
 			# walks on along the basin and out onto the walkable ring she came from
 			var left := _home_r - POSE._r(actor.global_position, (pose.basin() as Dictionary).centre)
@@ -285,7 +303,7 @@ func _remaining() -> float:
 
 
 func _step(left: float, s: float) -> void:
-	var speed := clampf(WALK_SPEED * s, 0.1, 0.4)
+	var speed := clampf(WALK_SPEED * 1.4 * s, 0.15, 0.45)
 	if left > 0.0:
 		var b: Dictionary = pose.basin()
 		actor.set_desired_velocity(-Vector3(b.out) * speed)
@@ -341,7 +359,25 @@ func _finish(result: String, why: String) -> void:
 	if _aborting: queue_free()
 
 
+## Her body and the fountain's round wall pass through each other while she drinks (2026-11-21: the drink's stand
+## spot lies inside the wall's round collision, where the pose has her chest against the rim; walking into the wall
+## she crept the last 0.4 m in 8 s). Given back when the drink ends, however it ends.
+var _passing: Array = []
+func _pass_rim(on: bool) -> void:
+	if on:
+		var fountain: Node = water.get_parent() if is_instance_valid(water) else null
+		if fountain == null or not actor is PhysicsBody3D: return
+		for body: Node in fountain.find_children("*", "StaticBody3D", true, false):
+			(actor as PhysicsBody3D).add_collision_exception_with(body); _passing.append(weakref(body))
+	else:
+		for ref: WeakRef in _passing:
+			var body: Object = ref.get_ref()
+			if body != null and is_instance_valid(actor) and actor is PhysicsBody3D: (actor as PhysicsBody3D).remove_collision_exception_with(body as Node)
+		_passing.clear()
+
+
 func _cleanup() -> void:
+	_pass_rim(false)
 	if is_instance_valid(actor):
 		if _steered: actor.stop()
 		_set_eyes(false)

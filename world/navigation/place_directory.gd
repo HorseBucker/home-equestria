@@ -4,6 +4,37 @@ extends RefCounted
 ## Ids are stable strings the LLM can repeat; `resolve()` turns one into a point.
 const HOUSE_KIND := "house"
 const TOWN_BUILDINGS := {"town_hall": "Ponyville Town Hall", "sugarcube_corner": "Sugarcube Corner"}
+## A bridge as a place to go is the bank beside its end, not the middle of its deck (Ponyville overhaul, 2026-11-22:
+## "VERY commonly do I see a pony who looks like she's on her way somewhere, just to stop once she just about reaches
+## the half way point of the bridge and then do nothing for a long time": outings, views, sunny and riverside spots
+## sent ponies to a bridge's middle to stand there for half an hour). Beside its first end, 2 m on past it and 2.5 m
+## to the side, on the ground.
+static func beside_bridge(bridge: Node3D) -> Vector3:
+	var axis := bridge.global_basis.x; axis.y = 0.0; axis = axis.normalized()
+	var side := bridge.global_basis.z; side.y = 0.0; side = side.normalized()
+	var half := 0.0
+	for mesh: Node in bridge.find_children("*", "MeshInstance3D", true, false):
+		var box: AABB = (mesh as MeshInstance3D).global_transform * (mesh as MeshInstance3D).get_aabb()
+		for i in 8:
+			var corner := box.get_endpoint(i) - bridge.global_position
+			half = maxf(half, absf(corner.dot(axis)))
+	if half <= 0.0: return bridge.global_position
+	var at := bridge.global_position + axis * (half + 2.0) + side * 2.5
+	if is_instance_valid(WorldTerrain.instance):
+		var h: float = WorldTerrain.instance.height_at(at)
+		if is_finite(h): at.y = h
+	return at
+
+## The remade town's names for its bridges where the old town's no longer fit (the "Market road bridge" is nowhere
+## near the market now: asked to walk to the market, Golden Harvest led Anon onto it).
+const BRIDGE_NAMES := {"bridge_01": "South twin bridge", "bridge_02": "North twin bridge", "bridge_04": "Town Hall bridge"}
+
+## Ponyville's named places a pony is always told of, however many houses stand nearer (prompt_lines keeps a place in
+## the list for each, within 500 m): Ponyville overhaul, 2026-11-22: the remade town's houses filled the nearest 20,
+## and Twilight and Trixie said there was no Hayburger.
+const NAMED_PLACES := ["burger_joint_01", "spa_01", "rarityboutique_01", "goldenoaklibrary_01", "schoolhouse_01", "trainstation_01",
+	"general_hospital_01", "fountain_01", "cutiemarkcrusaders_clubhouse_01", "appleacres_barned_01", "snazzys_fluttershy_cottage_01",
+	"airballoon_01"]
 ## The river bridges. Their scenery label is the shared word "bridge", which the build step
 ## leaves out of ai_observable, so they are listed here by node name (tools/rnl_scenery/plan.py).
 const BRIDGES := {"bridge_01": "South bridge", "bridge_02": "Market road bridge", "bridge_03": "East bridge", "bridge_04": "Cottage bridge"}
@@ -55,7 +86,11 @@ static func entries(tree: SceneTree) -> Array:
 		# A walk-in building (the Day Spa) names where to meet with a NavigationAnchor child.
 		var anchor := node.get_node_or_null("NavigationAnchor") as Node3D
 		var at: Vector3 = anchor.global_position if anchor != null and anchor.is_inside_tree() else (node as Node3D).global_position
-		out.append({"id": "landmark:" + id, "label": label, "kind": "landmark", "position": at, "node": node})
+		if id.begins_with("bridge_"):
+			at = beside_bridge(node as Node3D)
+			label = str(BRIDGE_NAMES.get(id, label))
+		out.append({"id": "landmark:" + id, "label": label, "kind": "landmark", "position": at, "node": node,
+			"town_destination": id in NAMED_PLACES})
 	# Generic repeated labels (benches, lamps, fair tents) are not destinations.
 	out = out.filter(func(e): return e.kind != "landmark" or int(seen.get(e.label, 0)) <= 2)
 	for town: Node in tree.get_nodes_in_group("town_roots"):
@@ -74,10 +109,10 @@ static func entries(tree: SceneTree) -> Array:
 			if market != null and not market.is_queued_for_deletion():
 				# Meet in the customer aisle, not inside a counter or tent.
 				out.append({"id":"landmark:ponyville_market", "label":"Ponyville Market", "kind":"landmark",
-					"position":market.to_global(Vector3(0, 0, -4)), "node":market, "open_ground":true})
+					"position":market.to_global(Vector3(0, 0, -4)), "node":market, "open_ground":true, "town_destination":true})
 			for key in BRIDGES:
 				var bridge := scenery.get_node_or_null("Bridges/" + key) as Node3D
-				if bridge != null: out.append({"id": "landmark:" + key, "label": BRIDGES[key], "kind": "landmark", "position": bridge.global_position, "node": bridge})
+				if bridge != null: out.append({"id": "landmark:" + key, "label": str(BRIDGE_NAMES.get(key, BRIDGES[key])), "kind": "landmark", "position": beside_bridge(bridge), "node": bridge})
 	# The hot-air balloon (world/vehicles/balloon/balloon.gd) while it rests on the ground: meet in
 	# front of its ramp. Aloft it is no destination (dev 2026-10-15: Dash proposed the balloon and
 	# had no place to walk to).
@@ -177,13 +212,22 @@ static func resolve(tree: SceneTree, id: String) -> Vector3:
 	return at
 
 ## Closest places first, plus every region; each line is "id = label (kind, ~N m)".
+## The way an offset points on the map, in words: "north" (-z), "south-east" ...
+static func compass(offset: Vector3) -> String:
+	var names := ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"]
+	return names[posmod(roundi(atan2(offset.x, -offset.z) / (PI / 4.0)), 8)]
+
+
 static func prompt_lines(tree: SceneTree, from: Vector3, local_limit := 30) -> Array:
 	var local: Array = []
 	var regions: Array = []
 	var home_lines: Array = []
 	for e: Dictionary in entries(tree):
 		var distance := Vector2(e.position.x - from.x, e.position.z - from.z).length()
-		var line := "%s = %s (%s, ~%d m)" % [e.id, e.label, e.kind, roundi(distance)]
+		# a named town place far off says which way it lies (2026-11-22: asked for the Hayburger, Trixie and Fluttershy
+		# both said it was "just past the fountain", which it is not: the list gave no direction)
+		var where := ", %s of you" % compass(e.position - from) if bool(e.get("town_destination", false)) and distance > 40.0 else ""
+		var line := "%s = %s%s (%s, ~%d m)" % [e.id, e.label, where, e.kind, roundi(distance)]
 		if e.kind.begins_with("region"): regions.append([distance, line])
 		else: local.append([distance, line, bool(e.get("town_destination", false)) and distance <= 500.0])
 		if bool(e.get("player_home", false)): home_lines.append(line)

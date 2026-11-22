@@ -132,7 +132,7 @@ func _fill_list(t: int, list: VBoxContainer) -> void:
 	for row in tab[1]:
 		_row(list, str(row[0]), str(row[1]))
 		# Ponyville's town density (town_density.gd keeps it, not Settings) after the plants row.
-		if str(row[1]) == "video/foliage_density": _town_density_rows(list); _town_extras_rows(list)
+		if str(row[1]) == "video/foliage_density": _town_density_rows(list)
 		# A sample caption under its background row, as that row and Subtitle size make it.
 		if str(row[1]) == "access/caption_opacity":
 			var sample := CAPTION.new()
@@ -312,7 +312,7 @@ func _town_density_rows(list: VBoxContainer) -> void:
 	list.add_child(card)
 	var stack := VBoxContainer.new(); stack.add_theme_constant_override("separation", 6); card.add_child(stack)
 	stack.add_child(STYLE.label("Town density", "", font_size))
-	var caption := STYLE.label("Ponyville's houses, for weaker PCs; applies the next time a world loads. Your home stays yours.", "Faint", font_size - 5)
+	var caption := STYLE.label("How many houses Ponyville has; applies the next time a world loads. Your home stays yours.", "Faint", font_size - 5)
 	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; stack.add_child(caption)
 	var pills := HFlowContainer.new(); pills.add_theme_constant_override("h_separation", 4); pills.add_theme_constant_override("v_separation", 4)
 	stack.add_child(pills)
@@ -334,36 +334,6 @@ func _town_density_rows(list: VBoxContainer) -> void:
 	reload.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	reload.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	reload.icon = _icon_texture("sparkle")
-
-
-## The flower meadow and Carrot Top's farm, each on or off (world/towns/ponyville/town_extras.gd); at once.
-func _town_extras_rows(list: VBoxContainer) -> void:
-	var extras := preload("res://world/towns/ponyville/town_extras.gd")
-	# (the flower meadow is gone from the town, 2026-11-19: only the farm's switch is left)
-	for spec: Array in [["carrot_farm", "Carrot farm", "Carrot Top's crop rows east of the town.", extras.FARM_CHOICES]]:
-		var card := PanelContainer.new(); card.add_theme_stylebox_override("panel", _row_idle)
-		card.mouse_filter = Control.MOUSE_FILTER_PASS
-		card.mouse_entered.connect(func() -> void: card.add_theme_stylebox_override("panel", _row_hover); _redraw())
-		card.mouse_exited.connect(func() -> void: card.add_theme_stylebox_override("panel", _row_idle); _redraw())
-		list.add_child(card)
-		var stack := VBoxContainer.new(); stack.add_theme_constant_override("separation", 6); card.add_child(stack)
-		stack.add_child(STYLE.label(str(spec[1]), "", font_size))
-		var caption := STYLE.label(str(spec[2]), "Faint", font_size - 5)
-		caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; stack.add_child(caption)
-		var pills := HFlowContainer.new(); pills.add_theme_constant_override("h_separation", 4); pills.add_theme_constant_override("v_separation", 4)
-		stack.add_child(pills)
-		var buttons: Array[Button] = []
-		var key := str(spec[0])
-		var show := func() -> void:
-			for button: Button in buttons: button.set_pressed_no_signal(str(button.get_meta("value")) == extras.choice(key))
-		for option: Array in spec[3]:
-			var pill := _button(pills, str(option[1]), func() -> void: extras.set_choice(key, str(option[0])); show.call())
-			pill.theme_type_variation = "Segment"; pill.toggle_mode = true
-			pill.custom_minimum_size = Vector2(0, font_size * 1.75)
-			pill.add_theme_font_size_override("font_size", font_size - 3)
-			pill.set_meta("value", option[0])
-			buttons.append(pill)
-		show.call()
 
 
 ## The [value, label] pairs a row chooses among (Window size: only the sizes this screen holds).

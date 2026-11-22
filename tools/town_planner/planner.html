@@ -70,7 +70,8 @@ kbd { background:#111; border:1px solid var(--line); border-radius:3px; padding:
 	<small>
 	Drag with the right or middle button (or hold <kbd>Space</kbd>) to pan; wheel zooms.<br>
 	Placing a house or landmark: press and drag toward where it should face. To turn one later, select it and drag its door dot (house) or arrow (landmark).<br>
-	<kbd>Q</kbd>/<kbd>E</kbd> turn a house 5 degrees (<kbd>Shift</kbd>: 45).<br>
+	<kbd>Q</kbd>/<kbd>E</kbd> turn a house, landmark or note 5 degrees (<kbd>Shift</kbd>: 45).<br>
+	A note can face a way too: press and drag when placing it, or select it and drag its arrow (or set Facing; empty = none).<br>
 	<kbd>Enter</kbd> or double-click finishes a road, river or lake; <kbd>Esc</kbd> cancels.<br>
 	<kbd>T</kbd> flips a selected house between real home and background.<br>
 	<kbd>Del</kbd> removes the selection. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes. <kbd>Ctrl</kbd>+<kbd>D</kbd> copies a house.
@@ -120,7 +121,7 @@ const TOOLS = [
 	["woods", "Trees", "Pick how thick the trees grow, click round the area, Enter to close it. Thicker areas go inside thinner ones."],
 	["flat", "Level ground", "Click round an area to be levelled (a square, a yard), Enter to close it. Leave the height empty to use the ground's own average."],
 	["landmark", "Move landmark", "Pick a building in Options, press where it goes and drag toward where its front should face."],
-	["note", "Note", "Click to leave a note for Claude at a spot."],
+	["note", "Note", "Click to leave a note for Claude at a spot. Press and drag toward where the thing should face to give it a facing (an arrow); a plain click has none."],
 	["edge", "Town edge", "Click round the whole area to be rebuilt, Enter to close it. The old town inside it is cleared and, unless you untick it, the ground inside is levelled; outside nothing changes."],
 ];
 const LAYERS = [["relief", "Ground relief", true], ["paths", "Current painted paths", true], ["water", "Current water", true],
@@ -236,8 +237,10 @@ function doorPoint(h) {
 }
 // Where to grab an item to turn it, and which way its front faces: a house's door, a point ahead of a
 // landmark's front (both face their local +z: world direction (sin yaw, cos yaw)).
+const noteArrow = () => Math.max(2.5, 28 * devicePixelRatio / view.scale);
 function facingHandle(kind, item) {
 	if (kind === "houses") return doorPoint(item);
+	if (kind === "notes") return item.yaw === undefined ? null : [item.x + Math.sin(item.yaw) * noteArrow(), item.z + Math.cos(item.yaw) * noteArrow()];
 	const shape = landmarkShape(item);
 	const reach = Math.max(...shape.map(p => Math.hypot(p[0] - item.x, p[1] - item.z))) + 2;
 	const front = item.yaw + frontOf(item.id);
@@ -478,6 +481,7 @@ function drawPlan() {
 		if (view.scale > 1.2) label(a.label || a.id, a.x, a.z - 8 / view.scale, "#ffe9a0");
 	});
 	plan.notes.forEach((n, i) => {
+		if (n.yaw !== undefined) arrow([n.x, n.z], facingHandle("notes", n), chosen("notes", i));
 		ctx.fillStyle = chosen("notes", i) ? "#fff" : "#ff7ab0"; ctx.beginPath(); ctx.arc(sx(n.x), sy(n.z), 5 * devicePixelRatio, 0, 7); ctx.fill();
 		label(n.text, n.x, n.z - 6 / view.scale, "#ffd0e2");
 	});
@@ -572,7 +576,7 @@ canvas.addEventListener("mousedown", e => {
 	if (e.altKey) { drag = {reference: true, x: at.x, z: at.z}; return; }
 	if (tool === "select") {
 		// Grabbing the selected house's door, or the selected landmark's arrow, turns it.
-		if (selection && (selection.kind === "houses" || selection.kind === "landmarks")) {
+		if (selection && (selection.kind === "houses" || selection.kind === "landmarks" || selection.kind === "notes")) {
 			const item = plan[selection.kind][selection.index];
 			const grip = item ? facingHandle(selection.kind, item) : null;
 			if (grip && Math.hypot(grip[0] - at.x, grip[1] - at.z) <= 9 / view.scale + 0.8) { remember(); drag = {turn: true}; return; }
@@ -605,8 +609,9 @@ canvas.addEventListener("mousedown", e => {
 		selection = {kind: "landmarks", index: existing >= 0 ? existing : plan.landmarks.length - 1}; drag = {turn: true, placing: true}; changed(); return;
 	}
 	if (tool === "note") {
-		const text = prompt("Note for this spot:");
-		if (text) { remember(); plan.notes.push({x: round(at.x), z: round(at.z), text}); changed(); }
+		// the note goes in now; dragging gives it a facing, and its text is asked for on letting go
+		remember(); plan.notes.push({x: round(at.x), z: round(at.z), text: ""});
+		selection = {kind: "notes", index: plan.notes.length - 1}; drag = {turn: true, placing: true, note: true}; draw();
 	}
 });
 window.addEventListener("mousemove", e => {
@@ -632,6 +637,11 @@ window.addEventListener("mousemove", e => {
 window.addEventListener("mouseup", () => {
 	if (drag && drag.move && selection) { const item = plan[selection.kind][selection.index]; if (item && item.x !== undefined) { item.x = round(item.x); item.z = round(item.z); } changed(); }
 	if (drag && drag.reference) changed();
+	if (drag && drag.turn && drag.note) {
+		const n = plan.notes[plan.notes.length - 1];
+		const text = n ? prompt("Note for this spot:" + (n.yaw !== undefined ? ` (facing ${Math.round(((n.yaw * 180 / Math.PI) + 360) % 360)} deg)` : "")) : null;
+		if (text) n.text = text; else { plan.notes.pop(); undo.pop(); selection = null; }
+	}
 	if (drag && drag.turn) { if (drag.placing && tool === "house") nextDesign(); changed(); }
 	drag = null;
 });
@@ -657,7 +667,7 @@ window.addEventListener("keydown", e => {
 	if (e.key === "q" || e.key === "Q" || e.key === "e" || e.key === "E") {
 		const sign = e.key.toLowerCase() === "q" ? 1 : -1;
 		if (tool === "house") options.yaw = wrap(options.yaw + sign * turn);
-		else if (selection && (selection.kind === "houses" || selection.kind === "landmarks")) { remember(); const item = plan[selection.kind][selection.index]; item.yaw = wrap(item.yaw + sign * turn); changed(); }
+		else if (selection && (selection.kind === "houses" || selection.kind === "landmarks" || selection.kind === "notes")) { remember(); const item = plan[selection.kind][selection.index]; item.yaw = wrap((item.yaw || 0) + sign * turn); changed(); }
 		draw();
 	}
 	if ((e.key === "t" || e.key === "T") && selection && selection.kind === "houses") { remember(); const item = plan.houses[selection.index]; item.filler = !item.filler; sized(item); changed(); }
@@ -732,7 +742,8 @@ function showSelected() {
 		html += field("Kind", `<select id="sFiller"><option value="1" ${item.filler ? "selected" : ""}>Background</option><option value="0" ${item.filler ? "" : "selected"}>Real home</option></select>`);
 		html += field("Who / note", `<input id="sName" type="text" value="${(item.name || "").replace(/"/g, "&quot;")}" style="width:150px">`);
 	}
-	if (item.yaw !== undefined) html += field("Facing (deg)", `<input id="sYaw" type="number" step="5" value="${Math.round(item.yaw * 180 / Math.PI)}">`);
+	if (selection.kind === "notes") html += field("Facing (deg)", `<input id="sNoteYaw" type="number" step="5" placeholder="none" value="${item.yaw === undefined ? "" : Math.round(item.yaw * 180 / Math.PI)}">`) + "<small>0 faces +Z (down the map), 90 faces +X (right). Empty: no facing.</small>";
+	else if (item.yaw !== undefined) html += field("Facing (deg)", `<input id="sYaw" type="number" step="5" value="${Math.round(item.yaw * 180 / Math.PI)}">`);
 	if (selection.kind === "fields") html += field("Crop", `<select id="sCrop">${Object.keys(CROPS).map(c => `<option ${c === item.crop ? "selected" : ""}>${c}</option>`).join("")}</select>`);
 	if (selection.kind === "woods") html += field("Trees", `<select id="sDensity">${Object.keys(WOODS).map(c => `<option ${c === item.density ? "selected" : ""}>${c}</option>`).join("")}</select>`);
 	if (selection.kind === "houses" && !item.filler && !(item.residents || []).length && item.design.length === 1) html += "<small>Vacant: a real home nopony lives in, for the player to move into.</small>";
@@ -745,12 +756,17 @@ function showSelected() {
 		html += "<small>Levelled: the ground inside is made flat (rivers, lakes and your Level ground areas are cut in after), blending into the hills outside over the last 20 m. Auto height is the average of the ground along the edge.</small>";
 	}
 	if (selection.kind === "notes") html += field("Text", `<input id="sText" type="text" value="${(item.text || "").replace(/"/g, "&quot;")}" style="width:150px">`);
+	if (selection.kind === "greens") {
+		html += field("Rise (m)", `<input id="sRise" type="number" min="0" max="4" step="0.1" value="${item.rise || 0}" style="width:70px">`);
+		html += "<small>A lawn with a rise swells to that height inside its own outline, easing to nothing at its edge, kept clear of houses, streets and water (elevation.py; 0 is flat). Run elevation.py on the plan to see the ground.</small>";
+	}
 	box.innerHTML = html;
 	const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.onchange = () => { remember(); fn(el); try { localStorage.setItem(KEY, JSON.stringify(plan)); } catch (e) {} draw(); }; };
 	bind("sDesign", el => { item.design = el.value; sized(item); }); bind("sFiller", el => { item.filler = el.value === "1"; sized(item); }); bind("sName", el => item.name = el.value);
-	bind("sYaw", el => item.yaw = wrap(+el.value * Math.PI / 180)); bind("sWidth", el => item.width = +el.value);
+	bind("sYaw", el => item.yaw = wrap(+el.value * Math.PI / 180));
+	bind("sNoteYaw", el => { if (el.value === "") delete item.yaw; else item.yaw = wrap(+el.value * Math.PI / 180); }); bind("sWidth", el => item.width = +el.value);
 	bind("sHeight", el => item.height = el.value === "" ? null : +el.value); bind("sText", el => item.text = el.value);
-	bind("sRoadType", el => item.type = el.value);
+	bind("sRoadType", el => item.type = el.value); bind("sRise", el => item.rise = Math.max(0, +el.value || 0));
 	bind("sCrop", el => item.crop = el.value); bind("sDensity", el => item.density = el.value);
 	bind("sFlatten", el => item.flatten = el.checked); bind("sEdgeHeight", el => item.height = el.value === "" ? null : +el.value);
 }

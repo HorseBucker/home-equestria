@@ -579,13 +579,13 @@
         "landmark:bridge_02",
         "landmark:bridge_03",
         "landmark:schoolhouse_theatre_01",
-        "landmark:windmill_01",
         "landmark:trainstation_01",
         "landmark:airballoon_01",
         "landmark:spa_01",
         "landmark:goldenoaklibrary_01",
         "landmark:town_hall",
-        "landmark:appleacres_barned_01"
+        "landmark:appleacres_barned_01",
+        "landmark:ponyville_market"
       ]
     },
     "food": {
@@ -659,7 +659,6 @@
     },
     "view": {
       "places": [
-        "landmark:windmill_01",
         "landmark:windmill_02",
         "landmark:bridge_02",
         "landmark:airballoon_01",

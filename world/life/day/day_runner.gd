@@ -200,6 +200,9 @@ func _info(id: String, actor: Node3D, day: int, mech: Variant = null) -> Diction
 	var traits := _traits(id, actor)
 	var info := {"spots": ACTION.SPOTS.available(population, id), "wings": traits.wings, "horn": traits.horn, "filly": bool(traits.get("filly", false)), "friends": friends, "others": others, "bed": bed, "wake": NIGHT_REST.bedtime(id, day - 1).y}
 	info.merge(mech if mech is Dictionary else _mechanics_info(day))
+	# the overhaul's street benches are seats, not kit spots: "sit on a bench" may still come up (bench_rest.gd town_bench)
+	if not (info.spots as Dictionary).has("bench") and preload("res://world/life/day/actions/bench_rest.gd").town_has_benches(get_tree()):
+		info.spots["bench"] = true
 	return info
 
 ## The mechanics answers a card rolls with: the saved card's (game_saves "day_plans" mech) when a
@@ -314,6 +317,10 @@ func _step(id: String, actor: Node3D, card: Dictionary, hours: float) -> void:
 	var group: Dictionary = actor.get_meta("social_group", {})
 	if group.get("members", []).size() > 1 and _sidetracked(id, card, step): return
 	if str(step.handler) != "joyride" and not bool(step.get("fixed", false)) and not _in_home_town(id, _step_point(id, step)):
+		card.index += 1
+		_publish(id, actor, card)
+		return
+	if _keeps_out_of_school(id, actor, card, step):
 		card.index += 1
 		_publish(id, actor, card)
 		return
@@ -498,6 +505,25 @@ func _step_point(id: String, step: Dictionary) -> Vector3:
 		"visit": return _pony_position(str(step.target))
 	return _place(id, str(step.target))
 
+## The schoolhouse's grounds in class (2026-11-21 play test, Ponyville overhaul: "Adult ponies shouldn't loiter at the
+## schoolhouse during class"; Sunshower Raindrops stood about in the schoolyard). On a school day from Cheerilee's
+## start to the end of school, only she and the foals may begin a step whose destination lies within SCHOOL_GROUNDS of
+## the schoolhouse: a visit to a friend who is in class there, a seat or picnic table in the yard, a walk to the
+## schoolhouse. Such a step is let go, as one whose moment has passed; the rest of her day goes on.
+const SCHOOL_GROUNDS := 20.0
+const SCHOOL_HOURS := [7.3, 15.0]
+func _keeps_out_of_school(id: String, actor: Node3D, card: Dictionary, step: Dictionary) -> bool:
+	if str(step.handler) == "school" or id == "cheerilee": return false
+	var hours := _card_hours()
+	if hours < float(SCHOOL_HOURS[0]) or hours > float(SCHOOL_HOURS[1]) or not PLANNER.school_day(int(card.day)): return false
+	if bool(_traits(id, actor).get("filly", false)): return false
+	var school_at: Vector3 = ACTION.PLACES.resolve(get_tree(), "landmark:schoolhouse_01")
+	if not school_at.is_finite(): return false
+	var to := _step_point(id, step)
+	if not to.is_finite() or Vector2(to.x - school_at.x, to.z - school_at.z).length() > SCHOOL_GROUNDS: return false
+	print("[day] %s stays out of the schoolyard in class (%s)" % [id, str(step.handler)])
+	return true
+
 ## A table target as a point, with or without its zone loaded (remembered from when it was).
 func _place(id: String, target: String) -> Vector3:
 	if target.begins_with("spot:"):
@@ -515,7 +541,8 @@ func _place(id: String, target: String) -> Vector3:
 	var at := ACTION.PLACES.resolve(get_tree(), target)
 	if at.is_finite():
 		ESSENCE.remember(population, target, at)
-		return at
+		# her own open spot round it, the one her body would walk to (place_spread.gd: not on a stall's awning)
+		return preload("res://world/life/day/place_spread.gd").point(get_tree(), id, target, at)
 	return ESSENCE.known(population, target)
 
 ## She streamed in mid-step: her body picks the step up for the time that is left.

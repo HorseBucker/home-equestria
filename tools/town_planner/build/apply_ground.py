@@ -23,17 +23,24 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TAG = "ponyville_overhaul_20261113"
 REGION = 1024
 SCULPT = os.path.join(ROOT, "world/terrain/sculpt")
+# --density <setting> (2026-11-19 play test: "more terrain differences based on the density setting"): that
+# density plan's ground (its own rises where houses are not built), written beside the full town's as
+# <region>/<TAG>_<setting>; the water, the index and the build's grids are left as the full town's.
+# (terrain_sculptor.gd loads it at that town density.) Run after the full town's ground.
+DENSITY = sys.argv[sys.argv.index("--density") + 1] if "--density" in sys.argv else ""
 WATER_DIR = os.path.join(ROOT, "world/water")
 OUT = os.path.join(HERE, "out")
 os.makedirs(OUT, exist_ok=True)
 
 # ---- the ground at 1 m ----
-subprocess.run([sys.executable, os.path.join(HERE, "..", "elevation.py"), PLAN, os.path.join(OUT, "plan_used.json"), "--export", OUT], check=True)
-meta = json.load(open(os.path.join(OUT, "grid.json")))
+EXPORT = os.path.join(OUT, "density_" + DENSITY) if DENSITY else OUT
+os.makedirs(EXPORT, exist_ok=True)
+subprocess.run([sys.executable, os.path.join(HERE, "..", "elevation.py"), PLAN, os.path.join(EXPORT, "plan_used.json"), "--export", EXPORT], check=True)
+meta = json.load(open(os.path.join(EXPORT, "grid.json")))
 NX, NZ = meta["columns"], meta["rows"]
 X0, Z0 = int(meta["origin"][0]), int(meta["origin"][1])
-ground = np.fromfile(os.path.join(OUT, "ground.f32"), "<f4").reshape(NZ, NX)
-water = np.fromfile(os.path.join(OUT, "water.u8"), np.uint8).reshape(NZ, NX).astype(bool)
+ground = np.fromfile(os.path.join(EXPORT, "ground.f32"), "<f4").reshape(NZ, NX)
+water = np.fromfile(os.path.join(EXPORT, "water.u8"), np.uint8).reshape(NZ, NX).astype(bool)
 WL = float(meta["water_level"])
 assert meta["step"] == 1.0 and np.isfinite(ground).all()
 
@@ -47,7 +54,13 @@ for lz in range(math.floor(Z0 / REGION), math.floor((Z0 + NZ - 1) / REGION) + 1)
         heights = np.zeros((REGION, REGION), "<f4")
         coverage = np.zeros((REGION, REGION), np.uint8)
         old = index["tiles"].get(key)
-        if old and not old.endswith(TAG):
+        if DENSITY:
+            if not old or not old.endswith(TAG):
+                continue
+            base = os.path.join(SCULPT, old)
+            heights = np.fromfile(os.path.join(base, "height.f32"), "<f4").reshape(REGION, REGION).copy()
+            coverage = np.where(cv2.imread(os.path.join(base, "coverage.png"), cv2.IMREAD_GRAYSCALE) > 0, 255, 0).astype(np.uint8)
+        elif old and not old.endswith(TAG):
             folder = os.path.join(SCULPT, old)
             heights = np.fromfile(os.path.join(folder, "height.f32"), "<f4").reshape(REGION, REGION).copy()
             coverage = cv2.imread(os.path.join(folder, "coverage.png"), cv2.IMREAD_GRAYSCALE)
@@ -62,7 +75,7 @@ for lz in range(math.floor(Z0 / REGION), math.floor((Z0 + NZ - 1) / REGION) + 1)
             continue
         heights[az0 - rz0:az1 - rz0, ax0 - rx0:ax1 - rx0] = ground[az0 - Z0:az1 - Z0, ax0 - X0:ax1 - X0]
         coverage[az0 - rz0:az1 - rz0, ax0 - rx0:ax1 - rx0] = 255
-        folder = os.path.join(SCULPT, key, TAG)
+        folder = os.path.join(SCULPT, key, TAG + (f"_{DENSITY}" if DENSITY else ""))
         os.makedirs(folder, exist_ok=True)
         heights.tofile(os.path.join(folder, "height.f32"))
         cv2.imwrite(os.path.join(folder, "coverage.png"), coverage)
@@ -70,8 +83,12 @@ for lz in range(math.floor(Z0 / REGION), math.floor((Z0 + NZ - 1) / REGION) + 1)
                    "repair": "Ponyville overhaul (tools/town_planner): the plan's ground over x %d..%d, z %d..%d; "
                              "the earlier overlay (%s) elsewhere in the region" % (X0, X0 + NX - 1, Z0, Z0 + NZ - 1, old or "none")},
                   open(os.path.join(folder, "meta.json"), "w"), indent="\t")
-        index["tiles"][key] = f"{key}/{TAG}"
+        if not DENSITY:
+            index["tiles"][key] = f"{key}/{TAG}"
         written.append((key, old, int((coverage > 0).sum())))
+if DENSITY:
+    print(f"{DENSITY}: its own ground beside the full town's in", ", ".join(k for k, _, _ in written))
+    sys.exit(0)
 json.dump(index, open(index_path, "w"), indent=2)
 
 # ---- water: one surface over the plan's rivers and lakes ----

@@ -75,12 +75,20 @@ FLOOR_CLEAR = 0.12            # a building's floor above the highest ground unde
 # Fourth round: the barn and the stage by Trixie's wagon stand down in the ground until their cobble foundations
 # (top 5 cm over the node) do not show; the barn's ramp toe is then under the grass, and house_interior.gd lifts
 # the spot a pony goes in from onto the ground.
-SEAT = {"goldenoaklibrary_01": -0.46, "henhouse_02": -0.22, "henhouse_01": -0.1, "appleacres_barned_01": -0.22, "schoolhouse_theatre_01": -0.07,
+SEAT = {"goldenoaklibrary_01": -0.62,  # (2026-11-21: -0.46 -> -0.62, its door ramp mostly underground)
+        "henhouse_02": -0.22, "henhouse_01": -0.1, "appleacres_barned_01": -0.22, "schoolhouse_theatre_01": -0.07,
         "rarityboutique_01": -0.07,                    # (fifth round: the boutique's foundation showed too)
         # (2026-11-18 play test: "lower the day spa, the school house, and the windmill next to the school house until
         # the cobblestone base isn't visible": the spa's cobble plate, the school's band under its walls and the
         # windmill's under its plinth, each 0.1-0.15 m, and the ground under them not quite level)
-        "spa_01": -0.18, "schoolhouse_01": -0.1, "windmill_02": -0.3}
+        "spa_01": -0.18, "schoolhouse_01": -0.1, "windmill_02": -0.3,
+        # (2026-11-21 play test: "lower the hospital, Carrot Top's farmhouse, and the windmill next to it just enough
+        # that the cobblestone underneath each is no longer visible": the hospital's stone base runs to a ledge 0.4 m
+        # up its node, the farmhouse's and the windmill's (the same model as windmill_02) about 0.3 m)
+        "general_hospital_01": -0.4, "sweetappleacres_carrot_farmhouse_01": -0.3, "windmill_01": -0.3}
+# pieces set level on the ground (their old tilt dropped), at this height from it (2026-11-21 play test: the small
+# hay pile by Carrot Top's farm stood tilted, 0.4 m up in the air)
+LEVEL = {"hay_pile_small_01": -0.03}
 # (round 8, 2026-11-18: the barn's cobble apron and door step still showed 0.1-0.15 m: -0.07 -> -0.22)
 # pieces that are not buildings and whose model stands over its own node: the Town Square fountain's base is
 # 0.18 m above it, and floated
@@ -242,9 +250,13 @@ def place(i, x, z, yaw, old=None):
         y = (max(under) if level is None else float(level)) + SEAT.get(i, FLOOR_CLEAR)
     elif e.get("fit") == "sky":
         y = g_new(x, z) + (node_y - g_old(ox, oz))
+    elif i in LEVEL:
+        y = g_new(x, z) + LEVEL[i]
     else:
         y = g_new(x, z) + (node_y - oy) - SINK.get(i, 0.0)   # the list's height is the ground it was set on
     moves[i] = {"action": "move", "x": round(x, 3), "z": round(z, 3), "y": round(y, 3), "yaw": round(yaw, 5), "list_y": round(y - (node_y - oy), 3)}
+    if i in LEVEL:
+        moves[i]["level"] = True
     if i == "appleacres_barned_01" and isinstance(e.get("door"), dict):
         # "the barn" as a place to meet is the farmyard before its door, not its middle (place_directory.gd reads a
         # NavigationAnchor child): 9 m out from the door
@@ -303,6 +315,25 @@ for i, e in E.items():
             place(i, x, z, yaw); report["with its landmark"] += 1
             solid.append(footprint_at(e, x, z, yaw)) if e.get("class") in ("building", "walk") else None
 
+
+# the fountain's three benches evenly round it (2026-11-21 play test: "I want those to be symmetrical around the
+# fountain"; one stood 14 degrees round and 1.5 m further out than the others): all at the same distance, a quarter
+# turn apart, the middle one where it is, backs to the fountain
+_fb = [i for i, e in E.items() if e["model"] == "props_mlpprops__lyrasbench" and e["group"] == "east/plaza" and moves.get(i, {}).get("action") == "move"]
+if len(_fb) == 3 and "fountain_01" in anchors_new:
+    _fx, _fz = anchors_new["fountain_01"][0], anchors_new["fountain_01"][1]
+    _ang = {i: math.atan2(moves[i]["x"] - _fx, moves[i]["z"] - _fz) for i in _fb}
+    _wrap = lambda a: math.atan2(math.sin(a), math.cos(a))
+    _mid = min(_fb, key=lambda i: sum(abs(abs(_wrap(_ang[j] - _ang[i])) - math.pi / 2) for j in _fb if j != i))
+    _r = sorted(math.dist((moves[i]["x"], moves[i]["z"]), (_fx, _fz)) for i in _fb)[1]
+    _targets = [_ang[_mid] + math.pi / 2, _ang[_mid] - math.pi / 2]
+    for i in _fb:
+        if i == _mid:
+            a = _ang[i]
+        else:
+            a = min(_targets, key=lambda t: abs(_wrap(t - _ang[i]))); _targets.remove(a)
+        place(i, _fx + _r * math.sin(a), _fz + _r * math.cos(a), a - math.pi / 2)
+    report["fountain benches evened"] = _fb
 
 # Trixie's trunk and cannon: beside the walk-in wagon the game builds at the plan's spot (trixie_wagon.gd, 1.65 times
 # the scenery wagon, its door and steps at -z), on its right, clear of its body and its steps

@@ -96,11 +96,16 @@ static func of(balloon: CharacterBody3D) -> Node:
 ## Why the balloon cannot be taken up now, or "" when it can: it must be resting on its pad's
 ## ground (not on a cloud, not where Anon left it far away), nopony flying it, and Anon not working
 ## its ropes or helm. Anon merely standing in the basket is welcome: he rides along.
+## Fetching it home from wherever Anon left it (world/towns/ponyville/balloon_fetch.gd, Ponyville overhaul 2026-11-19
+## play test: "I moved the hot air balloon to town hall, and slept 3 days and it's still there"): the pad need not be
+## near; she flies it straight home (fly_balloon.gd cuts the cruise short).
+var fetching := false
+
 func refusal() -> String:
 	if not is_instance_valid(ship) or not ship.is_inside_tree(): return "No balloon"
 	if active(): return "Somepony is already flying it"
 	if not bool(ship.landed) or ship.velocity.length() > 0.2: return "The balloon is not resting on the ground"
-	if Vector2(ship.global_position.x - ship.home.origin.x, ship.global_position.z - ship.home.origin.z).length() > 60.0: return "The balloon is not at its pad"
+	if not fetching and Vector2(ship.global_position.x - ship.home.origin.x, ship.global_position.z - ship.home.origin.z).length() > 60.0: return "The balloon is not at its pad"
 	if ship.lift > 0.02 or ship.vent > 0.02 or ship.steering != Vector2.ZERO: return "Anon is flying the balloon"
 	var hands: Node = ship.get("hands")
 	if is_instance_valid(hands) and not (hands.get("held") as Dictionary).is_empty(): return "Anon is at the balloon's controls"

@@ -49,7 +49,7 @@ const TUTORIAL_PATIENCE := 90.0
 const LIBRARY := "house:golden_oak_library"
 const RESCUE := "arrival_rescue"
 const SHELTER := "arrival_shelter"
-const GOLDEN_OAK := Vector3(-8.08, -10.597, -257.208)
+const GOLDEN_OAK := Vector3(-8.08, -10.757, -257.208)
 const STARTING_BITS := 50
 const BASKET := ["food:red-apple", "food:red-apple", "food:red-apple", "food:red-apple", "food:carrot",
 	"food:carrot", "food:carrot", "food:carrot", "food:bread-loaf", "food:hayburger", "food:hayburger"]

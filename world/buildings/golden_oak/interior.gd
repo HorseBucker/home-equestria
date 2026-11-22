@@ -125,7 +125,11 @@ func _build_reading_circle() -> void:
 	KIT.BOOKS.fill(rest, {"x": [-0.29, 0.29], "front": 0.1, "levels": [[0.0, 0.34]]}, rng, "golden_oak:reading_table", 1.8)
 
 func _build_bedrooms() -> void:
-	var twilight := _kit.bed(Vector3(1.55, loft_y, -3.0), 0.0, "TwilightBed", true)
+	# (Ponyville overhaul, 2026-11-22: 0.35 m nearer the wall, which leaves 0.25 m behind its head. At -3.0 its foot left
+	# a 1.2 m gap to the loft railing, and Twilight, turning there to get in, wedged between bed and railing)
+	# (2026-11-22, "flush against the wall it's against": turned to face the trunk's middle, its headboard square to the
+	# curved wall 0.15 m off it, its foot toward the loft's middle)
+	var twilight := _kit.bed(Vector3(1.60, loft_y, -3.46), -0.4335, "TwilightBed", true)
 	var guest := _kit.bed(Vector3(1.55, 0, -3.0), 0.0, "GuestBed", false)
 	for bed: Node3D in [twilight, guest]:
 		bed.set_meta("house", self)
@@ -134,7 +138,7 @@ func _build_bedrooms() -> void:
 	beds["twilight"] = twilight
 	beds["guest"] = guest
 	beds["spike"] = _spike_basket()
-	KIT.marker(self, "TwilightBedApproach", Vector3(1.55, loft_y, -1.35), "sleep")
+	KIT.marker(self, "TwilightBedApproach", Vector3(0.86, loft_y, -1.86), "sleep")   # (before her bed's foot, toward the middle)
 	KIT.marker(self, "GuestBedApproach", Vector3(1.55, 0, -1.35), "sleep")
 	add_child(_kit.prop("bedside-table", Vector3(3.0, loft_y, -2.85)))
 	add_child(_kit.prop("bedside-table", Vector3(3.0, 0, -2.85)))
@@ -150,7 +154,9 @@ func _build_bedrooms() -> void:
 ## Spike's basket bed beside Twilight's, between her bed and the stairs, as in the show.
 ## A soft cushion is the only collider: he hops in over the rim when he goes to bed.
 const SPIKE_BASKET := preload("res://world/buildings/golden_oak/spike_basket.glb")
-const SPIKE_BASKET_AT := Vector3(-0.35, 0.0, -3.3)
+## (2026-11-22: out toward the wall, from (-0.35, -3.3), clear of the way from the stairs to Twilight's bed; the
+## loft's bookcase at 195 degrees is beside it)
+const SPIKE_BASKET_AT := Vector3(0.0, 0.0, -4.15)
 func _spike_basket() -> Node3D:
 	var basket := Node3D.new()
 	basket.name = "SpikeBasket"

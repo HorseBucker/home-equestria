@@ -43,16 +43,68 @@ static func drink_now(tree: SceneTree, id: String) -> Dictionary:
 	if not is_instance_valid(executor): return {"status": "failed", "reason": "Not possible right now"}
 	var actor: Variant = executor.get("actor")
 	if not actor is Node3D or not near(tree, actor as Node3D): return {"status": "failed", "reason": "The fountain is not near you"}
-	if (actor as Node3D).get_node_or_null(NAME) != null: return {"status": "completed", "reason": "Already going for a drink"}
+	# (2026-11-21 play test: Derpy sipped five times over, a new drink each time the model chose [use: fountain] again,
+	# and said she never had a drop): a pony who drank in the last DRINK_AGAIN game hours is told so
+	var since := hours_since_drink(tree, actor as Node3D)
+	if since < DRINK_AGAIN:
+		return {"status": "failed", "reason": "You just had a drink at the fountain %d minutes ago; you are not thirsty" % int(since * 60.0)}
+	if (actor as Node3D).get_node_or_null(NAME) != null or (actor as Node3D).find_child("FountainDrink", true, false) != null:
+		return {"status": "completed", "reason": "Already going for a drink"}
 	if not (executor.get("movement") as Dictionary).is_empty() and executor.has_method("_end_move"):
 		executor.call("_end_move", "completed", "Off for a drink at the fountain")
 	var nav: Node = executor.get("navigator")
 	if is_instance_valid(nav) and str(nav.get("command_owner")) not in ["", REST_OWNER] and not str(nav.get("command_owner")).begins_with("day:"):
 		return {"status": "failed", "reason": "Busy; cannot go to the fountain right now"}
-	if is_instance_valid(nav) and str(nav.get("command_owner")).begins_with("day:"):
+	# Her day plan takes the drink as its next step and walks her there (2026-11-21 play test: Derpy said yes to a drink
+	# and never moved: borrowing her day step's navigator left her own day step steering her, standing where it was).
+	# The finished step goes into the story journal, so she knows she drank.
+	var runner: Node = tree.get_first_node_in_group("day_runner")
+	if is_instance_valid(nav) and str(nav.get("command_owner")) == REST_OWNER: nav.set("command_owner", "")
+	if runner != null and runner.has_method("inject_now") and bool(runner.call("inject_now", id, DRINK_STEP)):
+		print("[ai] %s goes for a drink at the fountain" % id)
+		return {"status": "completed", "reason": "Walking to the fountain for a drink"}
+	if is_instance_valid(nav) and (str(nav.get("command_owner")).begins_with("day:") or str(nav.get("command_owner")) == ""):
 		nav.set("command_owner", REST_OWNER)      # her own day step gives way, as to any model command
 	if not after_trip(executor, id, PLACES[0]): return {"status": "failed", "reason": "No free spot at the fountain"}
 	return {"status": "completed", "reason": "Walking to the fountain for a drink"}
+
+
+## The day step [use: fountain] puts first in her day (day_tables.json drink_fountain).
+## "ai": her model asked for it, so it starts while she is still talking with Anon (a day step waits for the end of a
+## chat otherwise: 2026-11-21 play test, Cherry Berry and Fluttershy never went, Twilight only once Anon walked off).
+const DRINK_STEP := {"action": "drink_fountain", "handler": "drink_at_fountain", "target": "fountain", "minutes": 4.0, "hours": 1.0,
+	"phrase": "have a drink at the {target}", "reason": "because Anon asked her along", "ai": true}
+## Not again within this many game hours of the last drink.
+const DRINK_AGAIN := 1.5
+const DRANK_META := "fountain_drank_at"
+
+
+## Game hours since she last finished a drink at the fountain (INF if never this session).
+static func hours_since_drink(tree: SceneTree, actor: Node3D) -> float:
+	var clock: Node = tree.root.get_node_or_null("TimeOfDay")
+	if clock == null or not actor.has_meta(DRANK_META): return INF
+	return float(clock.get("day")) * 24.0 + float(clock.get("hours")) - float(actor.get_meta(DRANK_META))
+
+
+## A drink finished (drink_at_fountain.gd): remembered on her for hours_since_drink, and told to her model as the
+## outcome of an action (pony_action_executor.gd context_lines: the last four outcomes are in every prompt she gets;
+## the story journal alone was not enough: a few lines of talk push a step out of what her prompt holds, and Twilight
+## said she had not had a drop just after drinking).
+static func mark_drank(tree: SceneTree, actor: Node3D, id := "") -> void:
+	var clock: Node = tree.root.get_node_or_null("TimeOfDay")
+	if clock != null and is_instance_valid(actor): actor.set_meta(DRANK_META, float(clock.get("day")) * 24.0 + float(clock.get("hours")))
+	tell(tree, id, "completed", "You drank from the fountain just now: a few cool sips. You are not thirsty any more")
+
+
+## An outcome told to her model as the result of her [use: fountain] (status "completed" or "failed").
+static func tell(tree: SceneTree, id: String, status: String, text: String) -> void:
+	if id.is_empty(): return
+	var director: Node = tree.get_first_node_in_group("conversation_director")
+	var actions: Variant = director.get("actions") if director != null else null
+	var executors: Variant = (actions as Object).get("executors") if actions is Object else null
+	var executor: Node = (executors as Dictionary).get(id) if executors is Dictionary else null
+	if is_instance_valid(executor) and executor.has_method("_report"):
+		executor.call("_report", {"id": "fountain-drink", "type": "use"}, status, text)
 
 
 ## Start a drink for the executor's pony after a trip to `place`; false when there is nothing to do.
@@ -115,6 +167,12 @@ func _end(finished: bool) -> void:
 		else: _action.call("stop", _ctx)
 	_action = null
 	# back to resting after the model's trip (only if nopony else has taken her navigator meanwhile)
+	if finished:
+		# (the day runner journals its own steps; this drink ran outside it: the same line, so she knows she drank)
+		var runner: Node = get_tree().get_first_node_in_group("day_runner") if is_inside_tree() else null
+		var context: Variant = runner.get_parent().get("world_context") if runner != null and runner.get_parent() != null else null
+		if context is Node and is_instance_valid(context) and (context as Node).has_method("record"):
+			context.record("day", "%s finished: have a drink at the fountain." % str(_ctx.id).replace("_", " ").capitalize(), [str(_ctx.id)], [str(_ctx.id)])
 	if finished and is_instance_valid(nav) and str(nav.get("command_owner")) == "":
 		nav.set("command_owner", REST_OWNER)
 		nav.set("wander_enabled", false)

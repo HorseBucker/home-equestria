@@ -25,8 +25,9 @@ in the world's `saves/archive` folder.
   orchard and farmyard, Fluttershy's cottage on its rise, Carrot Top's farm, windmills, the Cloudominium.
 - About 260 houses: real homes ponies live in (every pony that lives in Ponyville has one) and background houses that
   fill the streets. Popular ponies live in bigger houses. Background houses are drawn as single cheap meshes.
-- New ground: a flat village, gently rolling countryside, rivers, canals and lakes that hold water, bridges over them,
-  small grassy mounds in town and a big hill north-east of the town with a tree on top, a good spot for a picnic.
+- New ground: a flat village with grassy rises on its lawns, gently rolling countryside, rivers, canals and lakes that
+  hold water, bridges over them, and a big hill north-east of the town with a tree on top, a good spot for a picnic.
+- Street lamps light the streets, not the rooms behind the walls: houses stay dark inside at night.
 - Trees, gardens, flowerbeds, lamps, benches, picnic tables, wells, bunting round the Town Hall, the schoolhouse's
   picket fence, crop rows on the farms.
 - The old railway track that ran through the new houses is taken out (trains are switched off in this game version).
@@ -35,16 +36,17 @@ in the world's `saves/archive` folder.
   the Town Hall at night), sharp at 1440p and fitting any window; VR keeps 360-degree versions.
 
 ### Settings (Settings > Graphics)
-- **Town density**: Minimum (75 houses), Low (130), Medium (190), High (260). Lower settings turn houses into lawn for
-  weaker PCs; it applies the next time a world loads ("Reload world now" does it at once). Your own home is always
-  kept, whatever the setting.
-- **Carrot farm**: Carrot Top's crop rows on or off (off, she does not go to tend them either).
+- **Town density**: Minimum (75 houses), Low (130), Medium (190), High (260). Lower settings make a smaller, more open
+  village (lighter on a PC too, and some find it closer to the show), with their own grassy rises in the space that frees up and paths only to the doors still there; it
+  applies the next time a world loads ("Reload world now" does it at once). Your own home is always kept, whatever
+  the setting, and anything you set out in a house that a lower setting does not build waits in the Town Hall chest.
 
 ### Ponies
 - Every pony's home, routines and favourite places follow the new town; pathing to doors and over every bridge.
 - School: the foals go to school and Cheerilee teaches; with the AI on and Anon nearby, she gives a lesson she makes up.
 - The Cutie Mark Crusaders go crusading on some days, to a place that fits the day's idea, and talk their plan over.
-- Carrot Top tends her fields; Cherry Berry gives balloon rides.
+- Carrot Top tends her fields; Cherry Berry gives balloon rides, and fetches the balloon back to its pad when it has
+  been left somewhere else for a few hours.
 - Ponies drink from the Town Square fountain: small ponies hop up with their forehooves on the rim and sip, tall ones
   lean down on bent forelegs; quiet sip sounds. A pony who walks there with you, or decides to have a drink, goes and
   drinks.

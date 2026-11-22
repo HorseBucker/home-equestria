@@ -531,7 +531,9 @@
 				-125.17
 			],
 			"settings": [
-				"high"
+				"high",
+				"low",
+				"medium"
 			]
 		},
 		"plot_024": {
@@ -559,18 +561,18 @@
 			"design": "g",
 			"scene": "res://world/towns/ponyville/house_g.scn",
 			"transform": [
-				-6.906868,
+				-5.341801,
 				0.0,
-				8.40859,
+				9.48021,
 				0.0,
 				10.8816,
 				0.0,
-				-8.40859,
+				-9.48021,
 				0.0,
-				-6.906868,
-				90.72,
+				-5.341801,
+				90.0,
 				-12.0,
-				-148.74
+				-149.2
 			],
 			"settings": [
 				"high",
@@ -1209,7 +1211,7 @@
 				0.0,
 				-4e-05,
 				268.04,
-				-11.999916,
+				-11.997362,
 				-294.62
 			],
 			"settings": [
@@ -1731,18 +1733,18 @@
 			"design": "e",
 			"scene": "res://world/towns/ponyville/house_e.scn",
 			"transform": [
-				11.073996,
+				11.117983,
 				0.0,
-				0.988196,
+				0.019273,
 				0.0,
 				11.118,
 				0.0,
-				-0.988196,
+				-0.019273,
 				0.0,
-				11.073996,
-				88.07,
+				11.117983,
+				86.89,
 				-12.0,
-				-136.88
+				-139.44
 			],
 			"settings": [
 				"high"
@@ -2063,7 +2065,7 @@
 				0.0,
 				-5.046899,
 				270.6,
-				-11.996849,
+				-11.995828,
 				-317.3
 			],
 			"settings": [
@@ -2202,7 +2204,7 @@
 				"medium"
 			]
 		},
-		"plot_508": {
+		"plot_506": {
 			"design": "b",
 			"scene": "res://world/towns/ponyville/house_b.tscn",
 			"transform": [
@@ -2223,7 +2225,7 @@
 				"minimum"
 			]
 		},
-		"plot_509": {
+		"plot_507": {
 			"design": "c",
 			"scene": "res://world/towns/ponyville/house_c.tscn",
 			"transform": [
@@ -2244,7 +2246,7 @@
 				"minimum"
 			]
 		},
-		"plot_512": {
+		"plot_510": {
 			"design": "f",
 			"scene": "res://world/towns/ponyville/house_f.scn",
 			"transform": [
@@ -2267,7 +2269,7 @@
 				"medium"
 			]
 		},
-		"plot_513": {
+		"plot_511": {
 			"design": "h",
 			"scene": "res://world/towns/ponyville/house_h.scn",
 			"transform": [
@@ -2290,7 +2292,7 @@
 				"medium"
 			]
 		},
-		"plot_515": {
+		"plot_513": {
 			"design": "a",
 			"scene": "res://world/towns/ponyville/house_a.tscn",
 			"transform": [
@@ -2313,29 +2315,7 @@
 				"medium"
 			]
 		},
-		"plot_506": {
-			"design": "b",
-			"scene": "res://world/towns/ponyville/house_b.tscn",
-			"transform": [
-				-6.700969,
-				0,
-				6.371403,
-				0,
-				9.2465,
-				0,
-				-6.371403,
-				0,
-				-6.700969,
-				-26.78,
-				-12.0,
-				-117.23
-			],
-			"settings": [
-				"low",
-				"medium"
-			]
-		},
-		"plot_510": {
+		"plot_508": {
 			"design": "g",
 			"scene": "res://world/towns/ponyville/house_g.scn",
 			"transform": [
@@ -2357,7 +2337,7 @@
 				"medium"
 			]
 		},
-		"plot_511": {
+		"plot_509": {
 			"design": "c",
 			"scene": "res://world/towns/ponyville/house_c.tscn",
 			"transform": [
@@ -2422,27 +2402,6 @@
 			]
 		},
 		"plot_505": {
-			"design": "g",
-			"scene": "res://world/towns/ponyville/house_g.scn",
-			"transform": [
-				-2.397022,
-				0,
-				10.614307,
-				0,
-				10.8816,
-				0,
-				-10.614307,
-				0,
-				-2.397022,
-				-38.88,
-				-12.0,
-				-136.48
-			],
-			"settings": [
-				"medium"
-			]
-		},
-		"plot_507": {
 			"design": "a",
 			"scene": "res://world/towns/ponyville/house_a.tscn",
 			"transform": [
@@ -2463,7 +2422,7 @@
 				"medium"
 			]
 		},
-		"plot_514": {
+		"plot_512": {
 			"design": "g",
 			"scene": "res://world/towns/ponyville/house_g.scn",
 			"transform": [
@@ -2484,7 +2443,7 @@
 				"medium"
 			]
 		},
-		"plot_516": {
+		"plot_514": {
 			"design": "e",
 			"scene": "res://world/towns/ponyville/house_e.scn",
 			"transform": [

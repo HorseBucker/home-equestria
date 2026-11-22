@@ -38,7 +38,7 @@ World metres, x east, z south (north is -z), yaw in radians about the up axis.
 - `rail_network`: how the game's lines run once the plan's railway replaces the old Ponyville track
 - a house may carry `scale` (its size in model units) when it is smaller than its design's usual size
 - `rivers`: width and a line of points; `lakes`, `flats`: an outline (flats: optional height)
-- `bridges`: width and the two bank points; `notes`: text at a spot
+- `bridges`: width and the two bank points; `notes`: text at a spot, and optionally `yaw` (radians, the way the noted thing faces: 0 = +z, pi/2 = +x; the planner draws it as an arrow: press and drag when placing a note, drag its arrow, Q/E, or the Facing field). Notes the build reads: `bench` (a bench exactly there, facing its arrow; plan_props.py), `no bench` (no bench within 4 m)
 - `edges`: the outline of the area that is rebuilt; the old town inside it is cleared, outside it nothing changes;
   `flatten` (default true) levels the ground inside to `height` (null: the average along the edge),
   blending into the hills outside over the last 20 m
@@ -140,6 +140,12 @@ python tools/town_planner/detour_check.py tools/town_planner/ponyville_planV8.js
 - In the plan: a note with the text `banner` is a Town Hall street banner (it faces the hall); a railway line
   named `bunting` is a string of pennants, tied at each of its corners to the banner, the Town Hall or the house
   standing there. No build tool lays track or gravel along a line named `bunting`.
+- A green (lawn) with a `rise` (planner: select it, "Rise (m)") swells to that height inside its own outline, its
+  top rounded, kept clear of houses, streets and water (`elevation.py`; a green too narrow for the slope rises less,
+  and the run says which). A note `hill <height> <radius>` is a big smooth hill, `picnic tree` puts a tree there.
+- Town densities (`build/build_density.py`) each get their own ground (`apply_ground.py --density`: their own rises)
+  and paint (`apply_paint.py --density`: door paths only to their houses); the game picks them by the setting
+  (`terrain_sculptor.gd`, `biome_field.gd`).
 - A note `chess table [degrees]` is where the Board Games mod's public chess table stands (build_density.py writes
   it to `density/houses.json`; `world/towns/ponyville/plaza_table_spot.gd` moves the mod's table there as it is
   built, on the grass). Without degrees its two seats are set either side of the line from the fountain.

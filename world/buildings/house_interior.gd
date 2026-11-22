@@ -396,7 +396,8 @@ func slots() -> Array[Vector3]:
 		points.append(to_global(mid+offset))
 	return points
 func fits(profile:Resource) -> bool:
-	return door_width*global_basis.x.length()>profile.radius*2+.08 and .20*global_basis.y.length()>profile.clearance+.1
+	# her shoulders, not her navigation circle (2026-11-22: JRHNBR-size ponies were shut in A, B and C houses, most ponies in G ones)
+	return door_width*global_basis.x.length()>profile.radius*1.4+.06 and .20*global_basis.y.length()>profile.clearance+.1
 ## Two-room houses: where the rooms actually connect. Some designs have a wall between the
 ## main room and the wing with one opening in it; walking the straight line (or the old
 ## fixed corner) pinned ponies against that wall. Measured once with rays at pony height

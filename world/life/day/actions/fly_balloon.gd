@@ -38,6 +38,9 @@ var reason := ""   # why it failed, for tests/debug
 ## give rides when asked"): injected by request_ride at any daylight hour in fair weather; she waits
 ## at the helm for him (pony_pilot.gd ride) and the flight is his.
 var _ride := false
+## Fetching the balloon home from where Anon left it (step "fetch", balloon_fetch.gd): she walks to it, climbs in
+## and flies it straight back to its pad.
+var _fetch := false
 ## Ponies who fly the balloon and give rides.
 const RIDE_PILOTS := ["cherry_berry"]
 
@@ -55,8 +58,11 @@ func start(ctx: Dictionary) -> bool:
 	_ship = balloon(ctx.tree)
 	if _ship == null: reason = "No balloon"; return false
 	_ride = bool(ctx.step.get("ride", false))
+	_fetch = bool(ctx.step.get("fetch", false))
 	_pilot = PILOT.of(_ship)
+	_pilot.set("fetching", _fetch)
 	reason = _pilot.refusal()
+	if not reason.is_empty(): _pilot.set("fetching", false)
 	if not reason.is_empty(): return false
 	if not PILOT.fair_weather(ctx.tree): reason = "Not flying weather"; return false
 	# Home well before bed: the whole flight must fit before BED_MARGIN hours ahead of bedtime.
@@ -71,7 +77,8 @@ func start(ctx: Dictionary) -> bool:
 	_cruise = minf(_cruise, spare)
 	claim(ctx)
 	if str(ctx.nav.command_owner) != "day:" + str(ctx.id): reason = "Navigator refused"; return false
-	ctx.actor.set_meta("life_intent", "Heading to Ponyville's hot-air balloon to give Anon the ride he asked for: he climbs into the basket after you, and you fly him over Ponyville" if _ride
+	ctx.actor.set_meta("life_intent", "Going to fetch Ponyville's hot-air balloon from where Anon left it and fly it back to its pad (you look after the balloon)" if _fetch
+		else "Heading to Ponyville's hot-air balloon to give Anon the ride he asked for: he climbs into the basket after you, and you fly him over Ponyville" if _ride
 		else "Heading to Ponyville's hot-air balloon to take it up for a flight over the town (you look after the balloon)")
 	# First a look over it from its side, then round to the ramp.
 	_go(ctx, _walkable(ctx, _ship.to_global(Vector3(2.9, 0.0, 0.3))), "travel")
@@ -158,9 +165,10 @@ func _aboard(ctx: Dictionary) -> String:
 		return "failed"
 	var text: String = _pilot.status_text()
 	if not text.is_empty() and is_instance_valid(ctx.actor): ctx.actor.set_meta("life_intent", text)
-	# The cruise is over (its time used up, with margin for turns): home.
-	if _pilot.call("away") and _phase_seconds > _cruise + 240.0: _pilot.cut_short("the flight has run long")
+	# The cruise is over (its time used up, with margin for turns): home. A fetch goes home at once.
+	if _pilot.call("away") and (_fetch or _phase_seconds > _cruise + 240.0): _pilot.cut_short("bringing it back to its pad" if _fetch else "the flight has run long")
 	if _pilot.call("active"): return "running"
+	_pilot.set("fetching", false)
 	_remember(ctx)
 	return "made"
 

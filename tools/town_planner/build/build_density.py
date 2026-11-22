@@ -214,6 +214,8 @@ for setting in order:
         body = body[:last.end()] + "".join(new_ext) + body[last.end():]
     count = len(re.findall(r"^\[(?:ext|sub)_resource ", body, re.M))
     body = re.sub(r"load_steps=\d+", f"load_steps={count + 1}", body, count=1)
+    # its own trees (plan_density_trees.py: the full town's and more in its open lawns)
+    body = body.replace('path="res://world/props/ponyville/town_trees.scn"', f'path="res://world/props/ponyville/town_trees_{setting}.scn"')
     out_path = os.path.join(TOWN_DIR, f"town_{setting}.tscn")
     open(out_path, "w", encoding="utf-8", newline="").write((body.rstrip(nl) + nl + nl + "".join(nodes)).rstrip(nl) + nl)
 
@@ -264,3 +266,29 @@ json.dump({"note": "Every house that is a real home at any town density (build_d
            "Board Games mod's public table stands (plaza_table_spot.gd).",
            "houses": houses_out, "footprints": footprints, "chess_table": chess}, open(os.path.join(TOWN_DIR, "density/houses.json"), "w", encoding="utf-8"), indent="\t")
 print(f"houses.json: {len(houses_out)} houses real at some setting ({len(extra_real)} only below high); {len(extra_bg)} of the full town's homes are background below high")
+
+# each density's own ground (its own rises: apply_ground.py --density) and paint (door paths only to the houses it
+# builds: apply_paint.py --density)
+import subprocess
+for path in LOWER:
+    setting = json.load(open(path, encoding="utf-8")).get("density", {}).get("setting", "")
+    if not setting:
+        continue
+    run = subprocess.run([sys.executable, os.path.join(HERE, "apply_ground.py"), ROOT, path, "--density", setting], capture_output=True, text=True)
+    print(f"{setting:8s} ground:", (run.stdout.strip().splitlines() or [run.stderr[-300:]])[-1])
+    run = subprocess.run([sys.executable, os.path.join(HERE, "apply_paint.py"), ROOT, path, "--density", setting], capture_output=True, text=True)
+    print(f"{setting:8s} paint:", (run.stdout.strip().splitlines() or [run.stderr[-300:]])[-1])
+
+# each density's own trees (2026-11-21 play test: the low settings "flat and empty"): plan_density_trees.py picks the
+# spots on each density's ground (built above), apply_props.gd builds world/props/ponyville/town_trees_<setting>.scn
+by_setting = {json.load(open(p_, encoding="utf-8")).get("density", {}).get("setting", ""): p_ for p_ in LOWER}
+run = subprocess.run([sys.executable, os.path.join(HERE, "plan_density_trees.py"), ROOT, HIGH, by_setting["medium"], by_setting["low"], by_setting["minimum"]],
+                     capture_output=True, text=True)
+print(run.stdout.strip() or run.stderr[-600:])
+for setting in ("high", "medium", "low", "minimum"):
+    # (high: the full town's own town_trees.scn, rebuilt from build/out/props.json's trees and its added ones)
+    out_scn = "res://world/props/ponyville/town_trees.scn" if setting == "high" else f"res://world/props/ponyville/town_trees_{setting}.scn"
+    run = subprocess.run(["C:/Tools/Godot/godot.exe", "--headless", "--xr-mode", "off", "--path", ROOT, "--script", "res://tools/town_planner/build/apply_props.gd", "--",
+                          f"res://tools/town_planner/build/out/trees_{setting}.json", out_scn],
+                         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
+    print(f"{setting:8s}", next((l for l in run.stdout.splitlines() if l.startswith("TREES")), run.stdout[-300:] + run.stderr[-300:]))

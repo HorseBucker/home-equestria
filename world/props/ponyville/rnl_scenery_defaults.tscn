@@ -7,7 +7,7 @@
 script = ExtResource("2")
 
 [node name="goldenoaklibrary_01" parent="West/Library"]
-position = Vector3(-15.5, -12.46, -267)
+position = Vector3(-15.5, -12.62, -267)
 scale = Vector3(2, 2, 2)
 
 [node name="snazzys_fluttershy_cottage_01" parent="Everfree/Fluttershy"]

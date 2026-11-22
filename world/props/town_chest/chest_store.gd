@@ -114,6 +114,30 @@ static func _mod_room(game: Node) -> String:
 	return ""
 
 
+## Things set out in a Ponyville house the town no longer has (2026-11-19 play test: a television in a vacant house,
+## then the town density turned down so the house was gone, and the set was nowhere: the game keeps a placed thing
+## only inside its home, home_furnishing.gd): each goes into the chest (as a loan, like a mod's item), so it is
+## still his and can be taken out. A home is Ponyville's when its id is a house place id ("house:x:y:z", tenths of a
+## metre) inside the town's edge; a home elsewhere (a house streamed out in another place) is left alone.
+const TOWN_EDGE := Rect2(-300.0, -589.0, 800.0, 778.0)
+static func rescue_homeless(game: Node) -> int:
+	var store := briefcase(game)
+	if store == null or not bool(store.get("writable")) or not game.is_inside_tree(): return 0
+	var tree := game.get_tree()
+	var furnishing: Script = load("res://world/housing/home_furnishing.gd")
+	var moved := 0
+	for token: Variant in (store.get("loans") as Dictionary).keys():
+		var loan: Dictionary = (store.get("loans") as Dictionary).get(token, {})
+		var home := str(loan.get("furnishing_home", ""))
+		if home == "" or home == CHEST_HOME or not home.begins_with("house:"): continue
+		var parts := home.split(":")
+		if parts.size() < 4 or not TOWN_EDGE.has_point(Vector2(float(parts[1]) / 10.0, float(parts[3]) / 10.0)): continue
+		if furnishing.call("home", tree, home) != null: continue
+		if keep_loan(game, str(token)): moved += 1
+	if moved > 0: print("[chest] %d thing(s) set out in a house this town density does not have went into the chest" % moved)
+	return moved
+
+
 ## A mod's item kept in the chest back into the briefcase.
 static func take_mod(game: Node, token: String) -> String:
 	var store := briefcase(game)

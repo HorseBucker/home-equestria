@@ -10,6 +10,7 @@ extends Node3D
 
 const SFX := preload("res://world/audio/interaction_sounds.gd")
 const MENU := preload("res://world/props/town_chest/chest_menu.gd")
+const STORE := preload("res://world/props/town_chest/chest_store.gd")
 const DESK_REACH := 2.4
 const TOUCH_REACH := 0.06
 const WIDTH := 1.0
@@ -64,6 +65,21 @@ func _ready() -> void:
 	add_to_group("town_chests")   # (chest_store.gd: where a mod item kept in it is set out)
 	_touch.radius = TOUCH_REACH
 	_build()
+	_rescue_later()
+
+
+## Once the world is up and the briefcase can be written, things set out in houses this density does not have go
+## into the chest (chest_store.gd rescue_homeless).
+func _rescue_later() -> void:
+	for i in 180:
+		await get_tree().create_timer(1.0).timeout
+		if not is_inside_tree(): return
+		var ui := _ui()
+		var store: Variant = ui.get("inventory") if ui != null else null
+		if store is Object and bool((store as Object).get("writable")) and game.get("title_active") != true:
+			await get_tree().create_timer(3.0).timeout
+			STORE.rescue_homeless(game)
+			return
 
 
 # ---- the model ----

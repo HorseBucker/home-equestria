@@ -57,7 +57,7 @@ def note_mounds(notes):
         nums = [float(w) for w in words[1:] if w.replace(".", "", 1).isdigit()]
         if words[0] == "hill":
             h, r = (nums + [11.0, 85.0])[:2] if len(nums) < 2 else nums[:2]
-            out.append({"x": n["x"], "z": n["z"], "height": h, "radius": r, "top": HILL_TOP, "profile": "gentle", "name": "hill"})
+            out.append({"x": n["x"], "z": n["z"], "height": h, "radius": r, "top": 0.0, "profile": "smooth", "name": "hill"})
         else:
             h, r = (nums + [1.2, 9.0])[:2] if len(nums) < 2 else nums[:2]
             out.append({"x": n["x"], "z": n["z"], "height": h, "radius": r, "top": r * 0.25, "profile": "gentle", "town": True, "name": "mound"})
@@ -243,6 +243,11 @@ ground = floor_ + (ground - floor_) * smoothstep(0.0, float(T["valley"]), from_w
 def mound_shape(m):
     r = np.hypot(X - m["x"], Z - m["z"])
     top = m.get("top", 12.0)
+    if m.get("profile") == "smooth":
+        # (2026-11-19 play test: "the elevation should naturally level out as it gets to the top, rather than being
+        # like a set degree incline and then transitioning to a smaller incline") smoothstep over the whole radius:
+        # the slope grows from the foot, is steepest halfway, and eases away to a rounded top
+        return m["height"] * smoothstep(0.0, 1.0, 1.0 - r / m["radius"])
     if m.get("profile") == "gentle":
         # a steady slope with rounded shoulders: steepest about 1.25 x the average (smoothstep's is 1.5 x)
         u = np.clip((r - top) / max(1e-6, m["radius"] - top), 0.0, 1.0)
@@ -298,6 +303,61 @@ for _ in range(400):
     if np.abs(before - ground).max() < 0.01:
         break
 # the banks never drop below the water plus half a metre, then the water is cut in
+# ---- rises on the greens (2026-11-19 play test: small hills in and round the town, each its own shape, fitted
+# into the ground): a green (lawn) with "rise" (metres) swells to that height inside its own outline, highest
+# where it is furthest from its edge (and from anything it must keep clear of), easing to nothing at the edge with
+# no step, its top rounded. It keeps clear of houses, landmarks, streets, paths and water by CLEAR m; where the
+# green is too narrow for a slope no steeper than max_slope, it rises less (the build reports it).
+# (small rises may be steeper than the countryside: up to LAND_SLOPE_DEG, still an easy walk for a pony; they are
+# made after the slope limit below, so it does not shave them)
+LAND_CLEAR = 1.5
+LAND_SLOPE_DEG = 15.0
+LAND_SLOPE = math.tan(math.radians(LAND_SLOPE_DEG))
+landform_report = []
+greens_up = [g for g in plan.get("greens", []) if float(g.get("rise", 0) or 0) > 0]
+if greens_up:
+    keep = np.zeros((NZ, NX), np.uint8)
+    tj_ = open(HERE + "/data/town.js", encoding="utf-8").read()
+    designs_ = json.loads(tj_[tj_.index("{"):tj_.rindex("}") + 1])["designs"]
+    for h in plan.get("houses", []):
+        d = designs_[h["design"]]; sc = h.get("scale") or d["scale"]
+        reach = max(math.hypot(q[0] * sc, q[1] * sc) for q in d["footprint"])
+        cv2.circle(keep, tuple(np.round(to_px([[h["x"], h["z"]]])[0] * 8).astype(int)), int(round((reach + 2.5) / STEP * 8)), 1, -1, shift=3)
+    for l in plan.get("landmarks", []):
+        cv2.circle(keep, tuple(np.round(to_px([[l["x"], l["z"]]])[0] * 8).astype(int)), int(round(8.0 / STEP * 8)), 1, -1, shift=3)
+    for r in plan.get("roads", []) + plan.get("bridges", []):
+        pts = r.get("points") or []
+        if len(pts) >= 2:
+            cv2.polylines(keep, [np.round(to_px(pts) * 8).astype(np.int32)], False, 1, max(1, int(round((float(r.get("width", 4)) + 2 * LAND_CLEAR) / STEP))), shift=3)
+    blocked = keep.astype(bool) | ndimage.binary_dilation(water, iterations=max(1, int(round(4.0 / STEP))))
+    lift = np.zeros((NZ, NX), np.float32)
+    for gi, g in enumerate(plan.get("greens", [])):
+        want = float(g.get("rise", 0) or 0)
+        if want <= 0:
+            continue
+        inside = fill([g["points"]]) & ~blocked
+        if not inside.any():
+            landform_report.append((gi, want, 0.0)); continue
+        d = ndimage.distance_transform_edt(inside) * STEP
+        room = float(d.max())
+        # the widest rise its outline allows: smoothstep's steepest is 1.5 x its average
+        height = min(want, room * LAND_SLOPE / 1.5)
+        if height < 0.25:
+            landform_report.append((gi, want, 0.0)); continue
+        run = height * 1.5 / LAND_SLOPE
+        shape = height * smoothstep(0.0, 1.0, np.minimum(d / run, 1.0))
+        # a little life: a slow swell across it, so no two are alike and the top is not dead level
+        seed = int(g.get("seed", gi))
+        noise = np.random.default_rng(seed).normal(0, 1, (NZ // 8 + 2, NX // 8 + 2)).astype(np.float32)
+        noise = cv2.resize(cv2.GaussianBlur(noise, (0, 0), 2.0), (NX, NZ), interpolation=cv2.INTER_CUBIC)
+        shape *= np.clip(1.0 + 0.12 * noise, 0.8, 1.2)
+        lift = np.maximum(lift, shape)
+        landform_report.append((gi, want, round(height, 2)))
+    ground = ground + lift
+    short = [r for r in landform_report if r[2] < r[1] - 0.05]
+    print(f"greens risen: {sum(1 for r in landform_report if r[2] > 0)} of {len(landform_report)}" +
+          (f"; lower than asked (too narrow for a gentle slope): " + ", ".join(f"#{i} {w} -> {h} m" for i, w, h in short) if short else ""))
+    T["landform_report"] = [{"green": i, "asked": w, "made": h} for i, w, h in landform_report]
 ground = np.where(water, ground, np.maximum(ground, water_up + 0.5))
 T.setdefault("lake_depth", 6.0)         # metres at the deepest; lakes shelve down from 0.3 m at the shore
 lake_deep = np.minimum(float(T["lake_depth"]), 0.3 + ndimage.distance_transform_edt(lakes) * STEP * 0.25) * lakes

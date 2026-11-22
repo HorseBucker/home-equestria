@@ -73,6 +73,14 @@ for p in shore:
         best = (score, deck, out, float(ground[r, c]))
 dock_path = os.path.join(ROOT, "world/minigames/fishing/dock_spec.json")
 spec = json.load(open(dock_path, encoding="utf-8"))
+if plan.get("fishing_pier"):
+    # where the plan draws it (2026-11-21 play test: plan V21's "fishing_pier", [shore end, water end]): the deck's
+    # middle on the drawn line's middle, its land end toward the shore
+    shore_end, water_end = np.array(plan["fishing_pier"][0], float), np.array(plan["fishing_pier"][1], float)
+    out = shore_end - water_end; out /= np.linalg.norm(out)
+    deck = (shore_end + water_end) / 2
+    r, c = int(round(deck[1] + out[1] * 6)) - Z0, int(round(deck[0] + out[0] * 6)) - X0
+    best = (0.0, deck, out, float(ground[r, c]))
 if best:
     _, deck, out, land = best
     spec["origin"] = [round(float(deck[0]), 2), round(WL + 0.5, 2), round(float(deck[1]), 2)]

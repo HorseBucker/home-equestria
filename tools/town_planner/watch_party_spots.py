@@ -57,7 +57,7 @@ if "--mark" in sys.argv:
     off = market.get("offset", [0.27, 0.24])
     notes.append({"x": round(tent["x"] + off[0], 2), "z": round(tent["z"] + off[1], 2), "text": "tv stand %g" % market.get("facing", 351.0)})
     for name, id_ in FINDS.items():
-        row = spots.get("forest", {}).get(id_)
+        row = spots.get("overhaul", {}).get("forest", {}).get(id_)
         if row:
             notes.append({"x": row[0], "z": row[2], "text": "%s %g" % (name, row[3])})
     plan["notes"] = notes
@@ -81,13 +81,15 @@ for note in plan.get("notes", []):
         changed.append(f"stand: {market['offset']} from the tent, facing {market.get('facing', 351.0)}")
     else:
         id_ = FINDS[name]
-        old = spots.setdefault("forest", {}).get(id_)
+        # (the overhaul's own spots, used only when the overhaul is installed: Watch Party 1.2.4)
+        ov = spots.setdefault("overhaul", {})
+        old = ov.setdefault("forest", {}).get(id_)
         facing = degrees if degrees is not None else (old[3] if old else 0.0)
         if old and (abs(old[0] - note["x"]) > 0.5 or abs(old[2] - note["z"]) > 0.5):
-            retired = spots.setdefault("retired", {}).setdefault(id_, [])
+            retired = ov.setdefault("retired", {}).setdefault(id_, [])
             if [old[0], old[1], old[2]] not in retired:
                 retired.append([old[0], old[1], old[2]])
-        spots["forest"][id_] = [round(note["x"], 2), 0.0, round(note["z"], 2), facing]
+        ov["forest"][id_] = [round(note["x"], 2), 0.0, round(note["z"], 2), facing]
         changed.append(f"{name}: ({note['x']:.1f}, {note['z']:.1f}) facing {facing}")
 if not changed:
     raise SystemExit("no tv notes in the plan (tv stand, tv crt, tv flat, tv flat wall); nothing changed")

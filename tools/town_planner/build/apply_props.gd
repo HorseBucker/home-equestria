@@ -18,7 +18,11 @@ const KINDS := {"bench": "res://world/props/ponyville/bench.scn", "table": "res:
 
 
 func _init() -> void:
-	var props: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PROPS))
+	# trees only (build_density.py, 2026-11-21: each lower town density's own trees): -- <props json> <out scene>; the
+	# full town's town_trees.scn is the pattern, the json's "trees" the spots, nothing else is touched
+	var args := OS.get_cmdline_user_args()
+	var only_trees := args.size() >= 2
+	var props: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0] if only_trees else PROPS))
 	# ---- trees: each is a collider (tree_NNN) and two meshes beside it at its spot (near "_part0", far "_far") ----
 	var trees_root: Node3D = (load(TREES) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
 	var colliders: Array[Node3D] = []
@@ -56,9 +60,11 @@ func _init() -> void:
 		for m: Node in pattern[1]: m.free()
 	for m in meshes:
 		if is_instance_valid(m) and m.get_parent() == null: m.free()
-	var err := _save(trees_root, TREES)
+	var err := _save(trees_root, args[1] if only_trees else TREES)
 	print("TREES ", n, " from ", patterns.size(), " patterns, save ", err)
 	trees_root.free()
+	if only_trees:
+		quit(); return
 	# ---- street furniture ----
 	var outdoor: Node3D = (load(OUTDOOR) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
 	var script: Script = outdoor.get_script()

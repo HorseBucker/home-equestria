@@ -29,6 +29,7 @@ const ARRIVAL := 0.6
 const SIPS := 3
 const SIP_SECONDS := 2.2
 const SETTLE_SECONDS := 1.0
+var _counted := false
 var _fountain: Node3D
 var _index := -1
 var _spot: Dictionary = {}
@@ -142,9 +143,13 @@ func tick(ctx: Dictionary, delta: float) -> String:
 			_phase = "drink"; _phase_seconds = 0.0
 			ctx.actor.set_meta("life_intent", "Having a drink at the fountain")
 		"drink":
+			if is_instance_valid(_drinker) and not _counted and str(_drinker.get("stage")) in ["raise", "down", "away", "off"]:
+				_counted = true
+				(load("res://world/life/day/actions/fountain_visit.gd") as GDScript).call("mark_drank", ctx.tree, ctx.actor, str(ctx.id))
 			if is_instance_valid(_drinker):
 				if not str(_drinker.outcome).is_empty():
 					reason = str(_drinker.reason)
+					if str(_drinker.outcome) == "done" and not _counted: (load("res://world/life/day/actions/fountain_visit.gd") as GDScript).call("mark_drank", ctx.tree, ctx.actor, str(ctx.id))
 					return "done" if str(_drinker.outcome) == "done" else "failed"
 				if _phase_seconds > DRINK_LIMIT: reason = "The drink took too long"; return "failed"
 				return "running"
@@ -153,6 +158,7 @@ func tick(ctx: Dictionary, delta: float) -> String:
 				reason = "Drink ended"; return "failed"
 			_look_down(ctx)
 			if _phase_seconds < SETTLE_SECONDS * 2.0 + SIPS * SIP_SECONDS: return "running"
+			(load("res://world/life/day/actions/fountain_visit.gd") as GDScript).call("mark_drank", ctx.tree, ctx.actor, str(ctx.id))
 			return "done"
 	return "running"
 

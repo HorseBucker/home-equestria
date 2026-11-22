@@ -84,6 +84,9 @@ static func fill(root: Node3D) -> void:
 	var setting := chosen()
 	var path := scene_path(setting)
 	if path == HIGH_SCENE: setting = "high"
+	# for the terrain's pickers of the density's own ground and paint (terrain_sculptor.gd, biome_field.gd), which may run
+	# on loading threads and so read a plain value instead of loading this script
+	Engine.set_meta("ponyville_town_density", setting)
 	var packed: PackedScene = null
 	var status := ResourceLoader.load_threaded_get_status(path)
 	if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS or status == ResourceLoader.THREAD_LOAD_LOADED:
@@ -115,6 +118,29 @@ static func fill(root: Node3D) -> void:
 	# The storage chest in the Town Hall (world/props/town_chest/), where an old world's belongings wait too.
 	var chest: Script = load("res://world/props/town_chest/town_chest.gd") as Script
 	if chest != null and chest.can_instantiate(): chest.call("attach", root)
+	_drop_lone_flowerbeds(root)
+
+
+## A flowerbed stands by a house's door (plan_props.py, the full town's real homes); at a lower density the house may
+## be gone (2026-11-19 play test: "Houses that are removed on a lower density setting still have their potted flowers
+## displayed ... in front of an empty spot of land"). One with no house within LONE m (they all stand within 7 m of
+## theirs) goes.
+const LONE := 8.0
+static func _drop_lone_flowerbeds(root: Node3D) -> void:
+	var props := root.get_node_or_null("OutdoorProps")
+	if props == null: return
+	var houses: Array[Vector2] = []
+	for child: Node in root.get_children():
+		var n := str(child.name)
+		if child is Node3D and (n.begins_with("plot_") or n.begins_with("bg_") or n.begins_with("overhaul_") or child.has_meta("background_house")):
+			houses.append(Vector2((child as Node3D).position.x, (child as Node3D).position.z))
+	var dropped := 0
+	for bed: Node in props.get_children():
+		if not (bed is Node3D and str(bed.name).begins_with("flowerbed")): continue
+		var at := Vector2((bed as Node3D).position.x, (bed as Node3D).position.z)
+		if houses.any(func(h: Vector2) -> bool: return h.distance_to(at) < LONE): continue
+		props.remove_child(bed); bed.free(); dropped += 1
+	if dropped > 0: print("[town] %d flowerbeds of houses this density does not build taken away" % dropped)
 
 
 ## Settings > Graphics > Reload world now: saves this world and loads it again, as leaving for the title and coming

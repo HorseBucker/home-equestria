@@ -63,6 +63,8 @@ func _init() -> void:
 		if m.action == "bridge":
 			node.rotation = Vector3(0.0, float(m.yaw), float(m.roll))
 			node.scale = Vector3(float(m.scale[0]), float(m.scale[1]), float(m.scale[2]))
+		elif m.get("level", false):
+			node.rotation = Vector3(0.0, float(m.yaw), 0.0)
 		else:
 			node.rotation = Vector3(node.rotation.x, float(m.yaw), node.rotation.z)
 		if m.has("nav_anchor"):

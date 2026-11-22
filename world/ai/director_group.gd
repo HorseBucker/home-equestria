@@ -9,6 +9,8 @@ const FACE_TAGS := preload("res://world/ai/pony_dialogue_tags.gd")
 const VARIETY := preload("res://world/ai/dialogue_variety.gd")
 const INTENT := preload("res://world/ai/pony_intent_consistency.gd")
 const SENTENCES := preload("res://world/ai/speech_sentences.gd")
+const SCHEMA := preload("res://world/ai/pony_action_schema.gd")
+const PLACE_DIRECTORY := preload("res://world/navigation/place_directory.gd")
 const AMBIENT_BUDGET := preload("res://world/ai/ambient_budget.gd")
 const CHATTINESS := preload("res://world/ai/chattiness.gd")
 const CHATTER := preload("res://world/ai/chatter_topics.gd")
@@ -458,8 +460,130 @@ func _on_group_reply(text: String, error: String, turn: int) -> void:
 		var speakers := {}
 		for beat: Dictionary in decoded.beats: speakers[beat.speaker_id] = true
 		if host.group.members.size() > 1 and speakers.size() == 1 and host._repair_response(text, "Only one pony speaks. Write the whole conversation: the pony she addresses answers on the very next line, and each participant speaks at least once.", true): return
+	_travel_together(decoded.beats, contexts, turn)
 	host.group.beats = voiced_beats(SENTENCES.expand(decoded.beats))
 	_start_script()
+
+
+## Ponies who agree to go somewhere together go together (2026-11-22 play test: Aloe said "Come, let us walk on toward
+## the fountain" and went, while Flitter stood there; Fluttershy asked Big Mac to walk to Hayburger, he agreed and
+## followed her, and she never set off). A reply's moves are matched up before its lines play:
+## - a pony who sets off for a place while inviting the others (her own words: "let's", "come", "shall we" ... or the
+##   schema's invitation patterns) is followed by each other pony there with no move of her own who did not decline;
+## - a pony followed by another while she has no move of her own walks to the place she named in her lines.
+## The added moves are silent travel beats, validated and committed like any other (pony_action_coordinator.gd).
+const INVITING := "\\b(let'?s|let us|come( on| along| with)?|shall we|with me|together|join me|walk with|want to (go|walk|come)|would you (like|want) to)\\b"
+const DECLINING := "\\b(no thanks|not now|maybe later|another time|rather not|i can'?t|i cannot|i'?ll pass|go on without|you go ahead)\\b"
+
+## Ponies who walked somewhere together talk once they are there (2026-11-22 play test: Derpy and Aloe walked to the
+## spa together, "then they got there and just stood outside and said nothing"). _arrival_chat (from _tick_ambient):
+## the leader stopped near the place, her companion beside her: a short ambient exchange about being there.
+var _arrivals: Array = []      # {leader, follower, place, since}
+const ARRIVAL_WAIT := 420.0    # seconds a trip may take before the chat is forgotten
+const ARRIVAL_NEAR := 14.0     # metres from the place's anchor (place_spread.gd spots lie up to 12 m out)
+
+func _arrival_chat() -> bool:
+	if _arrivals.is_empty(): return false
+	var now: float = host._now()
+	_arrivals = _arrivals.filter(func(a: Dictionary) -> bool: return now - float(a.since) < ARRIVAL_WAIT)
+	for trip: Dictionary in _arrivals:
+		var leader: Variant = host.characters.get(str(trip.leader), {}).get("node")
+		var follower: Variant = host.characters.get(str(trip.follower), {}).get("node")
+		if not leader is CharacterBody3D or not follower is CharacterBody3D or not is_instance_valid(leader) or not is_instance_valid(follower): continue
+		var place := PLACE_DIRECTORY.resolve(host.get_tree(), str(trip.place))
+		if not place.is_finite(): continue
+		var there := Vector2((leader as Node3D).global_position.x - place.x, (leader as Node3D).global_position.z - place.z).length() < ARRIVAL_NEAR
+		var settled := (leader as CharacterBody3D).velocity.length() < 0.3 and (follower as Node3D).global_position.distance_to((leader as Node3D).global_position) < 4.5
+		if not there or not settled: continue
+		var label := str(PLACE_DIRECTORY.find(host.get_tree(), str(trip.place)).get("label", str(trip.place).trim_prefix("landmark:").replace("_", " ")))
+		var request := "%s and %s have just walked to %s together and arrived. They talk briefly about being there: what they came for, what they see or plan to do now, picking up from their walk over." % [
+			str(trip.leader).replace("_", " ").capitalize(), str(trip.follower).replace("_", " ").capitalize(), label]
+		# there: her following ends (a pony still following may not start a chat: pony_ambient_chatter.gd eligible)
+		var executors: Variant = (host.actions as Object).get("executors") if host.actions != null else null
+		var executor: Variant = (executors as Dictionary).get(str(trip.follower)) if executors is Dictionary else null
+		if is_instance_valid(executor) and not ((executor as Object).get("movement") as Dictionary).is_empty() and (executor as Object).has_method("_end_move"):
+			(executor as Object).call("_end_move", "completed", "Arrived at %s together with %s" % [label, str(trip.leader).replace("_", " ").capitalize()])
+		_arrivals.erase(trip)
+		if request_scene([str(trip.leader), str(trip.follower)], request):
+			print("[ai] %s and %s arrived at %s together: they talk" % [trip.leader, trip.follower, label])
+			return true
+		print("[ai] %s and %s arrived at %s together (no chat now: not in earshot or the town is busy talking)" % [trip.leader, trip.follower, label])
+		return false
+	return false
+
+
+func _travel_together(beats: Array, contexts: Dictionary, turn: int) -> void:
+	var ponies: Array = []
+	for id: String in host.group.members:
+		if id != "player" and contexts.has(id): ponies.append(id)
+	if ponies.size() < 2: return
+	var inviting := RegEx.create_from_string("(?i)" + INVITING)
+	var declining := RegEx.create_from_string("(?i)" + DECLINING)
+	var moves := {}
+	var words := {}
+	for beat: Dictionary in beats:
+		var who := str(beat.speaker_id)
+		words[who] = str(words.get(who, "")) + " " + str(beat.get("speech", ""))
+		for action: Dictionary in beat.get("actions", []):
+			if str(action.get("type", "")) in ["go_to", "lead", "follow", "fly_to", "go_home"]: moves[who] = action
+	var i := 0
+	while i < beats.size():
+		var beat: Dictionary = beats[i]
+		var who := str(beat.speaker_id)
+		# a follower whose leader is not going anywhere: the leader goes where she said
+		for action: Dictionary in beat.get("actions", []):
+			var leader := str(action.get("target_id", ""))
+			if str(action.get("type", "")) != "follow" or not leader in ponies or moves.has(leader): continue
+			var place := ""
+			for said: Dictionary in beats:
+				if str(said.speaker_id) != leader: continue
+				var spoken: Dictionary = SCHEMA._spoken_place(str(said.get("speech", "")), contexts[leader])
+				if not str(spoken.place).is_empty(): place = str(spoken.place)
+				elif place.is_empty(): place = _named_place(str(said.get("speech", "")), contexts[leader])
+			if place.is_empty(): continue
+			var go := {"id": "t%d-together-%s" % [turn, leader], "type": "go_to", "location_id": place, "pace": "walk"}
+			beats.insert(i, {"speaker_id": leader, "listener_id": who, "speech": "", "actions": [go], "silent_travel": true})
+			moves[leader] = go
+			print("[ai] %s goes to %s: %s follows her there" % [leader, place, who])
+			i += 1
+		# a pony setting off with an invitation: the others with no move of their own come along
+		var own: Dictionary = moves.get(who, {})
+		if str(own.get("type", "")) == "go_to" and own in beat.get("actions", []):
+			var spoken: Dictionary = SCHEMA._spoken_place(str(beat.get("speech", "")), contexts[who])
+			if bool(spoken.get("invite", false)) or inviting.search(str(beat.get("speech", ""))) != null:
+				for other: String in ponies:
+					if other == who or moves.has(other) or declining.search(str(words.get(other, ""))) != null: continue
+					var follow := {"id": "t%d-together-%s" % [turn, other], "type": "follow", "target_id": who, "formation": "right", "distance_m": 1.5}
+					beats.insert(i + 1, {"speaker_id": other, "listener_id": who, "speech": "", "actions": [follow], "silent_travel": true})
+					moves[other] = follow
+					print("[ai] %s comes along with %s to %s" % [other, who, str(own.get("location_id", ""))])
+					i += 1
+		i += 1
+	for follower: String in moves:
+		var move: Dictionary = moves[follower]
+		var leader := str(move.get("target_id", ""))
+		if str(move.get("type", "")) != "follow" or not leader in ponies: continue
+		var trip: Dictionary = moves.get(leader, {})
+		if str(trip.get("type", "")) != "go_to" or str(trip.get("location_id", "")).is_empty(): continue
+		_arrivals = _arrivals.filter(func(a: Dictionary) -> bool: return str(a.leader) != leader and str(a.follower) != follower)
+		_arrivals.append({"leader": leader, "follower": follower, "place": str(trip.location_id), "since": host._now()})
+
+
+## A place of hers named anywhere in a line ("would you maybe want to walk to Hayburger?"): the longest label found.
+static func _named_place(line: String, context: Dictionary) -> String:
+	var lowered := " "
+	for c in line.to_lower(): lowered += c if (c >= "a" and c <= "z") or (c >= "0" and c <= "9") or c == "'" else " "
+	lowered += " "
+	var labels: Dictionary = context.get("place_labels", {})
+	var best := ""
+	var best_size := 0
+	for id: Variant in context.get("locations", []):
+		var label := str(labels.get(id, "")).to_lower().strip_edges()
+		for name: String in [label, label.trim_prefix("the ")]:
+			if name.length() < 4 or name.length() <= best_size: continue
+			if lowered.contains(" " + name + " "):
+				best = str(id); best_size = name.length()
+	return best
 
 
 func _next_group_beat() -> void:
@@ -624,6 +748,7 @@ func _tick_ambient(delta: float) -> void:
 	_ambient_roll_wait = 1.0 # No accumulated dice or request burst after a stalled frame.
 	if not bool(host.config.get_value("group_conversations/ambient",true)) or not preload("res://world/ai/ai_config.gd").background_allowed(host.config) or not is_instance_valid(host.player_head) or not host.player_head.is_inside_tree(): return
 	if not host.ambient_budget.available(): return
+	if _arrival_chat(): return
 	if not host._ambient_continuation.is_empty():
 		var company: Array = host._ambient_continuation.duplicate(); host._ambient_continuation.clear()
 		if host._now()-host._ambient_continued_at < 150.0 and host._ambient_audible(company,45.0) and company.all(func(id): return not host._authored_holds(str(id)) and host.characters.has(id) and host.ambient_chatter.eligible(host.characters[id].node,host.player_head,45.0)):

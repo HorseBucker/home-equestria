@@ -131,6 +131,11 @@ for i, e in scen.items():
         clear_spots |= np.hypot(_xx0 + X0 - at[0], _yy0 + Z0 - at[1]) <= reach
 for wx_, wz_ in plan.get("wells", []):                      # a well the plan places: no tree or bush on it
     clear_spots |= np.hypot(_xx0 + X0 - wx_, _yy0 + Z0 - wz_) <= 5.0
+# (2026-11-21 play test: two bushes on the picnic hill stood in the view of town: the foliage cells their roots
+# are in grow nothing; streamed in the game at (363.8, -285.4) and (358.5, -289.9))
+for wx_, wz_ in ((363.8, -285.4), (358.5, -289.9)):
+    _r, _c = math.floor(wz_ / CELL) * CELL - Z0, math.floor(wx_ / CELL) * CELL - X0
+    clear_spots[_r:_r + CELL, _c:_c + CELL] = True
 bare = town | village | roads | water | near_water | crops | orchard | near_building | steep | clear_spots
 FOREST, EVERFREE, MEADOW = 2, 3, 1
 bundle_path = os.path.join(ROOT, "world/biomes/authored/bundle.json")
@@ -277,7 +282,7 @@ for k in range(6):
 # steps. (2026-11-18 play test: two a side, a pony got stuck between a bench and the curved wall. Centred, a bench
 # stands where the round wall comes nearest the footprint's edge, and close enough (its centre BENCH_OUT past the
 # edge; the wall stands about 0.1 m past it, lab_hall.gd; a bench is 0.47 m deep) that no pony fits behind it.)
-BENCH_OUT = 0.45
+BENCH_OUT = 0.55           # (2026-11-21 play test: 0.45 m, a pony sitting down still bumped the hall's wall)
 _hk = hall.get("scale") or DESIGNS["town_hall"]["scale"]
 _hf = [[p[0] * _hk, p[1] * _hk] for p in DESIGNS["town_hall"]["footprint"]]
 _hx0, _hx1 = min(p[0] for p in _hf), max(p[0] for p in _hf); _hz0, _hz1 = min(p[1] for p in _hf), max(p[1] for p in _hf)
@@ -315,8 +320,14 @@ for h in plan["houses"]:
     a_ = (h["x"] + a_[0], h["z"] + a_[1]); b_ = (h["x"] + b_[0], h["z"] + b_[1])
     cv2.line(ways, tuple(px([a_], 1.0)[0]), tuple(px([b_], 1.0)[0]), 1, 1, cv2.LINE_8, 3)
     dist, at = _streets.query(a_)
-    if dist <= 12.0:
+    if dist <= 16.0:
         cv2.line(ways, tuple(px([a_], 1.0)[0]), tuple(px([[float(_tx[at] + X0), float(_ty[at] + Z0)]], 1.0)[0]), 1, 1, cv2.LINE_8, 3)
+    # and straight out to the street where apply_paint.py lays the door's path that way (within 9 m)
+    for k_ in range(1, 33):
+        sx_, sz_ = a_[0] + math.sin(h["yaw"]) * k_ * 0.5, a_[1] + math.cos(h["yaw"]) * k_ * 0.5
+        r_, c_ = int(round(sz_)) - Z0, int(round(sx_)) - X0
+        if 0 <= r_ < NZ and 0 <= c_ < NX and town[r_, c_]:
+            cv2.line(ways, tuple(px([a_], 1.0)[0]), tuple(px([[sx_, sz_]], 1.0)[0]), 1, 1, cv2.LINE_8, 3); break
 for e in scen.values():
     if isinstance(e.get("door"), dict) and "point" in e["door"]:
         a_ = tuple(e["door"]["point"]); c_ = (e["position"][0], e["position"][2])
@@ -358,14 +369,72 @@ for s in streets:
                 break
         side = -side
         d += 22.0
-# benches on lawn edges, facing in
-for gr in plan.get("greens", []):
-    pts = np.array(gr["points"]); cx, cz = pts.mean(0)
-    for p in pts[::max(1, len(pts) // 2)][:2]:
-        x, z = p[0] + (cx - p[0]) * 0.15, p[1] + (cz - p[1]) * 0.15
-        r, c = round(z) - Z0, round(x) - X0
-        if 0 <= r < NZ and 0 <= c < NX and from_building[r, c] > 2.5 and from_water[r, c] > 3 and free(x, z, 3.0):
-            put("bench", x, z, math.atan2(cx - x, cz - z), 3.0)
+# benches about town, facing the street (2026-11-21 play test: the benches on lawn edges, facing in, came out four in a
+# row west of Sugarcube Corner: "spread them out around town facing toward roads as casual seating spots. Never
+# place them directly in front of front doors"): on the grass just off a street's sage, on level ground, clear of
+# every door (6 m) and way in, each as far as can be from the others, at least BENCH_APART
+BENCH_COUNT, BENCH_APART = 14, 35.0
+_gz_, _gx_ = np.gradient(ground)
+_level = np.hypot(_gx_, _gz_) < 0.08
+_door_pts = np.array(door_spots) if door_spots else np.zeros((0, 2))
+cand = np.argwhere((from_street >= 1.0) & (from_street <= 1.8) & (from_building > 3.0) & (from_water > 4) & (from_way > 2.0)
+                   & (near_doors > 6.0) & _level & ~roads & ~water)
+cand = [(float(c + X0), float(r + Z0)) for r, c in cand]
+benches = [(p["x"], p["z"]) for p in props["outdoor"] if p["kind"] in ("bench", "table")]
+placed_b = 0
+while cand and placed_b < BENCH_COUNT:
+    far = [min([math.dist(q, b_) for b_ in benches] or [1e9]) for q in cand]
+    k_ = int(np.argmax(far))
+    if far[k_] < BENCH_APART:
+        break
+    x, z = cand.pop(k_)
+    if not free(x, z, 3.0):
+        continue
+    dist, at = _streets.query((x, z))
+    sx, sz = float(_tx[at] + X0), float(_ty[at] + Z0)
+    put("bench", x, z, math.atan2(sx - x, sz - z), 3.0)
+    benches.append((x, z)); placed_b += 1
+print(f"benches about town: {placed_b}")
+# the planner's notes (2026-11-21: "reposition a bench exactly where I want it, facing the direction I want it"):
+# `no bench` (anything may follow after a comma) takes away any bench within 4 m of it; `bench` moves the nearest
+# bench within 8 m there (or adds one), facing the note's arrow (its yaw; without one, toward the nearest street)
+def _note_is(n, word):
+    return str(n.get("text", "")).split(",")[0].strip().lower() == word
+for n in plan.get("notes", []):
+    if _note_is(n, "no bench"):
+        props["outdoor"] = [p for p in props["outdoor"] if not (p["kind"] == "bench" and math.dist((p["x"], p["z"]), (n["x"], n["z"])) < 4.0)]
+for n in plan.get("notes", []):
+    if _note_is(n, "bench"):
+        x, z = float(n["x"]), float(n["z"])
+        mine = [p for p in props["outdoor"] if p["kind"] == "bench" and math.dist((p["x"], p["z"]), (x, z)) < 8.0]
+        if mine:
+            props["outdoor"].remove(min(mine, key=lambda p: math.dist((p["x"], p["z"]), (x, z))))
+        if n.get("yaw") is not None:
+            yaw = float(n["yaw"])
+        else:
+            _, at = _streets.query((x, z)); yaw = math.atan2(float(_tx[at] + X0) - x, float(_ty[at] + Z0) - z)
+        # on level ground off the street: its two ends (0.9 m either side) and its middle within 0.06 m of each other
+        # and not on a street's sage; else the nearest such spot within 3 m, facing the same way (2026-11-21: the note
+        # by Sparkling Lake was on its bank; stepped straight back, it landed in the street)
+        ex, ez = math.cos(yaw) * 0.9, -math.sin(yaw) * 0.9
+        def _bench_ok(bx, bz):
+            hs = [g(bx + ex, bz + ez), g(bx - ex, bz - ez), g(bx, bz)]
+            ok = max(hs) - min(hs) <= 0.06
+            for qx, qz in ((bx, bz),):                        # (its middle: an end may reach the street's edge)
+                r_, c_ = round(qz) - Z0, round(qx) - X0
+                ok = ok and 0 <= r_ < NZ and 0 <= c_ < NX and from_street[r_, c_] > 0 and not water[r_, c_]
+            return ok
+        spots_ = sorted(((x + dx_ * 0.25, z + dz_ * 0.25) for dx_ in range(-12, 13) for dz_ in range(-12, 13) if dx_ * dx_ + dz_ * dz_ <= 144),
+                        key=lambda q: math.dist(q, (x, z)))
+        # (the note's own spot stands if it is level: HorseBucker chose it, at a street's edge or not)
+        hs0 = [g(x + ex, z + ez), g(x - ex, z - ez), g(x, z)]
+        found = (x, z) if max(hs0) - min(hs0) <= 0.06 else next((q for q in spots_ if _bench_ok(*q)), None)
+        if found is None:
+            print(f"bench note at ({x:.1f}, {z:.1f}): no level spot off the street within 3 m; left where it is")
+        elif math.dist(found, (x, z)) > 0.01:
+            print(f"bench note at ({x:.1f}, {z:.1f}): moved {math.dist(found, (x, z)):.2f} m to level ground off the street")
+            x, z = found
+        put("bench", x, z, yaw, 3.0)
 # lakeside benches and picnic tables
 for lake, kinds in ((1, ["table", "table", "bench", "bench"]), (2, ["bench", "bench"])):
     if lake >= len(plan["lakes"]):
@@ -381,19 +450,32 @@ for lake, kinds in ((1, ["table", "table", "bench", "bench"]), (2, ["bench", "be
         if 0 <= r < NZ and 0 <= c < NX and not water[r, c] and from_water[r, c] > 3 and from_building[r, c] > 4 and from_road[r, c] > 2 and free(x, z, 5.0):
             put(kinds[placed], x, z, math.atan2(cx - x, cz - z), 5.0); placed += 1
 # flowerbeds by real homes' doors, daisies on lawns
+# (2026-11-21 play test: the H home's planter clipped its wide front step, about 2 m across: 1.8 m from the door's
+# middle is on it; "as close to the steps as it can be with no clipping": the box (1.84 m long) 0.1 m clear of it)
+DOOR_SIDE = {"h": 2.05, "d": 2.0}       # (d: 1.65 clipped its step)
+# a design whose door is set back from its front (the D's, 4.5 m behind its wing): the planter stands against the
+# wall beside the door, this far (in the design's units) in front of its middle, not out before the wing (2026-11-21:
+# "almost in the path to the door. I'd rather it be where I indicated")
+DOOR_WALL = {"d": 0.15225}
+# and its rose bed on the step's other side ("I want the garden to the right of the steps"): its middle this far from
+# the door's middle (the step's half width, 1.0 m, 0.14 m clear, the bed's 0.6 m radius)
+GARDEN_APART = {"h": 1.74}
+flowerbed_of = {}            # a home's planter (x, z) and its door side, so its rose bed goes on the door's other side
 for h in plan["houses"]:
     if len(h["design"]) != 1 or h.get("filler", True):
         continue
     d = DESIGNS[h["design"]]; k = h.get("scale") or d["scale"]
-    for side in (1, -1):
-        lx = d["door"][0] * k + side * 1.8
-        lz = max(p[1] for p in d["footprint"]) * k + 0.6
+    # (a home whose rose bed goes by its step has its planter on the door's -x side, at every density: the game's
+    # planters are the full town's, the gardens each density's own)
+    for side in ((-1, 1) if h["design"] in GARDEN_APART else (1, -1)):
+        lx = d["door"][0] * k + side * DOOR_SIDE.get(h["design"], 1.8)
+        lz = DOOR_WALL[h["design"]] * k + 0.4 if h["design"] in DOOR_WALL else max(p[1] for p in d["footprint"]) * k + 0.6
         dx, dz = turn([[lx, lz]], h["yaw"])[0]
         x, z = h["x"] + dx, h["z"] + dz
         r, c = round(z) - Z0, round(x) - X0
         # (not in a street: a house whose front wall stands at the street's edge had its bed in the roadway)
         if 0 <= r < NZ and 0 <= c < NX and not water[r, c] and from_street[r, c] >= 0.8 and free(x, z, 1.2):
-            put("flowerbed", x, z, h["yaw"], 1.2); break
+            put("flowerbed", x, z, h["yaw"], 1.2); flowerbed_of[id(h)] = (x, z, side, lx - d["door"][0] * k, lz); break
 daisy_spots = np.argwhere(lawns & (from_building > 1.2) & (from_water > 3) & (from_sage > 1.0))
 rng.shuffle(daisy_spots)
 for r, c in daisy_spots[:3000]:
@@ -420,13 +502,15 @@ mailboxes_moved = 0
 real_number = 0           # build_town.py names the real homes plot_001.. in the plan's order
 
 
-def kit_row(kind, x, z, yaw, group):
+def kit_row(kind, x, z, yaw, group, by_door=False):
     r, c = round(z) - Z0, round(x) - X0
     if not (0 <= r < NZ and 0 <= c < NX) or water[r, c] or roads[r, c] or walls[r, c]:
         return False
-    if near_doors[r, c] < 1.6 or from_way[r, c] < (2.6 if kind == "cypress" else 1.2):
+    if (near_doors[r, c] < 1.6 and not by_door) or from_way[r, c] < (2.6 if kind == "cypress" else 0.6 if by_door else 1.2):
         return False
     if kind in ("cypress", "mailbox") and street_room[r, c] < 6.5:
+        return False
+    if kind == "cypress" and from_street[r, c] < 0.8:      # (2026-11-21 play test: one stood in the street by Mayor Mare's)
         return False
     if kind not in ("cypress", "mailbox") and from_street[r, c] < 0.8:       # flowers grow on the lawn, not in the street
         return False
@@ -467,7 +551,16 @@ for n, h in enumerate(plan["houses"]):
         else:
             local.append((str(hr.choice(["grass_tuft_a", "grass_tuft_b"])), float(hr.uniform(x0, x1)), z0 - 0.6))
     if real:
-        local.append(("rose_bed", x0 + 0.9, z1 + 0.9))
+        bed = globals().get("flowerbed_of", {}).get(id(h))
+        rx_, rz_ = x0 + 0.9, z1 + 0.9
+        if h["design"] in GARDEN_APART:
+            # beside the doorstep, on the planter's other side (plan_props.py runs the planters first; build_density.py
+            # runs only the gardens, on its own plan: the planter's side is -x there too)
+            rx_, rz_ = d["door"][0] * k + (-bed[2] if bed else 1) * GARDEN_APART[h["design"]], z1 + 0.7
+            local.append(("rose_bed@door", rx_, rz_))
+        # (2026-11-21 play test: a rose bed that would lie on the doorstep planter is left out)
+        elif not (bed and math.dist(turn([[rx_, rz_]], h["yaw"])[0], (bed[0] - h["x"], bed[1] - h["z"])) < 1.6):
+            local.append(("rose_bed", rx_, rz_))
         local.append(("mailbox", x1 + 0.4, z1 + 2.2))
     placed = 0
     for kind, lx, lz in local:
@@ -484,7 +577,7 @@ for n, h in enumerate(plan["houses"]):
                 r_, c_ = round(h["z"] + dz) - Z0, round(h["x"] + dx) - X0
                 if not (0 <= r_ < NZ and 0 <= c_ < NX) or from_street[r_, c_] < 0.7:
                     continue
-            if kit_row(kind, h["x"] + dx, h["z"] + dz, h["yaw"] + turn_by, group):
+            if kit_row(kind.split("@")[0], h["x"] + dx, h["z"] + dz, h["yaw"] + turn_by, group, by_door=kind.endswith("@door")):
                 placed += 1
                 if kind == "mailbox" and (sx, sz) != spots[0]:
                     mailboxes_moved += 1
@@ -505,6 +598,22 @@ def cell(x, z):
 # +x; each run ends in a post.
 BAY = 1.6
 fence_bays = 0
+_sculpt = {}
+
+
+def sculpt_g(x, z):
+    """The game's own ground (the sculpt overlay apply_ground.py wrote, bilinear, as the terrain reads it): by the
+    bridge's feet the build's 1 m grid stands up to 0.6 m off it (2026-11-21: a fence bay half under the grass)."""
+    key = f"{math.floor(x / 1024)}_{math.floor(z / 1024)}"
+    if key not in _sculpt:
+        path = os.path.join(ROOT, "world/terrain/sculpt", key, "ponyville_overhaul_20261113", "height.f32")
+        _sculpt[key] = np.fromfile(path, "<f4").reshape(1024, 1024) if os.path.exists(path) else None
+    h = _sculpt[key]
+    if h is None:
+        return g(x, z)
+    c, r = x - math.floor(x / 1024) * 1024, z - math.floor(z / 1024) * 1024
+    c0, r0 = min(1022, int(c)), min(1022, int(r)); fx, fz = c - c0, r - r0
+    return float(h[r0, c0] * (1 - fx) * (1 - fz) + h[r0, c0 + 1] * fx * (1 - fz) + h[r0 + 1, c0] * (1 - fx) * fz + h[r0 + 1, c0 + 1] * fx * fz)
 apple = next((r for r in plan["roads"] if r.get("name") == "Apple Road"), None)
 joins = [r for r in plan["roads"] if r.get("type") == "dirt" and r is not apple and len(r["points"]) > 1]
 if apple:
@@ -520,16 +629,22 @@ if apple:
         return pts[k] + t * (s - run_len[k]) + np.array([t[1], -t[0]]) * side * (apple["width"] / 2 + 1.1)
 
     for side in (1, -1):
-        s = 3.5; prev = None; open_run = False
+        # (from the bridge's end, 2026-11-21 play test: from 3.5 m up the road, foals and Cheerilee cut through the gap
+        # between the bridge and the fence instead of walking up the road to the school's gate)
+        # (0.9: just past the bridge's end, whose deck the first bay clipped at 0.3)
+        s = 0.9; prev = None; open_run = False
         while s <= end_at:
             p = on_road(s, side); q = on_road(s + BAY, side)
             mid = (p + q) / 2
             at = cell(*mid)
-            clear = at is not None and not water[at] and from_water[at] > 1.5 and not walls[at] and from_way[at] > 1.5 \
+            clear = at is not None and not water[at] and from_water[at] > (0.6 if s < 3.5 else 1.5) and not walls[at] and from_way[at] > 1.5 \
                 and all(G.line_dist(list(mid), r["points"]) > r["width"] / 2 + 1.6 for r in joins)
             if clear:
                 d = q - p
                 row("white_picket", p[0], p[1], math.atan2(-d[1], d[0]), "school", True, 0.3, "post"); fence_bays += 1
+                # at the highest ground along the bay (its corner post's own spot dipped into the stream bank by the
+                # bridge, and the bay stood two thirds under the grass)
+                rows[-1]["y"] = round(max(sculpt_g(*p), sculpt_g(*mid), sculpt_g(*q)), 3)
                 open_run = True; prev = q
             elif open_run:
                 row("white_picket_post", prev[0], prev[1], 0.0, "school", True, 0.2, "post"); open_run = False
@@ -627,6 +742,19 @@ if len(spots):
             rows.append({"blocking": True, "group": "plaza", "id": f"well_ov{len(rows):04d}", "kind": "well", "origin": "base", "radius": 1.1,
                          "x": round(x, 3), "y": round(g(x, z), 3), "yaw": round(float(rng.uniform(0, 6.283)), 4), "z": round(z, 3)})
             take(x, z, 4.0); break
+# no garden plant on a doorstep planter (2026-11-21 play test: "check if potted plants and flower gardens overlap each
+# other anywhere else"): a kit plant that touches a planter steps straight away from it until clear
+PLANTER_R = 0.55
+beds = [(p["x"], p["z"]) for p in props["outdoor"] if p["kind"] == "flowerbed"]
+nudged = 0
+for r_ in rows:
+    for bx, bz in beds:
+        gap = math.dist((r_["x"], r_["z"]), (bx, bz)); need = PLANTER_R + r_["radius"] + 0.05
+        if gap < need:
+            ux, uz = ((r_["x"] - bx) / gap, (r_["z"] - bz) / gap) if gap > 1e-3 else (1.0, 0.0)
+            r_["x"] = round(bx + ux * need, 3); r_["z"] = round(bz + uz * need, 3); r_["y"] = round(g(r_["x"], r_["z"]), 3)
+            nudged += 1
+print(f"gardens: {nudged} plants stepped off a doorstep planter")
 kit["entries"] = kept + rows
 kit["overhaul"] = "Ponyville overhaul (tools/town_planner/build/plan_props.py): the old town's rows inside the plan's edge replaced by gardens beside the new houses."
 open(kit_path, "w", encoding="utf-8", newline="").write(json.dumps(kit, indent="\t").replace("\n", "\r\n" if "\r\n" in kit_raw else "\n") + ("\r\n" if kit_raw.endswith("\r\n") else "\n" if kit_raw.endswith("\n") else ""))

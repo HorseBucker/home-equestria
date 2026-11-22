@@ -30,7 +30,11 @@ OUT_OF_GAME = ("tools/", "docs/", "mods/", ".github/")
 UID_RE = re.compile(r'(?m)^(\[ext_resource[^\n]*?) uid="uid://[^"]*"')
 
 
-EXTRA = ["world/railway/track.scn"]
+EXTRA = ["world/railway/track.scn",
+         # (in the game, though under tools/: the terrain's sculpt loader, which picks the town density's ground)
+         "tools/editor/terrain_sculptor.gd",
+         # (git-ignored with the other background pony textures: Cherry Berry's tail recoloured to her mane, 2026-11-22)
+         "world/characters/background/cherry_berry_hair_tail.png"]
 
 
 def game_version():
