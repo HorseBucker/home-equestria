@@ -149,7 +149,7 @@ A world started in the old town is brought over once, and a backup is kept in th
 
 - **First minutes after installing.** Ponies may pause before long trips while the game maps the new town.
 - **Rainbow Dash's Cloudominium.** She can't yet walk inside it on her own. She lands at her door now.
-- **The Day Spa.** Ponies reach it but don't go inside.
+- **The Day Spa.** It has an inside, but ponies only walk to its door; they don't go in yet.
 - **Hayburger.** Following you inside doesn't work yet.
 - **Three of mitty's "favor" mods were made for the old town.** They work, but place their story items where the old
   town had things:
@@ -165,6 +165,7 @@ A world started in the old town is brought over once, and a backup is kept in th
 
 - **modChad:** the Pathfinding Fix 1.1.0, folded in.
 - **ponywizard:** the doorway following and ground measuring from pull request #20.
-- **MLPChag:** Board Games, merged.
+- **MLPChag:** Board Games' compatibility lines, carried in the overhaul's copies of the files both mods change
+  (Board Games itself is still needed for the chess tables).
 - **mitty:** the Ponyville Schoolhouse 0.1.0, built in with permission.
 - **The Home: Equestria developers:** the game this all stands on.
