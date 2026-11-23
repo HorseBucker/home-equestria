@@ -4,8 +4,8 @@ By HorseBucker. For Home: Equestria **0.3.1.2-maredev** only.
 
 ## 1.0.0: first release
 
-Ponyville is rebuilt from the ground up after the official map of the show's Ponyville. Everything below is a change
-from the town the game ships with.
+Ponyville is rebuilt from the ground up based on the official town map from Tails of Equestria. Everything below is a
+change from the town the game ships with.
 
 ### The town
 
@@ -150,7 +150,6 @@ A world started in the old town is brought over once, and a backup is kept in th
 - **First minutes after installing.** Ponies may pause before long trips while the game maps the new town.
 - **Rainbow Dash's Cloudominium.** She can't yet walk inside it on her own. She lands at her door now.
 - **The Day Spa.** It has an inside, but ponies only walk to its door; they don't go in yet.
-- **Hayburger.** Following you inside doesn't work yet.
 - **Three of mitty's "favor" mods were made for the old town.** They work, but place their story items where the old
   town had things:
   - Applejack's Wagon Wheel (the farm wagon and spare wheel);
