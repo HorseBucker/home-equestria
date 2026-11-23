@@ -470,6 +470,14 @@ What the second play test added to the steps (2026-11-15):
   `world/navigation/walk_grid_service.gd` (both from modChad's Pathfinding Fix 1.1.0), `CACHE_VERSION` 8;
   each pony's avoidance circle follows her size, also from it (`pony_navigator.gd` `sync_agent_size`, called from
   `set_body_scale` in `pony_locomotion.gd` and `spike.gd`, and from `princess_hybrid.gd`, whose clearance is now times her size);
+  getting to and into places (2026-11-23): the ground merge after the native sampler (`walk_grid_service.gd`
+  `_merge_terrain`, from PR #20), a landmark's arrival spot never under a roof unless it is a walk-in building
+  (`navigator_commands.gd` `_roofed`), the Hayburger met beside its door (`place_directory.gd`), a landmark with a
+  walk-in home names the home's place for going in (`place_directory.gd` prompt lines), a failed long trip not
+  re-planned without end (`pony_navigator.gd`), a long flight into a house lands at its door (`navigator_routes.gd`),
+  the Golden Oak's and boutique's door approach on the ground (`golden_oak/home.gd`), a porch on the Cloudominium's
+  cloud (`cloudominium/home.gd`); PR #20's doorway following, standing fallback and indoor departure as published
+  (`pony_action_executor.gd`, `doorway_follow.gd`, `house_travel.gd`, `pony_posture.gd`, `navigator_commands.gd`);
   `world/navigation/river_crossings.gd` (a trip is led over a chain of bridges, not one bridge only; the build
   rewrites only its `BRIDGE_ENDS` and no longer resets the file); `world/props/ponyville_kit/kit_dressing.gd` (the
   flower meadow's clumps are dots of colour past their own range); `world/buildings/cloudominium/cloud_drift.gd`;

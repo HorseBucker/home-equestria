@@ -210,6 +210,8 @@ func _setup_geometry() -> void:
 	# persisted samples to the terrain import, while leaving collision-only fixtures alone.
 	if is_instance_valid(WorldTerrain.instance) and WorldTerrain.instance.navigation_revision != "":
 		hashes.append(["world_terrain", WorldTerrain.instance.navigation_revision])
+	# Ponyville overhaul: columns sampled before the ground merge (_merge_terrain) are measured again
+	hashes.append(["overhaul_ground_merge", 1])
 	_cache_dir = "user://navigation/walkgrid/%s_%s" % [zone_id,var_to_bytes([CACHE_VERSION,hashes]).hex_encode().sha256_text()]
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_cache_dir))
 	if _prune_worker < 0:
@@ -318,6 +320,8 @@ func _physics_process(delta: float) -> void:
 		if sampled <= 0:
 			_sample_column(chunk,_column)
 			sampled = 1
+		else:
+			for merged in range(_column, _column + sampled): _merge_terrain(chunk, merged)
 		_column += sampled; count += sampled
 		if _column == WalkGrid.CHUNK_CELLS*WalkGrid.CHUNK_CELLS:
 			chunk.state = WalkChunk.State.DERIVING
@@ -733,6 +737,8 @@ func _sample_column(chunk: WalkChunk, column: int) -> void:
 			if box.grow(.18).has_point(hit.position+Vector3.UP*.3): chunk.headroom[slot] = 0.0
 		found += 1
 		if found >= WalkGrid.SPANS: break
+	if found > 0:
+		_merge_terrain(chunk, column, water_y)
 	if found == 0 and is_instance_valid(WorldTerrain.instance):
 		# No physics floor here (unloaded zone, or outside Terrain3D's dynamic collision
 		# radius): the world heightmap is the ground.
@@ -755,6 +761,61 @@ func _sample_column(chunk: WalkChunk, column: int) -> void:
 			if not space.intersect_shape(_volume, 1).is_empty(): chunk.headroom[slot] = 0.0
 			for box in _blockers.values():
 				if box.grow(.18).has_point(Vector3(x,ground+.3,z)): chunk.headroom[slot] = 0.0
+
+## Ponyville overhaul (2026-11-23 play test; from PR #20 "Fix followers getting stuck at house entrances and on buried
+## approach ramps", ponywizard, its merge done after the native sampler too, which this game's library cannot change).
+## Terrain3D only has collision near the player: sampled farther off, a column's rays pass through the ground and
+## land on whatever lies under it, the Carousel Boutique's buried entry ramp (0.55 m under the street, a false drop
+## no pony could step down, cached for good), a lowered building's foundation, the bank under a bridge. Seen from
+## near, the same column has the ground on top. The heightmap's ground joins the column's floors in height order
+## unless a floor already lies on it, so a column reads the same however far the player stood when it was sampled.
+func _merge_terrain(chunk: WalkChunk, column: int, water_y := NAN) -> void:
+	var terrain: Node = WorldTerrain.instance if is_instance_valid(WorldTerrain.instance) else null
+	if terrain == null: return
+	var cell := chunk.coord*WalkGrid.CHUNK_CELLS + Vector2i(column%WalkGrid.CHUNK_CELLS,column/WalkGrid.CHUNK_CELLS)
+	var x := (cell.x+.5)*WalkGrid.CELL
+	var z := (cell.y+.5)*WalkGrid.CELL
+	var first := column*WalkGrid.SPANS
+	var found := 0
+	while found < WalkGrid.SPANS and is_finite(chunk.floor_y[first+found]) and chunk.flags[first+found] & WalkGrid.SOLID: found += 1
+	if found == 0: return                        # (the sampler's own heightmap fallback has it)
+	var ground: float = terrain.height_at(Vector3(x,0,z))
+	if not is_finite(ground): return              # a terrain hole (under a building) or no region
+	var index := 0
+	while index < found and chunk.floor_y[first+index] > ground+.025: index += 1
+	if index == WalkGrid.SPANS: return
+	var slot := first+index
+	if index < found:
+		if chunk.floor_y[slot] >= ground-.025: return     # the ground itself, or a floor on it
+		if index+1 < WalkGrid.SPANS:
+			chunk.floor_y[slot+1] = chunk.floor_y[slot]
+			chunk.slope_deg[slot+1] = chunk.slope_deg[slot]
+			chunk.water_depth[slot+1] = chunk.water_depth[slot]
+			chunk.flags[slot+1] = chunk.flags[slot]
+			chunk.headroom[slot+1] = minf(chunk.headroom[slot], ground-chunk.floor_y[slot])
+	var space := get_world_3d().direct_space_state
+	if is_nan(water_y):
+		_ray.from = Vector3(x,bounds.end.y+5.0,z); _ray.to = Vector3(x,bounds.position.y-5.0,z)
+		_ray.collision_mask = WATER_MASK; _ray.hit_from_inside = false
+		var water := space.intersect_ray(_ray)
+		water_y = water.position.y if not water.is_empty() else -INF
+		_ray.collision_mask = 1
+	var normal: Vector3 = terrain.normal_at(Vector3(x,ground,z))
+	chunk.floor_y[slot] = ground
+	chunk.slope_deg[slot] = ceili(rad_to_deg(acos(clampf(normal.y,-1,1)))-.001)
+	chunk.water_depth[slot] = maxf(0.0,water_y-ground)
+	chunk.flags[slot] = WalkGrid.SOLID | (WalkGrid.WATER if chunk.water_depth[slot] > .001 else 0)
+	# its clearance against the same scenery and blockers as any other floor
+	_ray.from = Vector3(x, ground + .03, z)
+	_ray.to = Vector3(x, maxf(ground + 3.0, bounds.end.y + 5.0), z)
+	_ray.hit_from_inside = true
+	var ceiling := space.intersect_ray(_ray)
+	chunk.headroom[slot] = ceiling.position.y-ground if not ceiling.is_empty() else INF
+	_volume.transform = Transform3D(Basis.IDENTITY, Vector3(x, ground + .237, z))
+	if not space.intersect_shape(_volume, 1).is_empty(): chunk.headroom[slot] = 0.0
+	for box in _blockers.values():
+		if box.grow(.18).has_point(Vector3(x,ground+.3,z)): chunk.headroom[slot] = 0.0
+
 
 ## Trail weights of the chunk being painted (terrain_paths.chunk_weights).
 var _trail_chunk: WalkChunk

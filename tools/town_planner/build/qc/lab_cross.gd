@@ -37,6 +37,7 @@ func _go() -> void:
 	for i in 90:
 		await _wait(1.0)
 		var p := actor.global_position
-		print("CROSS %2ds at (%.1f, %.2f, %.1f) state %s has_target %s %.1f m to go" % [i, p.x, p.y, p.z, nav.get("state"), nav.get("_has_target"), Vector2(p.x - b.x, p.z - b.z).length()])
+		var pts: PackedVector3Array = nav.get("path")
+		print("CROSS %2ds at (%.1f, %.2f, %.1f) state %s has_target %s %.1f m to go; path %d points, waypoint %s, last %s; fps %d physics %.1f ms" % [i, p.x, p.y, p.z, nav.get("state"), nav.get("_has_target"), Vector2(p.x - b.x, p.z - b.z).length(), pts.size(), nav.get("_waypoint"), nav.get("last_failure"), Engine.get_frames_per_second(), Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0])
 		if Vector2(p.x - b.x, p.z - b.z).length() < 1.0: print("CROSS arrived"); break
 	get_tree().quit()

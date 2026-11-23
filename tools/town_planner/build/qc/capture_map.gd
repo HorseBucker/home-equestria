@@ -4,7 +4,9 @@ extends Node
 ## (north up: image top is -Z). tools/town_planner/build/make_map_tiles.py grades them and writes the tiles.
 ##   godot --xr-mode off --resolution 1024x1024 --path <project> -- --new-game --skip-title --weather clear --lab res://tools/town_planner/build/qc/capture_map.gd
 ## (needs a window, square; set APPDATA to a scratch folder first). Noon, the clock held; the HUD and the
-## player hidden while each shot is taken. Shots: tools/town_planner/build/out/map/shot_<x>_<z>.png (x, z: the
+## player hidden while each shot is taken. Always summer (2026-11-23: "The pictures were taken during Winter or early
+## Spring, where the trees are barren. I want them taken during Summer, where the trees are fully out and green"): the
+## season is pinned (season_state.gd pin(), as --season=summer would) with no snow. Shots: tools/town_planner/build/out/map/shot_<x>_<z>.png (x, z: the
 ## tile's north-west corner in metres). Quits by itself.
 
 const OUT := "res://tools/town_planner/build/out/map"
@@ -71,6 +73,23 @@ func _clear_air(clear: bool) -> void:
 		_air.append([node, (node as FogVolume).visible]); (node as FogVolume).visible = false
 
 
+## The top of anything built in the sky over this tile (2026-11-23: "Rainbow Dash's home isn't visible in the map,
+## but the shadow of it is"): the Cloudominium floats above HEIGHT, so the camera started under it and only its shadow
+## on the ground was in the shot. Over its tile the camera goes above its top; -INF where there is nothing.
+func _sky_top(cx: float, cz: float) -> float:
+	var top := -INF
+	for runtime: Node in get_tree().root.find_children("UsableCloudominium", "", true, false):
+		var house := runtime.get_parent() as Node3D
+		if house == null: continue
+		for node: Node in [house] + house.find_children("*", "GeometryInstance3D", true, false):
+			var shape := node as GeometryInstance3D
+			if shape == null or not shape.is_visible_in_tree(): continue
+			var box: AABB = shape.global_transform * shape.get_aabb()
+			var mid := box.get_center()
+			if absf(mid.x - cx) <= TILE * 0.5 and absf(mid.z - cz) <= TILE * 0.5: top = maxf(top, box.end.y)
+	return top
+
+
 func _go() -> void:
 	# The town at a lower density (town_density.gd; its user://town_density.cfg): shots in out/map_<setting>.
 	var density: String = preload("res://world/towns/ponyville/town_density.gd").current()
@@ -89,6 +108,13 @@ func _go() -> void:
 	if arrival is Node and (arrival as Node).has_method("skip_to_free_home"):
 		await (arrival as Node).skip_to_free_home()
 		await _wait(3.0)
+	var seasons: Node = game.get_node_or_null("SeasonState")
+	if seasons != null and seasons.has_method("pin"):
+		seasons.call("pin", "summer", 0.0)
+		if seasons.has_method("tick"): seasons.call("tick")
+		await _wait(5.0)
+		print("MAP season: %s" % str(seasons.call("season")))
+	else: print("MAP no season state: the trees take the calendar's season")
 	var tod: Node = get_node_or_null("/root/TimeOfDay")
 	if tod != null: tod.hours = 12.0; tod.paused = true
 	cam = Camera3D.new(); cam.name = "MapCamera"
@@ -124,6 +150,7 @@ func _go() -> void:
 			await _wait(25.0 if first else 12.0)
 			first = false
 			var eye := Vector3(cx, maxf(ground, -12.0) + HEIGHT, cz)
+			eye.y = maxf(eye.y, _sky_top(cx, cz) + 3.0)
 			cam.look_at_from_position(eye, eye + Vector3.DOWN, Vector3(0, 0, -1))
 			cam.make_current()
 			_hud(false)

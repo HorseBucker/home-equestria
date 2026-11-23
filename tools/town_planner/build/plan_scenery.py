@@ -78,6 +78,10 @@ FLOOR_CLEAR = 0.12            # a building's floor above the highest ground unde
 SEAT = {"goldenoaklibrary_01": -0.62,  # (2026-11-21: -0.46 -> -0.62, its door ramp mostly underground)
         "henhouse_02": -0.22, "henhouse_01": -0.1, "appleacres_barned_01": -0.22, "schoolhouse_theatre_01": -0.07,
         "rarityboutique_01": -0.07,                    # (fifth round: the boutique's foundation showed too)
+        # (2026-11-23: the Hayburger is built for a floor 4 cm over the street (its door markers lie 4 cm under the floor,
+        # hayburger_runtime.gd); 12 cm clear, the step from the street up onto its floor was 0.16 m, over a pony's 0.117 m
+        # step: every customer it took in gave up at the door, "No safe route", and none ever ate there)
+        "burger_joint_01": 0.0,
         # (2026-11-18 play test: "lower the day spa, the school house, and the windmill next to the school house until
         # the cobblestone base isn't visible": the spa's cobble plate, the school's band under its walls and the
         # windmill's under its plinth, each 0.1-0.15 m, and the ground under them not quite level)
@@ -447,6 +451,17 @@ report["spring rocks"] = spring_rocks
 
 # 4. bridges: the plan's, the old nodes reused and copied
 BRIDGE_CLIMB = 0.34          # the steepest a bridge's deck may be, rise over run (19 degrees)
+# The three bridges to Town Hall arch higher, rounder as the show draws them (2026-11-22 play test): 1.3 times the
+# climb (24 degrees at the feet, a rise of about 1.8 m). Timed with qc/lab_bridge_climb.gd, a pony trotting across took
+# as long as before at canon size and at 1.35; at 1.4 times and over she stalled on the steep feet at 1.35 (20 s).
+ROUND_BRIDGES = {"bridge_03", "bridge_04", "bridge_07"}
+ROUND_CLIMB = BRIDGE_CLIMB * 1.3
+# The model's four posts end 4.24 model units under its node in flat feet (the only vertices that low); squashed to a
+# bridge's height they stopped half way down the stream. Each post reaches the ground under it (round_bridges.gd):
+# its foot's centre in the model's own units, its half size, and how far into the ground it goes (metres).
+POST_FEET = [(-5.905, 4.54), (5.905, 4.54), (-5.905, -4.55), (5.905, -4.55)]
+POST_HALF = (0.475, 0.33)
+POST_SINK = 0.25
 template = E["bridge_01"]
 SPAN = math.dist(*template["ends"])                 # the model's span at x scale 1 (local x runs end to end)
 bridges = []
@@ -461,12 +476,26 @@ for k, b in enumerate(plan.get("bridges", [])):
     # the model's deck climbs 0.58 m a metre at its feet; squeezed to a short span at full height it was twice
     # as steep, more than a pony or the player can climb. Its height goes down with its length and further, so
     # the feet climb no steeper than BRIDGE_CLIMB
-    sy = max(0.14, min(0.6, sx * BRIDGE_CLIMB / 0.58))
+    sy = max(0.14, min(0.6, sx * (ROUND_CLIMB if bid in ROUND_BRIDGES else BRIDGE_CLIMB) / 0.58))
     # both feet stand on ground levelled to one height (elevation.py); a little under it, so no lip shows
     roll = math.atan2(hb - ha, length) if abs(hb - ha) > 0.08 else 0.0
     moves[bid] = {"action": "bridge", "x": round((ax_ + bx_) / 2, 3), "z": round((az_ + bz_) / 2, 3), "y": round((ha + hb) / 2 - 0.04, 3),
                   "yaw": round(yaw, 5), "roll": round(roll, 5), "scale": [round(sx, 4), round(sy, 4), round(sz, 4)],
                   "copy_of": None if bid in E else "bridge_01", "ends": [b["a"], b["b"]]}
+    if bid in ROUND_BRIDGES:
+        # the ground under each post (its footprint's lowest point), for round_bridges.gd
+        cx_, cz_ = (ax_ + bx_) / 2, (az_ + bz_) / 2
+        ux, uz = math.cos(yaw), -math.sin(yaw)        # local +x
+        vx, vz = math.sin(yaw), math.cos(yaw)         # local +z
+        floors = []
+        for fx, fz in POST_FEET:
+            under = []
+            for dx in (-POST_HALF[0], 0.0, POST_HALF[0]):
+                for dz in (-POST_HALF[1], 0.0, POST_HALF[1]):
+                    lx, lz = (fx + dx) * sx, (fz + dz) * sz
+                    under.append(g_new(cx_ + ux * lx + vx * lz, cz_ + uz * lx + vz * lz))
+            floors.append(round(min(under) - POST_SINK, 3))
+        moves[bid]["post_floors"] = floors
     bridges.append((bid, b["a"], b["b"]))
 for i, e in E.items():
     if e["group"] == "bridges" and i not in moves:

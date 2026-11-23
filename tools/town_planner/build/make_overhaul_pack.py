@@ -101,13 +101,20 @@ def main():
     version = game_version()
     manifest = {
         "id": MOD_ID, "name": "Ponyville Overhaul", "version": args.version, "author": "HorseBucker",
-        "description": "Ponyville remade after the official Tails of Equestria map: a dense, show-like town of real homes and "
-                       "background houses, new streets, rivers, lakes and bridges, the landmarks where the map has them, and "
-                       "ponies' days to match (school, the Crusaders, Cherry Berry's balloon). Settings > Graphics > Town density "
-                       "for weaker PCs. Made for game " + version + " only.",
+        "description": "Ponyville remade based on the official Tails of Equestria map, with new streets, rivers, lakes and "
+                       "bridges. Pick from four town density options in Settings > Graphics.",
         "game_version": version,
     }
     files[f"mods/{MOD_ID}/mod.json"] = json.dumps(manifest, indent="\t").encode("utf-8")
+    # Data merged into game files the way any mod's are (mod_loader.gd apply_merges: mods/<id>/merge/<game path>),
+    # not copies of the files: the schoolhouse's worksheets, globe and telescope (2026-11-23, mitty's Ponyville
+    # Schoolhouse built in), from build/overhaul_merge.
+    merge_dir = os.path.join(HERE, "overhaul_merge")
+    for folder, _, names in os.walk(merge_dir):
+        for name in names:
+            source = os.path.join(folder, name)
+            rel = os.path.relpath(source, merge_dir).replace(os.sep, "/")
+            files[f"mods/{MOD_ID}/merge/{rel}"] = open(source, "rb").read()
     files[f"mods/{MOD_ID}/mod.built.json"] = json.dumps({"id": MOD_ID, "version": args.version, "game_version": version,
                                                         "godot": "4.5.0 (make_overhaul_pack.py)", "base": args.base,
                                                         "commit": subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()},

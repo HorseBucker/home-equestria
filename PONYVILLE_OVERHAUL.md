@@ -69,7 +69,8 @@ Tested together with the game's bundled mods (Board Games, Grooming, Flowing Man
 Teleport, Princess Teleport, Pegasus Ride, Kissing, Horn Glow, Dance, Tease/Shove, Pin the Tail, Mirror Pool, Pedal
 Copter, Sit Anywhere, Output Console, Watch Party, AnonFilly). Some are adjusted from the overhaul's side, without
 changing their files:
-- **Board Games**: the public chess table stands on the grass by the fountain.
+- **Board Games**: the public chess table stands on the grass by the fountain, and its table by the Golden Oak's
+  fireplace and its pony action are kept in the overhaul's copies of the two files both replace.
 - **Pedal Copter**: its parking spot is by Sugarcube Corner, facing south-east.
 - **Watch Party** (1.2.2): the market's TV stand in the white tent, the old TV near Fluttershy's new cottage.
 
@@ -82,7 +83,7 @@ positions, which do not exist in the old one: start a new world or restore a bac
 
 ## For builders: the town planner
 `tools/town_planner/` holds the planner used to make the town and the scripts that build a plan into the game. Open
-`tools/town_planner/planner.html` in a browser and load a plan (`ponyville_planV17_high.json` is the one built). The
+`tools/town_planner/planner.html` in a browser and load a plan (`ponyville_planV28_high.json` is the one built). The
 README there explains the plan format, the notes the build reads (`banner`, `chess table`, `hill`, `mound`,
 `picnic tree`, Watch Party's `tv ...`), how to build (`build/build_all.py`, `build/build_density.py`), check
 (`build/qc/`) and pack (`build/make_overhaul_pack.py`). The build needs this game version's source and Godot 4.5.
@@ -95,29 +96,54 @@ same file):
 - `autoload/quality.gd`
 - `world/ai/director_group.gd`
 - `world/ai/pony_action_coordinator.gd`
+- `world/ai/pony_action_executor.gd`
 - `world/ai/pony_awareness.gd`
 - `world/audio/soundscape.gd`
+- `world/biomes/authored/bundle.json`
+- `world/biomes/authored/index.json`
+- `world/biomes/biome_field.gd`
 - `world/buildings/boutique/architecture.gd`
 - `world/buildings/boutique/interior.gd`
 - `world/buildings/boutique/layout.gd`
 - `world/buildings/boutique/shelves.gd`
 - `world/buildings/cloudominium/cloud_drift.gd`
+- `world/buildings/cloudominium/home.gd`
+- `world/buildings/golden_oak/home.gd`
+- `world/buildings/golden_oak/interior.gd`
+- `world/buildings/hayburger/hayburger_interior.gd`
 - `world/buildings/homes.json`
 - `world/buildings/house_interior.gd`
 - `world/buildings/trixie_wagon.gd`
 - `world/characters/background/ai/shoeshine.json`
 - `world/characters/background/roster.json`
-- `world/characters/background/shoeshine.tres`
 - `world/characters/locomotion/placement_recovery.gd`
+- `world/characters/locomotion/pony_locomotion.gd`
+- `world/characters/locomotion/pony_posture.gd`
+- `world/characters/navigation/house_travel.gd`
+- `world/characters/navigation/navigator_commands.gd`
+- `world/characters/navigation/navigator_routes.gd`
+- `world/characters/navigation/navigator_wander.gd`
 - `world/characters/navigation/pony_navigator.gd`
 - `world/characters/princesses/princess_hybrid.gd`
+- `world/characters/spike/spike.gd`
+- `world/game_residents.gd`
 - `world/housing/furnishing_rules.gd`
+- `world/housing/home_furnishing.gd`
+- `world/letters/letter_fallback.gd`
+- `world/letters/letter_post.gd`
 - `world/life/arrival_story.gd`
+- `world/life/day/actions/bench_rest.gd`
+- `world/life/day/actions/go_to.gd`
+- `world/life/day/day_action.gd`
 - `world/life/day/day_planner.gd`
 - `world/life/day/day_runner.gd`
 - `world/life/day/day_tables.json`
+- `world/life/essence.gd`
+- `world/life/living_world.gd`
 - `world/life/living_world_runtime.gd`
 - `world/life/night_rest.gd`
+- `world/life/seating.gd`
+- `world/life/stuck_rescue.gd`
 - `world/main.tscn`
 - `world/mechanics/data/events.json`
 - `world/mechanics/data/jobs.json`
@@ -128,10 +154,12 @@ same file):
 - `world/mechanics/stations/saa_sites.gd`
 - `world/minigames/apple_bucking/harvest_state.gd`
 - `world/minigames/fishing/dock_spec.json`
+- `world/navigation/place_directory.gd`
 - `world/navigation/river_crossings.gd`
 - `world/navigation/walk_grid_service.gd`
 - `world/navigation/walk_planner.gd`
 - `world/painting/station_install.gd`
+- `world/performance/town_render_budget.gd`
 - `world/population/default_assignments.json`
 - `world/population/pony_population_config.gd`
 - `world/props/ponyville/farm_dressing.gd`
@@ -141,6 +169,7 @@ same file):
 - `world/props/ponyville_kit/kit_dressing.gd`
 - `world/props/ponyville_kit/kit_spots.gd`
 - `world/props/ponyville_kit/placements.json`
+- `world/saves/save_catalogue.gd`
 - `world/seasons/season_state.gd`
 - `world/seasons/snow_trail.gd`
 - `world/terrain/sculpt/index.json`
@@ -148,8 +177,11 @@ same file):
 - `world/terrain/world_terrain.gd`
 - `world/towns/ponyville/pad_lifts.json`
 - `world/towns/ponyville/town.tscn`
+- `world/ui/aerial_map/manifest.json`
+- `world/ui/aerial_map_layer.gd`
 - `world/ui/baked_vistas.gd`
 - `world/ui/named_map_places.json`
+- `world/ui/pause_menu.gd`
 - `world/ui/pony_map_icons.json`
 - `world/ui/settings_page.gd`
 - `world/ui/title_screen.gd`

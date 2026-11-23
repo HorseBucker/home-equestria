@@ -22,8 +22,17 @@ LOWER["high"] = HIGH
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
 # (2026-11-21: minimum "needs more trees ... like 2x to 3x more": 40 -> 150 there, closer together)
-ADD = {"high": 65, "medium": 8, "low": 25, "minimum": 90}     # (2026-11-21: high gets its own at 9.5 m; minimum's total kept at 315)
-SPACING = {"high": 9.5, "medium": 9.5, "low": 9.0, "minimum": 8.0}
+ADD = {"high": 65, "medium": 1000, "low": 1000, "minimum": 90}     # (2026-11-21: high gets its own at 9.5 m; minimum's total kept at 315)
+SPACING = {"high": 9.5, "medium": 10.0, "low": 10.0, "minimum": 8.0}
+# (2026-11-23 play test: "you can see how much fuller and more lush minimum feels compared to low ... I want whatever
+# setting minimum used to determine where the trees go to be used for low ... Medium could also be a bit more lush.
+# High is fine as is." Each tree goes where the lawn is farthest from any tree, so what shaped a town is the gap left
+# when it stopped: minimum stopped at its count (90) with no spot more than 10.0 m from a tree, low at 25 with gaps of
+# 15.2 m, medium at 8 with 23.2 m. Low and medium now fill to minimum's 10.0 m, however many trees that takes.)
+# `--only medium,low` writes just those settings' trees (the others are worked out, as the lower ones build on them,
+# but their files are left as they are: minimum is kept as it was liked, 315 trees, laid before low got its new ones).
+ONLY = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else None
+if ONLY: sys.argv = sys.argv[:sys.argv.index("--only")]
 
 # make_v22.py's masks (houses, landmarks, streets, door paths, water ...), without running its plan writing
 src = open(os.path.join(HERE, "..", "make_v22.py"), encoding="utf-8").read()
@@ -77,5 +86,6 @@ for setting in ("high", "medium", "low", "minimum"):
     # every tree stands on this density's own ground (its hills differ from the full town's)
     for t in trees:
         t["y"] = round(g(t["x"], t["z"]), 3)
-    json.dump({"trees": trees}, open(os.path.join(OUT, f"trees_{setting}.json"), "w"), indent=1)
+    if ONLY is None or setting in ONLY:
+        json.dump({"trees": trees}, open(os.path.join(OUT, f"trees_{setting}.json"), "w"), indent=1)
     print(f"{setting:8s} trees: {len(added)} added here, {len(trees) - len(props['trees'])} more than the full town in all")

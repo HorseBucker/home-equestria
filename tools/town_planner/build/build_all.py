@@ -45,6 +45,7 @@ if "scenery" in todo:
     gd("dump_scenery.gd")
     py("plan_scenery.py", PLAN)
     gd("apply_scenery.gd")
+    gd("round_bridges.gd")                # the three bridges to Town Hall: higher arches, posts to the ground
 if "props" in todo:
     py("plan_props.py", PLAN)
     gd("apply_props.gd")

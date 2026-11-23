@@ -43,7 +43,10 @@ const MARKET_STALL := "Town/Market/kiosk_01_02"
 ## the homestead, not to the region's map spawn (Sweet Apple Acres' is ~1 km east of the barn the
 ## Apples live by, so AJ, Apple Bloom and Twilight walked the opposite way; player report
 ## 2026-10-28). "alt" adds the words ponies use for it ("the farm", "the orchard").
-const REGION_HOMESTEADS := {"sweet_apple_acres": {"landmark": "landmark:appleacres_barned_01", "alt": "farm orchard apple farm"}}
+## (Ponyville overhaul, 2026-11-23 play test: asked to lead him to the barn from the schoolhouse, Apple Bloom ran east
+## past Carrot Top's farm toward where the old map had the farm. Its barn is a walk-in home here, "house:...", not a
+## landmark, so the region fell back to its world spawn 950 m east: the places are tried in turn, a home at its door.)
+const REGION_HOMESTEADS := {"sweet_apple_acres": {"landmark": "landmark:appleacres_barned_01", "places": ["landmark:appleacres_barned_01", "house:sweet_apple_acres_barn"], "alt": "farm orchard apple farm"}}
 static var _cache: Array = []
 static var _stamp := -INF
 
@@ -89,8 +92,22 @@ static func entries(tree: SceneTree) -> Array:
 		if id.begins_with("bridge_"):
 			at = beside_bridge(node as Node3D)
 			label = str(BRIDGE_NAMES.get(id, label))
-		out.append({"id": "landmark:" + id, "label": label, "kind": "landmark", "position": at, "node": node,
-			"town_destination": id in NAMED_PLACES})
+		var entry := {"id": "landmark:" + id, "label": label, "kind": "landmark", "position": at, "node": node,
+			"town_destination": id in NAMED_PLACES}
+		# Ponyville overhaul (2026-11-23 play test): meeting at the Hayburger is on the street beside its front door,
+		# where its customers leave (hayburger_runtime.gd DeparturePoint), not a spot probed out from the middle of
+		# the building toward whoever asks (that put it against the side walls: "Search budget reached" 2.6 m short)
+		if id == "burger_joint_01":
+			var customers: Node = tree.get_first_node_in_group("hayburger_customers")
+			var markers: Variant = customers.get("_markers") if customers != null else null
+			var departure: Node3D = (markers as Dictionary).get("DeparturePoint") as Node3D if markers is Dictionary else null
+			if is_instance_valid(departure) and departure.is_inside_tree() and departure.global_position.distance_to(at) < 20.0:
+				entry.position = departure.global_position; entry.open_ground = true
+		# Ponyville overhaul (2026-11-23 play test: asked to lead him into Fluttershy's cottage, Applejack took him to its
+		# door and no further): a landmark with a walk-in home is its front door; going in is that home's place.
+		for home: Node in tree.get_nodes_in_group("house_interiors"):
+			if home is Node3D and home.has_method("place_id") and node.is_ancestor_of(home): entry.inside_id = str(home.place_id()); break
+		out.append(entry)
 	# Generic repeated labels (benches, lamps, fair tents) are not destinations.
 	out = out.filter(func(e): return e.kind != "landmark" or int(seen.get(e.label, 0)) <= 2)
 	for town: Node in tree.get_nodes_in_group("town_roots"):
@@ -121,6 +138,16 @@ static func entries(tree: SceneTree) -> Array:
 			out.append({"id": "landmark:balloon", "label": "Hot-air balloon", "kind": "landmark",
 				"position": (balloon as Node3D).to_global(Vector3(0, 0, -3.6)), "node": balloon, "open_ground": true})
 			break
+	# Ponyville overhaul (2026-11-23): the barn is a walk-in home here ("house:sweet_apple_acres_barn"), and its old
+	# landmark id, which the day tables and routines still name (outings, hay bale stacking), found nothing: met at
+	# its door, as before
+	var has_barn := out.any(func(e: Dictionary) -> bool: return e.id == "landmark:appleacres_barned_01")
+	if not has_barn:
+		for e: Dictionary in out:
+			if e.id == "house:sweet_apple_acres_barn" and is_instance_valid(e.get("node")) and (e.node as Node).has_method("outside"):
+				out.append({"id": "landmark:appleacres_barned_01", "label": "Sweet Apple Acres barn", "kind": "landmark",
+					"position": (e.node as Node).call("outside"), "node": e.node, "open_ground": true, "inside_id": e.id})
+				break
 	for r: Dictionary in WorldLayout.regions():
 		if int(r.get("phase", 0)) >= 7: continue
 		var spawn := WorldLayout.spawn(str(r.id))
@@ -129,8 +156,14 @@ static func entries(tree: SceneTree) -> Array:
 		var homestead: Dictionary = REGION_HOMESTEADS.get(str(r.id), {})
 		if not homestead.is_empty():
 			entry.alt = str(homestead.alt)
-			for e: Dictionary in out:
-				if e.id == homestead.landmark: entry.position = e.position; break
+			var found := false
+			for place: String in homestead.get("places", [homestead.landmark]):
+				for e: Dictionary in out:
+					if e.id != place: continue
+					var node: Variant = e.get("node")
+					entry.position = (node as Node).call("outside") if e.kind == HOUSE_KIND and is_instance_valid(node) and (node as Node).has_method("outside") else e.position
+					found = true; break
+				if found: break
 		out.append(entry)
 	_cache = out.filter(func(e): return _live_entry(e, tree))
 	return _cache
@@ -228,6 +261,7 @@ static func prompt_lines(tree: SceneTree, from: Vector3, local_limit := 30) -> A
 		# both said it was "just past the fountain", which it is not: the list gave no direction)
 		var where := ", %s of you" % compass(e.position - from) if bool(e.get("town_destination", false)) and distance > 40.0 else ""
 		var line := "%s = %s%s (%s, ~%d m)" % [e.id, e.label, where, e.kind, roundi(distance)]
+		if e.has("inside_id"): line += "; this is its front door, to go inside use %s" % e.inside_id
 		if e.kind.begins_with("region"): regions.append([distance, line])
 		else: local.append([distance, line, bool(e.get("town_destination", false)) and distance <= 500.0])
 		if bool(e.get("player_home", false)): home_lines.append(line)

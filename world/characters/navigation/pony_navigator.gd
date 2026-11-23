@@ -687,7 +687,11 @@ func _navigator_tick(delta: float) -> void:
 	if native_follow:
 		# Long trips still plan their next leg here; arrival, steering and stall recovery are the
 		# native follower's (events come back through _on_native_event).
-		if _journey_goal.is_finite() and _request < 0 and not _needs_path and _flat_distance(pony.global_position, target) < 25.0:
+		# (Ponyville overhaul, 2026-11-23: not after the trip failed. _fail left the journey goal set, and this set the
+		# attempts back to 0 and planned the next leg again at once: a destination no route reached was searched for
+		# several times a second, without end, the walk grid sampling ever wider (Applejack standing a minute past the
+		# bridge while the frame rate fell). The action that sent her (pony_action_executor.gd) retries, nearer.)
+		if _journey_goal.is_finite() and _request < 0 and not _needs_path and _flat_distance(pony.global_position, target) < 25.0 and state not in [State.UNREACHABLE, State.BLOCKED]:
 			if not _journey_via.is_empty() or _flat_distance(pony.global_position, _journey_goal) > JOURNEY_LEG * 1.2 or _flat_distance(target, _journey_goal) > 1.0:
 				_journey_attempt = 0
 				_next_leg()

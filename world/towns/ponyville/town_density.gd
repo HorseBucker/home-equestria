@@ -118,6 +118,12 @@ static func fill(root: Node3D) -> void:
 	# The storage chest in the Town Hall (world/props/town_chest/), where an old world's belongings wait too.
 	var chest: Script = load("res://world/props/town_chest/town_chest.gd") as Script
 	if chest != null and chest.can_instantiate(): chest.call("attach", root)
+	# The walk-in schoolhouse and its school day (mitty's Ponyville Schoolhouse, built in: schoolhouse/classroom.gd).
+	var classroom: Script = load("res://world/towns/ponyville/schoolhouse/classroom.gd") as Script
+	if classroom != null and classroom.can_instantiate():
+		var school: Node = classroom.new()
+		school.name = "SchoolhouseClassroom"
+		root.add_child(school)
 	_drop_lone_flowerbeds(root)
 
 

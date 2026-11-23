@@ -277,6 +277,31 @@ tex[rail] = GRAVEL; mix[rail] = 0.0
 wet = ndimage.binary_dilation(water, iterations=1)
 tex[wet] = RIVER_BED; mix[wet] = 0.0
 
+# ---- under the bridges: the banks are grass (2026-11-23 play test: "where bridges are, the roads tend to go down
+# under the bridge and into the water ... I think it'd look better as grass"). Under a bridge the bank slopes down to the
+# water, and the river bed's band (the first metre of bank) and the road's paint blended into it ran from the road
+# down to the water, like the road going on under the deck. The water itself keeps its bed. Only looks: ponies cross on the deck, and the walk grid
+# reads a trail texture (sage, dirt) only where the floor is the ground itself, so a trail down the bank only made the
+# bank under the deck cheaper to route over. Each bridge's footprint (its span, its width and BANK_SIDE either side):
+# the road's ground there lower than BANK_DROP under the bridge's lower end turns to grass; the approach at deck level
+# keeps the road up to the bridge.
+BANK_DROP, BANK_SIDE = 0.35, 0.75
+ground_ = np.fromfile(os.path.join(OUT, "ground.f32"), "<f4").reshape(NZ, NX)
+gx_, gz_ = np.meshgrid(np.arange(NX) + X0 + 0.5, np.arange(NZ) + Z0 + 0.5)
+banks = np.zeros((NZ, NX), bool)
+for b_ in plan.get("bridges", []):
+    (ax_, az_), (bx_, bz_) = b_["a"], b_["b"]
+    length_ = math.dist(b_["a"], b_["b"])
+    ux_, uz_ = (bx_ - ax_) / length_, (bz_ - az_) / length_
+    along_ = (gx_ - ax_) * ux_ + (gz_ - az_) * uz_
+    side_ = np.abs((gx_ - ax_) * -uz_ + (gz_ - az_) * ux_)
+    end_ = min(ground_[int(round(az_)) - Z0, int(round(ax_)) - X0], ground_[int(round(bz_)) - Z0, int(round(bx_)) - X0])
+    banks |= (along_ >= 0) & (along_ <= length_) & (side_ <= b_.get("width", 4.0) / 2 + BANK_SIDE) & (ground_ < end_ - BANK_DROP)
+banks &= np.isin(tex, [SAGE, TRAIL, TOWN_DIRT, RIVER_BED]) & ~water
+tex[banks] = GRASS; mix[banks] = 0.0
+print(f"bridge banks: {int(banks.sum())} m2 of road under the bridges turned to grass")
+
+
 # ---- blend the edges: each square metre fades towards the texture next door over ~1.2 m ----
 EDGE = 1.6
 base = tex.copy()
