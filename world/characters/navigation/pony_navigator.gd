@@ -248,6 +248,19 @@ var _journey_via: Array = []
 var _location_cache: Dictionary = {}
 
 
+## Ponyville overhaul (from modChad's Pathfinding Fix 1.1.0): the avoidance agent's size follows the pony's. It was
+## set once, above, from her profile as it stood then, and the pony size setting and a filly's scale come after it:
+## at 1.35 ponies kept a 0.45 m circle round a 0.61 m body and brushed through each other in a crowd; fillies kept
+## one wider than themselves and swerved round others too widely. Called by set_body_scale (pony_locomotion.gd,
+## spike.gd) and princess_hybrid.gd once it sets her clearance.
+func sync_agent_size() -> void:
+	if agent == null or pony == null or pony.get("profile") == null: return
+	var radius: float = float(pony.profile.radius)
+	var height: float = float(pony.profile.clearance)
+	if not is_equal_approx(agent.radius, radius): agent.radius = radius
+	if not is_equal_approx(agent.height, height): agent.height = height
+
+
 func _ready() -> void:
 	pony = get_parent() as CharacterBody3D
 	assert(pony != null and pony.has_method("set_desired_velocity"))

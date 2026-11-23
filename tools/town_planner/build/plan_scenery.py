@@ -92,7 +92,9 @@ LEVEL = {"hay_pile_small_01": -0.03}
 # (round 8, 2026-11-18: the barn's cobble apron and door step still showed 0.1-0.15 m: -0.07 -> -0.22)
 # pieces that are not buildings and whose model stands over its own node: the Town Square fountain's base is
 # 0.18 m above it, and floated
-SINK = {"fountain_01": 0.2}
+# and the picnic tables, whose model stands on its node: they kept the old pads' lift and stood 9-12 cm off the
+# new ground (2026-11-22 play test: the one before the Hayburger "is floating")
+SINK = {"fountain_01": 0.2, "picnictable_01": 0.086, "picnictable_03": 0.121, "picnictable_04": 0.096}
 # what the old dressing groups leave behind: the round crop patches (14 m discs of soil that stood on the new
 # ground like mounds; the fields get rows of crops instead, plan_props.py)
 # and the 12 x 9 m bush clump behind Fluttershy's cottage: one piece, it hung in the air over the mound's side, and

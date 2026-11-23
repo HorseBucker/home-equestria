@@ -468,6 +468,8 @@ What the second play test added to the steps (2026-11-15):
   round the Crusaders' clubhouse; bunting.
 - Game code, by hand (not rewritten by a build): `world/buildings/house_ceilings.gd` and the route choice in
   `world/navigation/walk_grid_service.gd` (both from modChad's Pathfinding Fix 1.1.0), `CACHE_VERSION` 8;
+  each pony's avoidance circle follows her size, also from it (`pony_navigator.gd` `sync_agent_size`, called from
+  `set_body_scale` in `pony_locomotion.gd` and `spike.gd`, and from `princess_hybrid.gd`, whose clearance is now times her size);
   `world/navigation/river_crossings.gd` (a trip is led over a chain of bridges, not one bridge only; the build
   rewrites only its `BRIDGE_ENDS` and no longer resets the file); `world/props/ponyville_kit/kit_dressing.gd` (the
   flower meadow's clumps are dots of colour past their own range); `world/buildings/cloudominium/cloud_drift.gd`;
