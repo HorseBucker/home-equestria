@@ -147,10 +147,13 @@
 	}
 
 	// Snow caps (dev 2026-09-24): above ~700 m on ground flat enough to hold it; the line
-	// wanders +-30 m so it does not read as a contour. Canterlot's city sits below 510 m.
+	// wanders +-30 m so it does not read as a contour. Canterlot's city (850 m since its 2026-11-28
+	// remake, plaza at x 822, z -2269) keeps clear of it: round the city the line rises to ~1150 m,
+	// so its ground and rock read the same as its slab meshes, and the peaks above keep their caps.
 	{
 		vec3 c_world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 		float c_line = 700.0 + 30.0 * (sin(c_world.x * .004 + sin(c_world.z * .003) * 2.0) + sin(c_world.z * .005 + c_world.x * .001));
+		c_line += 450.0 * (1.0 - smoothstep(700.0, 1300.0, length(c_world.xz - vec2(822.0, -2269.0))));
 		float c_cover = smoothstep(c_line - 60.0, c_line + 80.0, c_world.y) * smoothstep(.35, .62, normalize(w_normal).y);
 		ALBEDO = mix(ALBEDO, vec3(.92, .94, .98), clamp(c_cover, 0.0, 1.0));
 	}

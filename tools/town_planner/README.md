@@ -11,7 +11,7 @@ from the project folder.
 
 | | |
 |---|---|
-| `planner.html` | The planner. Open it in a browser. It keeps the plan between visits; "Save plan" downloads it. |
+| `planner.html` | The planner. Open it in a browser. It keeps the plan between visits; "Save plan" downloads it. Its Canterlot tab (`planner.html?town=canterlot`) is for the Canterlot remake: see `canterlot/README.md`. |
 | `ponyville_planV28_high.json` | The plan the game is built from (High density, 260 houses). |
 | `ponyville_planV28_{medium,low,minimum}.json` | The plans for the other town density settings. |
 | `ponyville_traced_plan.json` | The first plan, traced from the official map by `trace_map.py`. |

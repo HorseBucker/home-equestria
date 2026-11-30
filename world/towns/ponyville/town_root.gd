@@ -21,3 +21,5 @@ func _ready() -> void:
 	preload("res://world/towns/ponyville/watch_day.gd").attach(self)
 	# Flower Gifts' patches and Anon's Mailbox, set off the old town's spots (mod_spots.gd)
 	preload("res://world/towns/ponyville/mod_spots.gd").attach(self)
+	# Canterlot remake: the city's slab, jutting out of the mountain over the drop (world/canterlot/canterlot_ground.gd)
+	preload("res://world/canterlot/canterlot_ground.gd").attach(self)

@@ -1,0 +1,30 @@
+{
+	"sculpt": {
+		"-1_-4": "-1_-4/canterlot_wipe_20261128",
+		"0_-4": "0_-4/canterlot_wipe_20261128",
+		"1_-4": "1_-4/canterlot_wipe_20261128",
+		"-1_-3": "-1_-3/canterlot_wipe_20261128",
+		"0_-3": "0_-3/canterlot_wipe_20261128",
+		"1_-3": "1_-3/canterlot_wipe_20261128",
+		"2_-3": "2_-3/canterlot_wipe_20261128",
+		"-1_-2": "-1_-2/canterlot_wipe_20261128",
+		"0_-2": "0_-2/canterlot_wipe_20261128",
+		"1_-2": "1_-2/canterlot_wipe_20261128",
+		"2_-4": "2_-4/rail_network_1790417502",
+		"2_-2": "2_-2/canterlot_wipe_20261128"
+	},
+	"surface": {
+		"-1_-4": "surface/-1_-4/1789343707_4534732311",
+		"0_-4": "surface/0_-4/rail_network_1790417502",
+		"1_-4": "surface/1_-4/rail_network_1790417502",
+		"-1_-3": "surface/-1_-3/1789343707_4534703892",
+		"0_-3": null,
+		"1_-3": "surface/1_-3/rail_network_1790417502",
+		"2_-3": "surface/2_-3/rail_network_1790417502",
+		"-1_-2": "surface/-1_-2/rail_network_1790417502",
+		"0_-2": "surface/0_-2/rail_network_1790417502",
+		"1_-2": "surface/1_-2/grass_reset_1790238440",
+		"2_-4": "surface/2_-4/rail_network_1790417502",
+		"2_-2": null
+	}
+}
