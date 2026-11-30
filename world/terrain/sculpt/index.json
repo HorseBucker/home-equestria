@@ -1,7 +1,7 @@
 {
   "tiles": {
     "-1_-1": "-1_-1/ponyville_overhaul_20261113",
-    "-1_-2": "-1_-2/canterlot_wipe_20261128",
+    "-1_-2": "-1_-2/canterlot_mountain_20261128",
     "-1_-7": "-1_-7/rail_network_1790417502",
     "-1_0": "-1_0/ponyville_overhaul_20261113",
     "-1_1": "-1_1/rail_network_1790417502",
@@ -88,8 +88,8 @@
     "6_1": "6_1/rail_network_1790417502",
     "7_-2": "7_-2/rail_network_1790417502",
     "7_-3": "7_-3/rail_network_1790417502",
-    "-1_-4": "-1_-4/canterlot_wipe_20261128",
-    "-1_-3": "-1_-3/canterlot_wipe_20261128",
+    "-1_-4": "-1_-4/canterlot_mountain_20261128",
+    "-1_-3": "-1_-3/canterlot_mountain_20261128",
     "0_-3": "0_-3/canterlot_mountain_20261128",
     "2_-2": "2_-2/canterlot_mountain_20261128"
   },

@@ -162,3 +162,24 @@ Its docstring lists what it changes. In short:
 - the balcony is the hand-drawn W21 outline, scaled to the painting;
 - the harbor's northern hub is round;
 - the Lake Canal runs 7 m wide from the lake and widens to 10 m on the ring.
+
+## Stage 4: the V10 blockout in the game (work in progress)
+
+V10 (the approved layout) is built in the game as a blockout: terrain, stone, walls and water. **Status, known problems
+and next steps: [NEXT_STEPS.md](NEXT_STEPS.md).** `canterlot_planV10_review.json` is V10 with only the essential notes
+(the planner's current blueprint).
+
+| Step | Script | What it does |
+|---|---|---|
+| 1 | `prepare_build.py` | Writes `canterlot_plan.json` from `canterlot_planV10.json`: the whole layout grown 1.45x about the plaza (about 72% of the designer's V4); river and bridge widths 1.2x, the sunken basins 1.2x deeper; the mountain's far marks drawn in. |
+| 2 | `blockout.py pieces` | Writes `out/pieces.json`: the exact polygons of everything built of stone (the castle, the city's front edges, the basins, the amphitheater, the balcony, the harbor's outer hubs, river troughs over air) and the stairs. |
+| 3 | `build_mountain.py <ground> [--write]` | The terrain: a tall fluted crag north-east of the city (summit ~1,860 m) on a broad base, a hydraulic erosion pass, the city's districts dead level, the shoulder under the city's front, the forecourt and the start of the road; the rock carved below every stone piece. Saves `out/terrain_h.npy` for step 5. |
+| 4 | `check_terrain.py` | Spikes, teeth along banks, the districts' levels, the rock under the stone; `out/check_shade.png`. |
+| 5 | `blockout.py meshes` | Writes `out/blockout.json` (the stone, walls, gates, towers, bridges, stairs, quays, water and falls). |
+| 6 | `apply_wipe_half.gd`, then `-- --name mountain` | Bakes the Very Low terrain copy (restore `world/terrain/data_half` from ponyville-overhaul first). |
+| 7 | `build_blockout.gd` | Makes `world/canterlot/platform.scn` (8 meshes, ~125k triangles); `world/canterlot/canterlot_ground.gd` puts it in the world. |
+
+**The ground export for step 3** is a 1 m export of the site with no mountain on it, `-400..2700 x -4200..-800`. Point
+the regions listed in `mountain_undo.json` back at their earlier overlays in `world/terrain/sculpt/index.json`, then
+run `export_terrain.gd -- --out <dir> --bounds -400 2700 -4200 -800 1`. Put the index back afterwards (step 3's
+`--write` rewrites it).
