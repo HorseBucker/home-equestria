@@ -20,6 +20,8 @@ var pony_scale := 1.0
 var coats: Array = [""]
 ## A cutie mark texture to try in place of hers ("" = her own).
 var mark := ""
+## The sun's rotation in degrees (x, y): the default lights her from the front left.
+var sun_rotation := Vector2(-40, 150)
 var camera: Camera3D
 
 
@@ -31,6 +33,7 @@ func _ready() -> void:
 		if args[i] == "--scale" and i + 1 < args.size(): pony_scale = float(args[i + 1])
 		if args[i] == "--coats" and i + 1 < args.size(): coats = Array(args[i + 1].split(","))
 		if args[i] == "--mark" and i + 1 < args.size(): mark = args[i + 1]
+		if args[i] == "--sun" and i + 1 < args.size(): sun_rotation = Vector2(float(args[i + 1].get_slice(",", 0)), float(args[i + 1].get_slice(",", 1)))
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	get_window().size = Vector2i(1100, 1100)
 	_stage()
@@ -54,7 +57,7 @@ func _stage() -> void:
 	env.environment = e
 	add_child(env)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-40, 150, 0)   # from the front left, as for a portrait
+	sun.rotation_degrees = Vector3(sun_rotation.x, sun_rotation.y, 0)
 	sun.light_energy = 1.1
 	sun.shadow_enabled = true
 	add_child(sun)

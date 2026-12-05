@@ -9,6 +9,13 @@ extends "res://world/characters/background/background_pony.gd"
 ##
 ## Hair: a mane on Amethyst Star's rig and tail (hair/reckless_<mane>.scn, built by
 ## tools/mods/sgt_reckless/build_hair.gd), recoloured to one blonde here.
+##
+## Eyes, after her show-style reference (eye study 2026-12-04, tools/mods/sgt_reckless/eye_lab.tscn):
+## a larger iris (0.78 of the art, the game's 0.68), a pupil at 88 % of the shader's own ellipse
+## (its metric grows by 1/0.88^2; her expressions still dilate it on top), a brighter iris shading mask
+## (textures/eye_tint_*.png: the game's gradient raised from 0.25-0.65 to 0.60-1.0, with a thin dark
+## rim; eye_masks.py) and a little self-glow so they stay bright in shade. Set on her own head's
+## show-iris materials, so no other pony changes.
 
 const BODY_MARKS := preload("res://mods/sgt_reckless/textures/body_marks.png")
 const HEAD_MARKS := preload("res://mods/sgt_reckless/textures/head_marks.png")
@@ -16,6 +23,55 @@ const HEAD_MARKS := preload("res://mods/sgt_reckless/textures/head_marks.png")
 @export var hair_color := Color("fbf1b4")
 ## Coat textures by "<layer>|<coat colour>", shared by every copy of her with that coat.
 static var _coats := {}
+
+const EYE_TINTS := {"L": preload("res://mods/sgt_reckless/textures/eye_tint_L.png"), "R": preload("res://mods/sgt_reckless/textures/eye_tint_R.png")}
+const IRIS_SCALE := 0.78
+const PUPIL_SIZE := 0.88
+const EYE_GLOW := 0.22
+## iris.gdshader's own pupil ellipse.
+const PUPIL_METRIC := Vector3(8.846705, 0.007479, 8.110767)
+var _eyes_waiting := false
+
+
+## The head dresses its coat, mouth and lids here when she loads and on every re-dress. Its eye
+## materials can come later than that, so her eye settings are retried for a few seconds.
+func _dress_head() -> void:
+	super()
+	_wait_for_eyes()
+
+
+func _wait_for_eyes() -> void:
+	if _eyes_waiting: return
+	_eyes_waiting = true
+	for attempt in 40:
+		if not is_inside_tree(): break
+		if _dress_eyes() >= 2: break
+		await get_tree().create_timer(0.25).timeout
+		if not is_instance_valid(self): return
+	_eyes_waiting = false
+
+
+## Her eye settings on each show-iris material of her head; returns how many have them.
+func _dress_eyes() -> int:
+	var done := 0
+	if head == null or not is_instance_valid(head): return done
+	var layers: Variant = head.get("_eye_layers")
+	if not layers is Array: return done
+	for material: Variant in layers:
+		var eye := material as ShaderMaterial
+		if eye == null or not eye.has_meta("show_iris"): continue
+		done += 1
+		if eye.get_meta("reckless_eyes", false): continue
+		eye.set_meta("reckless_eyes", true)
+		eye.set_shader_parameter("iris_scale", IRIS_SCALE)
+		# The game mirrors the ellipse's tilt for one eye (openpony_mare.gd): keep its sign.
+		var current: Variant = eye.get_shader_parameter("pupil_metric")
+		var tilt := -1.0 if current is Vector3 and (current as Vector3).y < 0.0 else 1.0
+		var metric := Vector3(PUPIL_METRIC.x, PUPIL_METRIC.y * tilt, PUPIL_METRIC.z) / (PUPIL_SIZE * PUPIL_SIZE)
+		eye.set_shader_parameter("pupil_metric", metric)
+		eye.set_shader_parameter("tint_mask", EYE_TINTS["L" if bool(eye.get_meta("left_eye", false)) else "R"])
+		eye.set_shader_parameter("glow", EYE_GLOW)
+	return done
 
 
 func _apply_show_shading(model: Node) -> void:
