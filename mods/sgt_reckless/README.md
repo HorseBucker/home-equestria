@@ -1,6 +1,6 @@
 # Sgt. Reckless
 
-A resident mod for Home: Equestria 0.3.2. Sgt. Reckless moves into Ponyville: a sturdy earth pony
+A resident mod for Home: Equestria 0.3.3.2. Sgt. Reckless moves into Ponyville: a sturdy earth pony
 mare with a golden blonde mane, white stockings and a blaze. On Earth she was the U.S. Marines'
 pack horse in the Korean War; now she hauls loads for anypony, trots around town every morning and
 eats anything she can get her hooves on.

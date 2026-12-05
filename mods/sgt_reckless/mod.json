@@ -4,7 +4,7 @@
 	"version": "0.1.1",
 	"author": "HorseBucker",
 	"description": "Sgt. Reckless moves into Ponyville: a sturdy earth pony mare with white stockings and a blaze, once a Marine pack horse on Earth, now a pony who hauls loads for anypony and eats anything she can get her hooves on. Worlds made before the mod get her once; move or remove her in Settings > World > Who lives where.",
-	"game_version": "0.3.2-maredev",
+	"game_version": "0.3.3.2-maredev",
 	"entry": "res://mods/sgt_reckless/main.gd",
 	"extends": [
 		"res://mods/sgt_reckless/ext/player_bonds.gd"
