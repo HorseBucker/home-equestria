@@ -24,6 +24,7 @@ const CONFIG := preload("res://world/population/pony_population_config.gd")
 const SHUTDOWN := preload("res://world/shutdown_waits.gd")
 const MAP_DATA := "res://world/ui/pony_map_data.gd"
 const MAP_ICON := preload("res://mods/sgt_reckless/marks/map_icon.png")
+const PICTURES := "res://world/ui/population/pictures.gd"
 const IDENTITY := preload("res://mods/sgt_reckless/sgt_reckless.tres")
 const BONDS := "res://world/relationships/player_bonds.gd"
 ## A method only her extension has.
@@ -127,6 +128,16 @@ func _add_map_icon() -> void:
 	grown.blit_rect(sheet, Rect2i(Vector2i.ZERO, sheet.get_size()), Vector2i.ZERO)
 	grown.blit_rect(cell, Rect2i(Vector2i.ZERO, cell.get_size()), Vector2i(0, top))
 	data.set("atlas", ImageTexture.create_from_image(grown))
+	# Settings > World > Who lives where draws a resident without a photo as a coat disc with her
+	# mark cut from this sheet, but reads the sheet from its file (world/ui/population/pictures.gd
+	# _atlas), where her cell is not: give it the grown sheet too, so her disc shows her mark the
+	# right way up, as the map does.
+	var pictures := load(PICTURES) as Script
+	if pictures != null:
+		var sheet_for_cards := grown.duplicate() as Image
+		if sheet_for_cards.get_format() != Image.FORMAT_RGBA8: sheet_for_cards.convert(Image.FORMAT_RGBA8)
+		pictures.set("_atlas", sheet_for_cards)
+		if pictures.get("_atlas") != sheet_for_cards: push_warning("[sgt_reckless] Who lives where cannot show her cutie mark in this game version")
 	var coat: Color = IDENTITY.coat_fill
 	(icons as Dictionary)[PONY] = {"name": IDENTITY.display_name, "coat": [coat.r, coat.g, coat.b, 1.0],
 		"rect": [0, top, cell.get_width(), cell.get_height()], "blank": false}
