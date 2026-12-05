@@ -7,6 +7,9 @@ const HAIR := "res://mods/sgt_reckless/hair/reckless_%s.scn"
 const SHOTS := {
 	"three_quarter": [Vector3(-1.25, 0.95, -1.55), Vector3(0, 0.55, -0.05), 40.0],
 	"face": [Vector3(-0.32, 0.98, -1.05), Vector3(0, 0.86, -0.32), 32.0],
+	"front": [Vector3(0.0, 0.93, -1.0), Vector3(0, 0.84, -0.3), 28.0],
+	"snout_side": [Vector3(0.95, 0.88, -0.5), Vector3(0, 0.82, -0.4), 24.0],
+	"snout_low": [Vector3(-0.45, 0.7, -1.05), Vector3(0, 0.8, -0.38), 26.0],
 	"side": [Vector3(2.1, 0.75, 0.05), Vector3(0, 0.52, 0.05), 38.0],
 	"back": [Vector3(1.0, 1.1, 1.7), Vector3(0, 0.55, 0.15), 40.0],
 	"flank_left": [Vector3(-1.25, 0.65, 0.25), Vector3(0, 0.52, 0.2), 26.0],
@@ -105,6 +108,12 @@ func _shoot(variant: String, coat := "") -> void:
 		await get_tree().physics_frame
 		pony.global_position = Vector3(0, pony.global_position.y, 0)
 		pony.rotation = Vector3.ZERO
+		# Eyes held fully open for the pictures: no blinks, no idle lid moods.
+		if i == 0:
+			var motion: Object = pony.get("eye_motion")
+			if motion != null: motion.set("blink_enabled", false)
+			var faces: Object = pony.get("expressions")
+			if faces != null: faces.set("idle_lids_enabled", false)
 	for shot: String in SHOTS:
 		var spec: Array = SHOTS[shot]
 		var k := pony_scale

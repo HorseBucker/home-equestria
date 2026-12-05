@@ -9,6 +9,13 @@ extends Node
 ## the game's own config script (load_file, assign, save_file). That she was offered is remembered
 ## in Mods.state("sgt_reckless").added, so if the player moves or removes her in Settings > World >
 ## Who lives where, she stays where the player put her.
+##
+## She knows a human on sight (ext/player_bonds.gd, a script extension of the game's player bonds).
+## An extension only reaches what loads the game script after the mod loader applies it, and
+## another mod's extension applied first (Sit Anywhere's desktop_player.gd, through the carry
+## code) can load player_bonds.gd early: the world's bonds object was then the game's own, and she
+## met Anon as an unknown creature (2026-12-05, game 0.3.3.2 with the bundled mods). So when a world
+## starts, the live bonds object is switched to her extension in place, its data carried over.
 
 const ID := "sgt_reckless"
 const PONY := "sgt_reckless"
@@ -18,18 +25,23 @@ const SHUTDOWN := preload("res://world/shutdown_waits.gd")
 const MAP_DATA := "res://world/ui/pony_map_data.gd"
 const MAP_ICON := preload("res://mods/sgt_reckless/marks/map_icon.png")
 const IDENTITY := preload("res://mods/sgt_reckless/sgt_reckless.tres")
+const BONDS := "res://world/relationships/player_bonds.gd"
+## A method only her extension has.
+const OURS := "_reckless_name_line"
 ## How long to wait for the world's population (physics frames, about 20 s).
 const TRIES := 1200
 
 
 func _ready() -> void:
 	_add_map_icon()
+	Mods.world_starting.connect(func(game: Node, _is_new: bool) -> void: _bind_bonds(game))
 	Mods.world_ready.connect(_on_world_ready)
 	# A mod switched on mid-game has missed world_ready.
 	if Mods.game != null: _on_world_ready(Mods.game)
 
 
 func _on_world_ready(game: Node) -> void:
+	_bind_bonds(game)
 	for attempt in TRIES:
 		if not is_instance_valid(game) or not game.is_inside_tree(): return
 		if _settle(game): return
@@ -70,6 +82,30 @@ func _settle(game: Node) -> bool:
 	state["added"] = done
 	Mods.save_changed()
 	return true
+
+
+## The world's player bonds object running her extension (see the top). True when it does.
+func _bind_bonds(game: Node) -> bool:
+	if not is_instance_valid(game): return false
+	var context: Variant = game.get("world_context")
+	if not context is Node or not is_instance_valid(context): return false
+	var bonds: Variant = (context as Node).get("player_bonds")
+	if not bonds is Node or not is_instance_valid(bonds): return false
+	if (bonds as Node).has_method(OURS): return true
+	# What the game path holds now: her extension, unless the loader could not apply it.
+	var ours := load(BONDS) as Script
+	if ours == null or not ours.get_script_method_list().any(func(m: Dictionary) -> bool: return str(m.name) == OURS):
+		push_warning("[sgt_reckless] her player bonds extension is not loaded; she will meet Anon like any pony")
+		return false
+	# set_script() drops the script's variables: carry them across (her script adds none).
+	var kept := {}
+	for property: Dictionary in (bonds as Node).get_property_list():
+		if int(property.usage) & PROPERTY_USAGE_SCRIPT_VARIABLE: kept[property.name] = (bonds as Node).get(property.name)
+	(bonds as Node).set_script(ours)
+	for key: String in kept: (bonds as Node).set(key, kept[key])
+	var ok := (bonds as Node).has_method(OURS)
+	print("[sgt_reckless] the world's player bonds %s her extension (another mod loaded the game's first)" % ("now run" if ok else "could not take"))
+	return ok
 
 
 ## Her cutie mark on the map: one 96 px cell added below the game's icon sheet.

@@ -34,17 +34,28 @@ LEGS = {  # leg axis (x, z) at sock height, rest pose
 	"back": [(-0.072, 0.315), (0.072, 0.315)],
 }
 
-# Blaze, after the first reference picture: one soft band of even width with rounded ends, from the
-# top of the snout's bridge (above the nose tip) up between the eyes, ending just past their tops.
+# Blaze, after the user's drawings over her face (2026-12-05) and the reference: from over the tip of
+# the nose (a little onto the muzzle's forward-facing front), up the bridge between the eyes, ending
+# in a blunt tip under the forelock. The sides run nearly parallel (flaring a touch toward the muzzle)
+# until BLAZE_NARROW_FROM of the way up, then ease in to a blunt tip. The edges are clean but wobble
+# very slightly, a little differently on each side, like a real marking.
 # It is laid out along the face's own curve: s is the angle about a point inside the head (in the
 # y-z plane), so the band runs on over the bend from snout to forehead without a seam.
 BLAZE_CENTRE = (0.80, -0.30)  # (y, z) the angle is measured about
 BLAZE_RADIUS = 0.15           # metres per radian of that angle, near the face
-BLAZE_FROM_DEG = 29.0         # lower end: the top of the bridge, above the nose tip
-BLAZE_TO_DEG = 56.0           # upper end: up the forehead toward the forelock
-BLAZE_HALF = 0.036            # half width
-BLAZE_SOFT = 0.011            # soft edge (each side of the outline)
-BLAZE_END_ROUND = 2.5         # ends rounder than flat but shorter than a half circle (this squeezes them)
+BLAZE_FROM_DEG = 24.0         # lower end: over the nose tip, clear of the nostrils
+BLAZE_TO_DEG = 57.0           # upper end: the tip, below the forelock
+BLAZE_HALF = 0.031            # half width along the bridge
+BLAZE_FLARE = 0.004           # extra half width at the muzzle end
+BLAZE_NARROW_FROM = 0.63      # share of the length where the sides start (gently) to draw in
+BLAZE_HALF_TOP = 0.013        # half width at the tip (blunt)
+BLAZE_SOFT = 0.0015           # soft edge along the sides
+BLAZE_SOFT_TOP = 0.002        # soft edge at the tip
+BLAZE_WOBBLE = 0.0007         # edge wobble (m)
+BLAZE_BOTTOM = 0.0487        # the lower edge (s, m): flat across the top of the nose, as before
+BLAZE_CORNER_X = 0.013        # the lower corners' rounding: across (m) ...
+BLAZE_CORNER_S = 0.016        # ... and along the face (m; longer, the nose top is seen foreshortened)
+BLAZE_TIP_ROUND = 1.0         # the tip: a half circle
 
 
 def load(path):
@@ -95,15 +106,33 @@ def sock_mask(p, n):
 def blaze_mask(p, n):
 	x, y, z = p[:, 0], p[:, 1], p[:, 2]
 	# Front and top surfaces only: the snout's sides and the cheeks stay coat.
-	facing = smooth(0.80, 0.50, np.abs(n[:, 0])) * np.clip(np.maximum(-n[:, 2], n[:, 1]) * 2.0, 0, 1)
+	# (A late, short fade: an early one blurred the blaze's sides on the rounded snout.)
+	facing = smooth(0.92, 0.86, np.abs(n[:, 0])) * np.clip(np.maximum(-n[:, 2], n[:, 1]) * 4.0, 0, 1)
 	angle = np.degrees(np.arctan2(y - BLAZE_CENTRE[0], -(z - BLAZE_CENTRE[1])))
 	s0 = np.radians(BLAZE_FROM_DEG) * BLAZE_RADIUS
 	s1 = np.radians(BLAZE_TO_DEG) * BLAZE_RADIUS
 	along = np.radians(angle) * BLAZE_RADIUS
-	# Distance to the band's centre segment (a capsule): even width, round ends.
-	beyond = np.maximum(np.maximum(s0 - along, along - s1), 0.0)
-	d = np.hypot(x, beyond * BLAZE_END_ROUND) - BLAZE_HALF
-	return facing * (1.0 - smooth(-BLAZE_SOFT, BLAZE_SOFT, d))
+	t = np.clip((along - s0) / (s1 - s0), 0.0, 1.0)
+	# Width: a slight flare toward the muzzle, even up the bridge, then drawn in toward the tip.
+	u = np.clip((t - BLAZE_NARROW_FROM) / (1.0 - BLAZE_NARROW_FROM), 0.0, 1.0)
+	inward = u * u * (3.0 - 2.0 * u)   # eases in: no sudden shoulder where it starts
+	half = BLAZE_HALF + BLAZE_FLARE * (1.0 - t) ** 2
+	half = half + (BLAZE_HALF_TOP - half) * inward
+	# A slight, uneven wobble of each edge (different phases left and right).
+	side = np.sign(x)
+	half = half + BLAZE_WOBBLE * (np.sin(along * 95.0 + 1.3 * side) * 0.65 + np.sin(along * 230.0 + 2.1 + 0.7 * side) * 0.35) * (1.0 - u)
+	beyond_high = np.maximum(along - s1, 0.0)
+	d = np.hypot(np.abs(x), beyond_high * BLAZE_TIP_ROUND) - half
+	# The lower end: straight sides down to a flat edge, with rounded (oval) corners.
+	qx = np.abs(x) - (half - BLAZE_CORNER_X)
+	qs = (BLAZE_BOTTOM + BLAZE_CORNER_S) - along
+	corner = (np.hypot(np.maximum(qx, 0.0) / BLAZE_CORNER_X, np.maximum(qs, 0.0) / BLAZE_CORNER_S) - 1.0) * BLAZE_CORNER_X
+	edge = np.maximum(np.abs(x) - half, BLAZE_BOTTOM - along)
+	low = np.where((qx > 0.0) & (qs > 0.0), corner, edge)
+	d = np.where(along < BLAZE_BOTTOM + BLAZE_CORNER_S, low, d)
+	soft = BLAZE_SOFT + (BLAZE_SOFT_TOP - BLAZE_SOFT) * u
+	shape = 1.0 - smooth(-soft, soft, d)
+	return facing * shape
 
 
 def paint(parts, size, mask_fn):
@@ -160,7 +189,7 @@ def main():
 	os.makedirs(OUT, exist_ok=True)
 	body = paint([load(os.path.join(probe, "body_0.bin"))], 2048, sock_mask)
 	save(body, os.path.join(OUT, "body_marks.png"))
-	heads = paint([load(os.path.join(probe, "head_%d.bin" % s)) for s in range(8)], 1024, blaze_mask)
+	heads = paint([load(os.path.join(probe, "head_%d.bin" % s)) for s in range(8)], 2048, blaze_mask)
 	save(heads, os.path.join(OUT, "head_marks.png"))
 	for old in ("body_coat.png", "head_coat.png"):
 		for suffix in ("", ".import"):
