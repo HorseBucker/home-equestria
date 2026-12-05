@@ -1,0 +1,9 @@
+{
+	"id": "hide_hud_lab",
+	"name": "Hide HUD test (local only)",
+	"version": "0.0.1",
+	"author": "HorseBucker",
+	"description": "Screenshots of Hide HUD at work when HIDE_HUD_LAB names a folder. Never released.",
+	"game_version": "0.3.3.2-maredev",
+	"entry": "res://mods/hide_hud_lab/lab.gd"
+}

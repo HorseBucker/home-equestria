@@ -1,0 +1,10 @@
+{
+	"id": "hide_hud",
+	"name": "Hide HUD",
+	"version": "1.0.0",
+	"author": "HorseBucker",
+	"description": "Press Insert to hide the HUD (hotbar, prompts, map, crosshair and the rest) and Insert again to bring it back. Menus still open as normal. Desktop.",
+	"game_version": "0.3.3.2-maredev",
+	"api": 1,
+	"entry": "res://mods/hide_hud/main.gd"
+}
