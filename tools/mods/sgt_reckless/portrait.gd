@@ -18,6 +18,8 @@ var variants: Array = ["applejack", "amethyst", "minuette", "derpy"]
 var pony_scale := 1.0
 ## Coat colours to try ("" = her own); each gets every shot.
 var coats: Array = [""]
+## A cutie mark texture to try in place of hers ("" = her own).
+var mark := ""
 var camera: Camera3D
 
 
@@ -28,6 +30,7 @@ func _ready() -> void:
 		if args[i] == "--variants" and i + 1 < args.size(): variants = Array(args[i + 1].split(","))
 		if args[i] == "--scale" and i + 1 < args.size(): pony_scale = float(args[i + 1])
 		if args[i] == "--coats" and i + 1 < args.size(): coats = Array(args[i + 1].split(","))
+		if args[i] == "--mark" and i + 1 < args.size(): mark = args[i + 1]
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	get_window().size = Vector2i(1100, 1100)
 	_stage()
@@ -88,6 +91,7 @@ func _shoot(variant: String, coat := "") -> void:
 		identity.set("coat_fill", fill)
 		identity.set("coat_shade", Color(fill.r * own_shade.r / own_fill.r, fill.g * own_shade.g / own_fill.g, fill.b * own_shade.b / own_fill.b))
 		identity.set("coat_line", Color(fill.r * own_line.r / own_fill.r, fill.g * own_line.g / own_fill.g, fill.b * own_line.b / own_fill.b))
+	if not mark.is_empty(): identity.set("cutie_mark", load(mark))
 	pony.set("identity", identity)
 	# The near-distance merge caches one plan per identity: keep each variant's apart.
 	pony.set_meta(&"geometry_variant", variant + coat)

@@ -29,8 +29,9 @@ The tools are in `tools/mods/sgt_reckless/`:
 
 - `probe.gd` dumps the body and head geometry the painter needs.
 - `paint_coat.py <probe dir>` paints the marking layers.
-- `cut_mark.py` cuts the cutie mark and map icon out of a source picture (`mark_source.png`, not
-  included).
+- `cut_mark.py` lifts the cutie mark and map icon off a clean picture of it (`mark_source.png`,
+  not included). Import both mark PNGs with mipmaps on (their `.import` files are not in git): the
+  game's own marks have them, and without them the flank patch drew a pale rim around the mark.
 - `build_hair.gd` grafts a mane onto Amethyst Star's hair rig (`hair/reckless_amethyst.scn`).
 - `portrait.tscn` takes pictures of her for review.
 - `test_bonds.gd` prints her first-meeting line next to another pony's.
