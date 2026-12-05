@@ -2,9 +2,13 @@
 the game's pony body (body.glb MareBody) and head (openpony.glb Head).
 
 Inputs: the geometry dumps written by probe.gd (<probe>/body_0.bin, head_0..7.bin).
-Outputs: mods/sgt_reckless/textures/body_marks.png and head_marks.png, RGBA: the marking colour,
-with alpha for how much of it covers the coat. The pony script lays each over her coat colour at
-load (reckless_pony.gd), so the coat colour can change without repainting.
+Outputs, in mods/sgt_reckless/textures/:
+  body_marks.png  1024 px grey mask, white where the stockings cover the coat. The body's coat
+                  shader (cel-shader-base) colours it itself with its two-colour palette (her coat for
+                  black, the marking colour for white; reckless_pony.gd), so nothing is built at load.
+  head_coat.png   1024 px, her head coat with the blaze, in colour: the head's coat shader
+                  (cel-shader-occlusion) has no palette, so it is baked here, in COAT and MARK. Change
+                  COAT with her .tres coat_fill and run this again.
 
     python tools/mods/sgt_reckless/paint_coat.py <probe dir> [--preview <dir>]
 
@@ -22,7 +26,9 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 OUT = os.path.join(ROOT, "mods", "sgt_reckless", "textures")
 
-MARK = np.array([0xEE, 0xE4, 0xDC]) / 255.0     # warm cream, between her two reference pictures
+# Her coat (sgt_reckless.tres coat_fill) and the marking colour (reckless_pony.gd MARK), for the head.
+COAT = np.array([0xC9, 0x9D, 0x6C]) / 255.0
+MARK = np.array([0xEE, 0xE4, 0xDC]) / 255.0
 
 # Stockings: top height (m, rest pose) per leg pair; streaky feathered edge.
 SOCK_FRONT_TOP = 0.215      # just below the knee (pony_wrist at 0.239)
@@ -177,21 +183,32 @@ def paint(parts, size, mask_fn):
 
 
 def save(amount, path):
-	rgba = np.zeros(amount.shape + (4,))
-	rgba[..., :3] = MARK
-	rgba[..., 3] = np.clip(amount, 0, 1)
-	Image.fromarray((rgba * 255 + 0.5).astype(np.uint8), "RGBA").save(path)
+	"""A grey mask: white where the marking covers the coat. The coat shader reads its texture as sRGB
+	colour and blends her coat and marking colours by it (replace_texture_palette), so the amount is
+	stored sRGB-encoded: it reads back as the amount itself."""
+	a = np.clip(amount, 0, 1)
+	encoded = np.where(a <= 0.0031308, a * 12.92, 1.055 * np.power(a, 1 / 2.4) - 0.055)
+	Image.fromarray((encoded * 255 + 0.5).astype(np.uint8), "L").save(path)
+
+
+def save_coat(amount, path):
+	"""The coat with the marking laid over it by amount, as sRGB colour (like Image.blend_rect)."""
+	a = np.clip(amount, 0, 1)[..., None]
+	rgb = COAT * (1.0 - a) + MARK * a
+	Image.fromarray((rgb * 255 + 0.5).astype(np.uint8), "RGB").save(path)
 
 
 def main():
 	probe = sys.argv[1]
 	preview = sys.argv[sys.argv.index("--preview") + 1] if "--preview" in sys.argv else None
 	os.makedirs(OUT, exist_ok=True)
-	body = paint([load(os.path.join(probe, "body_0.bin"))], 2048, sock_mask)
+	# 1024 px each: the soft socks need no more, and the blaze's edge holds at it (its old softness
+	# came from the facing fade, not the size). The head was 2048 px RGBA baked at load (22 MB).
+	body = paint([load(os.path.join(probe, "body_0.bin"))], 1024, sock_mask)
 	save(body, os.path.join(OUT, "body_marks.png"))
-	heads = paint([load(os.path.join(probe, "head_%d.bin" % s)) for s in range(8)], 2048, blaze_mask)
-	save(heads, os.path.join(OUT, "head_marks.png"))
-	for old in ("body_coat.png", "head_coat.png"):
+	heads = paint([load(os.path.join(probe, "head_%d.bin" % s)) for s in range(8)], 1024, blaze_mask)
+	save_coat(heads, os.path.join(OUT, "head_coat.png"))
+	for old in ("body_coat.png", "head_marks.png"):
 		for suffix in ("", ".import"):
 			path = os.path.join(OUT, old + suffix)
 			if os.path.exists(path): os.remove(path)

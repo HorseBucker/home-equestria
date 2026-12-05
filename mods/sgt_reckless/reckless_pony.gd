@@ -1,21 +1,27 @@
 extends "res://world/characters/background/background_pony.gd"
 ## Sgt. Reckless: an ordinary background resident with her own markings and one-colour hair.
 ##
-## Markings: four stockings and a blaze, painted as overlay layers on the body's and the head's UVs
-## (textures/body_marks.png, head_marks.png: the marking colour with alpha for coverage; made by
-## tools/mods/sgt_reckless/paint_coat.py). At load each is laid over her coat colour into one
-## texture (cached per colour). The cel coat shader multiplies its fill by its texture in light and
-## shadow, so each coat material gets a white fill, that texture, and her coat's shade ratio.
+## Markings: four stockings and a blaze, painted on the body's and the head's UVs by
+## tools/mods/sgt_reckless/paint_coat.py, 1024 px each:
+##   textures/body_marks.png  a grey mask (white where the stockings are). The body's coat shader
+##                            (cel-shader-base) colours it with its two-colour palette
+##                            (replace_texture_palette: black -> her coat, white -> MARK), the way the
+##                            game recolours hair;
+##   textures/head_coat.png   her head coat with the blaze, in colour: the head's coat shader
+##                            (cel-shader-occlusion) has no palette.
+## Nothing is built when she loads, and the two add about 5.5 MB (1.0.0 baked two 2048 px coats at
+## load: about 45 MB and a hitch when she appeared). Each coat material gets a white fill and her
+## coat's shade ratio, as the shader multiplies its texture by both.
 ##
 ## Hair: a mane on Amethyst Star's rig and tail (hair/reckless_<mane>.scn, built by
 ## tools/mods/sgt_reckless/build_hair.gd), recoloured to one blonde here.
 
 const BODY_MARKS := preload("res://mods/sgt_reckless/textures/body_marks.png")
-const HEAD_MARKS := preload("res://mods/sgt_reckless/textures/head_marks.png")
+const HEAD_COAT := preload("res://mods/sgt_reckless/textures/head_coat.png")
 ## Her mane and tail, all one colour.
 @export var hair_color := Color("fbf1b4")
-## Coat textures by "<layer>|<coat colour>", shared by every copy of her with that coat.
-static var _coats := {}
+## The marking colour: warm cream, between her two reference pictures.
+const MARK := Color("eee4dc")
 
 
 func _apply_show_shading(model: Node) -> void:
@@ -26,7 +32,7 @@ func _apply_show_shading(model: Node) -> void:
 		if mi == null or mi.mesh == null: continue
 		var mesh_name := String(mi.name)
 		if mesh_name.begins_with("MareBody"):
-			for surface in mi.mesh.get_surface_count(): _coat_texture(mi, surface, _coat_with(BODY_MARKS))
+			for surface in mi.mesh.get_surface_count(): _coat_texture(mi, surface, BODY_MARKS, true)
 		elif mesh_name == "Head":
 			# The drawn eyelids take the head's fill once (openpony_mare.gd _ready_show_lid): let
 			# them read her plain coat before the head's fill turns white.
@@ -36,34 +42,25 @@ func _apply_show_shading(model: Node) -> void:
 				var source: Material = mi.mesh.surface_get_material(surface)
 				if source == null: continue
 				var part := source.resource_name
-				if part.ends_with(" Head") or part.ends_with(" Snout"): _coat_texture(mi, surface, _coat_with(HEAD_MARKS))
+				if part.ends_with(" Head") or part.ends_with(" Snout"): _coat_texture(mi, surface, HEAD_COAT, false)
 		elif identity != null and mesh_name.begins_with(identity.hair_prefix + "Devkit"):
 			for surface in mi.mesh.get_surface_count(): _one_colour_hair(mi, surface)
 
 
-## Her coat colour with a marking layer laid over it, as a texture with mipmaps.
-func _coat_with(marks: Texture2D) -> Texture2D:
-	var key := "%s|%s" % [marks.resource_path, coat_fill().to_html(false)]
-	if _coats.has(key): return _coats[key]
-	var layer := marks.get_image()
-	if layer.is_compressed(): layer.decompress()
-	if layer.has_mipmaps(): layer.clear_mipmaps()
-	layer.convert(Image.FORMAT_RGBA8)
-	var coat := Image.create_empty(layer.get_width(), layer.get_height(), false, Image.FORMAT_RGBA8)
-	coat.fill(Color(coat_fill(), 1.0))
-	coat.blend_rect(layer, Rect2i(Vector2i.ZERO, layer.get_size()), Vector2i.ZERO)
-	coat.generate_mipmaps()
-	var texture := ImageTexture.create_from_image(coat)
-	_coats[key] = texture
-	return texture
-
-
-## The coat material of one surface, on a copy: white fill, her texture, her shade ratio.
-func _coat_texture(mi: MeshInstance3D, surface: int, texture: Texture2D) -> void:
+## The coat material of one surface, on a copy: her texture, a white fill and her shade ratio. A
+## `mask` is coloured by the shader's palette (her coat for black, MARK for white; the source axis is
+## black to red, so a mask read as one grey channel or as three blends alike).
+func _coat_texture(mi: MeshInstance3D, surface: int, texture: Texture2D, mask: bool) -> void:
 	var active := mi.get_active_material(surface) as ShaderMaterial
 	if active == null or active.get_shader_parameter("base_texture") == texture: return
 	var material := active.duplicate() as ShaderMaterial
 	material.set_shader_parameter("base_texture", texture)
+	if mask:
+		material.set_shader_parameter("replace_texture_palette", true)
+		material.set_shader_parameter("texture_palette_source_a", Color.BLACK)
+		material.set_shader_parameter("texture_palette_source_b", Color(1.0, 0.0, 0.0))
+		material.set_shader_parameter("texture_palette_a", Color(coat_fill(), 1.0))
+		material.set_shader_parameter("texture_palette_b", MARK)
 	material.set_shader_parameter("color", Color.WHITE)
 	var shadow: Variant = material.get_shader_parameter("shadow_color")
 	if shadow is Color and (shadow as Color).a > 0.0:
