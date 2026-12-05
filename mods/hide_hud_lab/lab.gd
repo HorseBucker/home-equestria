@@ -61,6 +61,17 @@ func _go(game: Node) -> void:
 	await _wait(1.5)
 	await _shot("2b_subtitle_while_hidden")
 	if not captions.is_empty(): captions[0].call("hide_line")
+	# The voice status: "transcribing..." and then the player's words, through voice_hud.gd itself.
+	var huds := get_tree().root.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n.get_script() != null and (n.get_script() as Script).resource_path.ends_with("voice_hud.gd"))
+	print("HUDLAB voice huds: ", huds.size())
+	if not huds.is_empty():
+		huds[0].call("set_state", "thinking", "transcribing 2.1 s...")
+		await _wait(1.0)
+		await _shot("2c_transcribing_while_hidden")
+		huds[0].call("set_state", "thinking", "\"Hi Rainbow Dash, want to race?\"")
+		await _wait(1.0)
+		await _shot("2d_transcript_while_hidden")
+		huds[0].call("set_state", "idle", "")
 	await _wait(15.0)
 	await _shot("3_hidden_15s_later")
 	await _press(KEY_M); await _wait(1.5)

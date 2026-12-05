@@ -10,12 +10,13 @@ Put `hide_hud.pck` in the game's `mods` folder (next to `bundled`, not inside it
 ## What it hides
 
 Everything on the screen layers in the world: the hotbar, interaction prompts, the minimap and its
-"Saved games" card, the crosshair, the FPS counter, the voice and talk indicators, tutorial
+"Saved games" card, the crosshair, the FPS counter, the mic icon, tutorial
 hints and the throw meter. Things that appear while the HUD is hidden stay hidden too.
 
 ## What still works
 
-- **Speech subtitles:** what ponies say still shows.
+- **Speech subtitles:** what ponies say still shows, and so does your own voice: "transcribing..." and then
+  the words you said.
 - **Menus:** pause (Esc), saves, settings and the rest open and close as normal.
 - **The full map (M):** it opens and closes while the HUD is hidden; the minimap stays hidden.
 - **Typing:** Insert does nothing while you type in a text field, so it never eats a key you meant to type.

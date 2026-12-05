@@ -7,9 +7,10 @@ extends Node
 ## on high layers (pause 140, saves and settings 150) and show their own layer when they open, so
 ## they work as usual while the HUD is hidden. Layers someone is typing into or reading on purpose
 ## (the chat box, the console, prompts, the photo camera and telescope views) are left alone too.
-## Speech subtitles stay: a layer that holds a speech caption (world/ui/speech_caption.gd: pony speech
-## from overhead_dialogue.gd and voice_hud.gd) keeps showing, and only its other parts (the mic
-## icon) are hidden.
+## Speech stays: a layer that holds a speech caption (world/ui/speech_caption.gd: pony speech from
+## overhead_dialogue.gd and voice_hud.gd) keeps showing its text: the captions, and voice_hud.gd's
+## status label ("transcribing...", then what the player said). Only its pictures (the mic icon)
+## are hidden.
 ##
 ## The map (world/ui/world_map_hud.gd) is one layer for the minimap and the full map (M), above the
 ## menu cutoff: the minimap is hidden with the HUD, and the full map still opens with M while it is
@@ -123,7 +124,7 @@ func _hide_layer(layer: CanvasLayer) -> void:
 	if _has_caption(layer):
 		# Subtitles stay; the rest of the layer goes.
 		for child: Node in layer.get_children():
-			if child is CanvasItem and (child as CanvasItem).visible and not _is_caption(child) and not child in _parts:
+			if child is CanvasItem and (child as CanvasItem).visible and not _is_caption(child) and not _is_text(child) and not child in _parts:
 				(child as CanvasItem).visible = false
 				_parts.append(child)
 		return
@@ -135,6 +136,11 @@ func _has_caption(layer: CanvasLayer) -> bool:
 	for child: Node in layer.get_children():
 		if _is_caption(child): return true
 	return false
+
+
+## Words on the screen (the voice status and transcript): kept with the subtitles.
+func _is_text(node: Node) -> bool:
+	return node is Label or node is RichTextLabel
 
 
 func _is_caption(node: Node) -> bool:
