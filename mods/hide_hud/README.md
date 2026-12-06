@@ -29,7 +29,7 @@ Mod Manager):
 | Wing stamina | yes |
 | Throw meter | yes |
 | Mic icon | yes |
-| Tutorial hints (first-day tutorial, spa guide) | yes |
+| Tutorial hints (Everfree tutorial, spa guide) | yes |
 | FPS counter and debug tools | yes |
 | Speech subtitles | no |
 | Your voice text ("transcribing..." and what you said) | no |

@@ -73,13 +73,13 @@ const PARTS := [
 	["stamina", "Wing stamina", "The stamina line while flying.", true],
 	["throw", "Throw meter", "The ring by the crosshair while you wind up a throw.", true],
 	["mic", "Mic icon", "The microphone while you hold the talk key.", true],
-	["tutorial", "Tutorial hints", "The first-day tutorial and the spa guide.", true],
+	["tutorial", "Tutorial hints", "The Everfree tutorial and the spa guide.", true],
 	["debug", "FPS counter and debug tools", "The FPS counter and the developer overlays.", true],
 	["subtitles", "Speech subtitles", "What ponies say, at the bottom of the screen.", false],
 	["voice", "Your voice text", "\"transcribing...\" and then the words you said.", false],
 	["overhead", "Overhead speech", "The words above a pony's head when you look at her.", false],
 	["outline", "Item highlight", "The blue outline on things you can use.", false],
-	["other", "Other mods' HUD", "Other mods' screen overlays, like Watch Party's remote card. Their menus always work.", false],
+	["other", "Other mods' HUD", "Other mods' screen overlays.", false],
 ]
 
 ## Draws nothing: every vertex lands outside the screen. Keeps the instance uniform the outline
