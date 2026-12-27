@@ -1,0 +1,9 @@
+{
+	"id": "better_clouds",
+	"name": "Better Clouds",
+	"version": "1.0.0",
+	"author": "HorseBucker",
+	"description": "Overhauls the clouds and weather, with puddles, thunderstorms and better sunsets.",
+	"game_version": "0.5.0-maredev",
+	"entry": "res://mods/better_clouds/main.gd"
+}
